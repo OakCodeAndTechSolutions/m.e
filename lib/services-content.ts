@@ -60,6 +60,11 @@ export const servicePagesContent = {
       proofHeading: 'Before you book',
       proofItems: [
         {
+          title: 'My electrical work',
+          detail: 'My trade experience on residential, commercial and industrial sites across Melbourne.',
+          href: '/projects/filter/electrical',
+        },
+        {
           title: 'Electrical licence guide',
           detail:
             'Read about A-Grade licences, contractor registration and electrical safety certificates in Victoria.',
@@ -305,10 +310,10 @@ export const servicePagesContent = {
           href: '/projects/wired-home',
         },
         {
-          title: 'Project portfolio',
+          title: 'Client websites',
           detail:
-            'Browse business websites, online shops and other projects to see the range of work I take on.',
-          href: '/projects',
+            'See the business websites and online shops I’ve built, including Perri Electrics.',
+          href: '/projects/filter/web',
         },
       ],
       cta: 'Tell me who the website is for, what visitors should be able to do and whether you have an existing site. I’ll help define the scope and next steps.',
@@ -359,6 +364,11 @@ export const servicePagesContent = {
         'Written milestones and deliverables',
       ],
       faqs: [
+        {
+          question: 'How do you quote for a custom web app?',
+          answer:
+            'Tell me who will use it, the task they need to complete and the tools they use today. For an internal job tracker, for example, I’d scope who can create a job, who can update it on site and which records need importing. Those details shape the estimate and milestones for the first version.',
+        },
         {
           question: 'Do you build mobile apps?',
           answer:

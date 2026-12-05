@@ -24,13 +24,27 @@ export default function SelectedWork() {
           >
             Selected work
           </h2>
-          <Link
-            href="/projects"
-            className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            View all work
-            <ArrowRight size={17} aria-hidden />
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-5">
+            <Link
+              href="/projects/filter/electrical"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
+            >
+              Electrical work
+            </Link>
+            <Link
+              href="/projects/filter/software"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
+            >
+              Software
+            </Link>
+            <Link
+              href="/projects"
+              className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              View all work
+              <ArrowRight size={17} aria-hidden />
+            </Link>
+          </div>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:gap-6">
           {projects.map((project, index) => (

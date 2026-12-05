@@ -8,6 +8,16 @@ const nextConfig = {
   turbopack: {
     root: __dirname,
   },
+  async rewrites() {
+    // Keep shared filter links working with complete, statically rendered results.
+    return {
+      beforeFiles: ['electrical', 'software', 'web', 'iot'].map((category) => ({
+        source: '/projects',
+        has: [{ type: 'query', key: 'category', value: category }],
+        destination: `/projects/filter/${category}`,
+      })),
+    };
+  },
   async redirects() {
     return [
       {
@@ -15,12 +25,6 @@ const nextConfig = {
         has: [{ type: 'host', value: 'oakcodeandtechsolutions.com' }],
         destination: 'https://www.oakcodeandtechsolutions.com/:path*',
         permanent: true,
-      },
-      {
-        source: '/projects',
-        has: [{ type: 'query', key: 'category', value: 'electrical' }],
-        destination: '/services/electrician-melbourne',
-        permanent: false,
       },
       {
         source: '/services/emergency-electrician-melbourne',

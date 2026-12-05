@@ -10,7 +10,7 @@ export interface ProjectLink {
   nofollow?: boolean;
 }
 
-export type ProjectCategory = 'web' | 'electrical' | 'iot';
+export type ProjectCategory = 'web' | 'software' | 'electrical' | 'iot';
 
 export interface Project {
   title: string;
@@ -50,7 +50,7 @@ export const projects: Project[] = [
       'Nginx',
       'Docker',
     ],
-    category: 'web',
+    category: 'software',
   },
   {
     title: 'Reaching Out In The Inner West',
@@ -136,7 +136,7 @@ export const projects: Project[] = [
       { type: 'external', label: 'Visit Site', url: 'https://sleuth420.github.io/perfect-circle/' },
     ],
     technologies: ['JavaScript', 'Canvas', 'HTML/CSS'],
-    category: 'web',
+    category: 'software',
   },
   {
     title: 'Grow-y',
@@ -145,7 +145,7 @@ export const projects: Project[] = [
     image: PROJECT_IMAGE_PLACEHOLDER,
     links: [{ type: 'external', label: 'In Progress', url: 'https://growy.xyz' }],
     technologies: ['React', 'Tailwind CSS', 'JavaScript', 'Vercel'],
-    category: 'web',
+    category: 'software',
   },
   ...operatedSiteProjects(),
 ];

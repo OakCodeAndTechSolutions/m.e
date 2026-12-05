@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import { useRef, type ComponentProps } from 'react';
+import type { PortfolioStopId } from '@/lib/portfolio-tour';
 
 type Props = Omit<ComponentProps<typeof Link>, 'href' | 'ref' | 'onNavigate'> & {
   launchesDialog?: boolean;
+  stop?: PortfolioStopId;
 };
 
-export function RoomLaunchLink({ launchesDialog = true, ...props }: Props) {
+export function RoomLaunchLink({ launchesDialog = true, stop, ...props }: Props) {
   const trigger = useRef<HTMLAnchorElement>(null);
 
   return (
@@ -16,6 +18,7 @@ export function RoomLaunchLink({ launchesDialog = true, ...props }: Props) {
       ref={trigger}
       href="/#explore"
       data-room-launch={launchesDialog || undefined}
+      data-room-stop={stop}
       aria-haspopup={launchesDialog ? 'dialog' : undefined}
       onNavigate={(navigation) => {
         if (!launchesDialog) return;

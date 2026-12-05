@@ -67,7 +67,16 @@ export default function SwitchboardShowcase() {
     panelOpenerRef.current = null;
     setLive(true);
     setExplore(true);
-    setPanel({ view: 'tour' });
+    const destination = portfolioStops.find(({ id }) => id === opener?.dataset.roomStop);
+    if (destination) {
+      setGuiding(true);
+      setStop((previous) => ({ id: destination.id, sequence: (previous?.sequence ?? 0) + 1 }));
+      setVisited((previous) => new Set([...previous, destination.id]));
+      setPanel(null);
+      requestAnimationFrame(() => tourRef.current?.focus({ preventScroll: true }));
+    } else {
+      setPanel({ view: 'tour' });
+    }
   }, []);
 
   const exit = useCallback(() => {

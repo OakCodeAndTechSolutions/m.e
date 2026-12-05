@@ -1,3 +1,5 @@
+import type { ProjectCategory } from './data';
+
 interface ProjectImage {
   src: string;
   alt: string;
@@ -11,7 +13,7 @@ export interface FeaturedProject {
   title: string;
   summary: string;
   category: string;
-  categoryKey: 'electrical' | 'web' | 'iot';
+  categoryKey: ProjectCategory;
   image: ProjectImage;
   challenge: string;
   approach: string;
@@ -29,7 +31,7 @@ export const featuredProjects: FeaturedProject[] = [
     summary:
       'An interactive kitchen and lounge where the switches, switchboard and wiring belong to the same simulation.',
     category: 'Interactive web app',
-    categoryKey: 'web',
+    categoryKey: 'software',
     image: {
       src: '/images/room-poster.jpg',
       alt: 'A 3D kitchen and lounge with an open section of stud wall and a switchboard',
@@ -55,7 +57,7 @@ export const featuredProjects: FeaturedProject[] = [
     summary:
       'Trade software for Australian electricians, with a public calculation workspace called Smythy.',
     category: 'Web app for electricians',
-    categoryKey: 'web',
+    categoryKey: 'software',
     image: {
       src: '/images/work/electrician-app.webp',
       alt: 'The Smythy website introduces Australian electrical calculators and a worked shed-supply example',

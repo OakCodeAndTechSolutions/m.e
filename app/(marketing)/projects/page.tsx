@@ -1,18 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import { Suspense } from 'react';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { Button } from '@/components/ui/button';
 import { featuredProjects } from '@/lib/portfolio-projects';
 import { BASE_URL } from '@/lib/site';
 import { FeaturedProjectCard } from './FeaturedProjectCard';
-import { ProjectArchive, ProjectsGrid } from './ProjectsGrid';
+import { ProjectArchive, ProjectFilters } from './ProjectsGrid';
 
 export const metadata: Metadata = generateSeoMetadata({
-  title: 'Projects & Portfolio | Websites, Apps & Hardware Melbourne',
+  title: 'Portfolio | Electrical Work, Software, Websites & Hardware',
   description:
-    'See Ricky Oakley’s projects, from an interactive wired home to trade software, client websites and embedded hardware.',
+    'Explore Ricky Oakley’s Melbourne electrical work, software projects, client websites and embedded hardware builds.',
   canonical: `${BASE_URL}/projects`,
 });
 
@@ -47,11 +46,7 @@ export default function ProjectsPage() {
               Selected work
             </h1>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Websites, web apps and hardware projects I’ve built. For installations and repairs,
-              see my{' '}
-              <Link href="/services/electrician-melbourne" className="text-foreground underline decoration-primary/65 underline-offset-4 hover:text-primary">
-                electrical services
-              </Link>.
+              My electrical trade experience, software, client websites and hardware builds.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 min-[390px]:gap-3 lg:shrink-0">
@@ -67,7 +62,8 @@ export default function ProjectsPage() {
             </Button>
           </div>
         </div>
-        <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
+        <ProjectFilters />
+        <div className="mt-6 grid gap-4 md:grid-cols-3 lg:gap-6">
           {featuredProjects.map((project, index) => (
             <FeaturedProjectCard key={project.slug} project={project} lead={index === 0} />
           ))}
@@ -82,9 +78,7 @@ export default function ProjectsPage() {
           <h2 id="project-index-heading" className="display-md mb-4 font-display font-bold">
             All work
           </h2>
-          <Suspense fallback={<ProjectArchive />}>
-            <ProjectsGrid />
-          </Suspense>
+          <ProjectArchive />
         </div>
       </section>
     </>

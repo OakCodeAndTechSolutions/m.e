@@ -1,0 +1,48 @@
+.stage {
+  position: relative;
+  height: clamp(12rem, 54vw, 25rem);
+  overflow: hidden;
+  container-type: size;
+}
+
+.view {
+  --focal: max(48cqw, 64cqh);
+  position: absolute;
+  inset: 0;
+  perspective: var(--focal);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.view:active {
+  cursor: grabbing;
+}
+
+.camera {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--focal)) rotateY(var(--yaw, -20deg));
+}
+
+.face {
+  position: absolute;
+  width: 1025px;
+  height: 1025px;
+  max-width: none;
+  left: -512.5px;
+  top: -512.5px;
+  pointer-events: none;
+  user-select: none;
+  backface-visibility: hidden;
+}
+
+@media (min-width: 1024px) {
+  .stage {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 66%;
+    height: auto;
+  }
+}
