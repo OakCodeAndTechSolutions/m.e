@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import type { LucideIcon } from 'lucide-react';
-import { Building, Heart, Zap } from 'lucide-react';
-import { PageHero } from '@/components/ui/page-hero';
-import { DepthCard } from '@/components/ui/depth-card';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight, Building, Heart, Zap } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { skills } from '@/lib/data';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { BASE_URL } from '@/lib/site';
+import roomPoster from '@/public/images/room-poster.jpg';
 
 export const metadata: Metadata = generateSeoMetadata({
   title: 'About Ricky | Licensed Electrician & Full-Stack Developer Melbourne',
@@ -80,104 +82,121 @@ export default function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
       />
-      <PageHero
-        badge="Who I Am"
-        title="Hi, I’m Ricky"
-        description="I’m an A-Grade electrician and web developer based in Melbourne, working under the name OakCodeAndTechSolutions."
-      />
-
-      <section className="py-16 md:py-24">
-        <div className="container max-w-4xl text-center">
-          <h2 className="display-md font-display font-bold gradient-text mb-8">
-            Electrical work and software, with a practical focus
-          </h2>
-          <p className="text-lg text-muted-foreground text-body">
-            <span className="font-semibold text-primary">OakCodeAndTechSolutions</span> is where I
-            bring my electrical and development work together. I help with installations and
-            repairs, build websites for businesses, and create software for tasks such as quoting
-            and job management. You can work with me on one service or a project that needs both.
+      <section
+        aria-labelledby="about-heading"
+        className="container grid gap-6 py-8 sm:py-16 md:grid-cols-[1fr_0.95fr] md:items-center lg:gap-12"
+      >
+        <header className="min-w-0">
+          <p className="mb-2 text-sm font-semibold text-primary">Melbourne, Victoria</p>
+          <h1 id="about-heading" className="display-xl font-display font-bold">
+            Hi, I’m Ricky
+          </h1>
+          <p className="mt-3 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
+            I’m an A-Grade electrician and web developer. I help with installations and repairs,
+            build sites for businesses and make tools for work such as quoting and job management.
           </p>
-        </div>
+          <div className="mt-4 flex flex-wrap gap-2 sm:mt-6">
+            <Button asChild className="min-h-11">
+              <Link href="/projects">
+                See my work <ArrowRight className="ml-2 h-4 w-4 shrink-0" aria-hidden />
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="min-h-11">
+              <Link href="/contact">Get in touch</Link>
+            </Button>
+          </div>
+        </header>
+        <Link
+          href="/projects/wired-home"
+          className="group block min-w-0 overflow-hidden rounded-2xl border border-[#344238] bg-[#17221d] text-[#f7f2e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <div className="relative aspect-video bg-surface-2">
+            <Image
+              src={roomPoster}
+              alt=""
+              fill
+              sizes="(min-width: 1280px) 550px, (min-width: 768px) 44vw, 90vw"
+              className="object-cover"
+            />
+          </div>
+          <span className="flex min-h-12 items-center justify-between gap-3 px-4 py-3 text-sm font-semibold group-hover:underline group-hover:underline-offset-4 sm:px-5">
+            See how I built the wired home{' '}
+            <ArrowRight className="h-4 w-4 shrink-0 text-[#f4cc98]" aria-hidden />
+          </span>
+        </Link>
       </section>
 
-      <section className="py-16 md:py-24 bg-surface-1/50 border-y border-border/50">
-        <div className="container">
-          <h2 className="display-md font-display font-bold text-center mb-12 gradient-text">
+      <section className="border-y bg-surface-1 py-9 sm:py-14" aria-labelledby="about-background">
+        <div className="container grid gap-5 md:grid-cols-[1fr_2fr] md:gap-10">
+          <h2 id="about-background" className="display-md font-display font-bold">
             My background
           </h2>
-          <div className="max-w-3xl mx-auto space-y-8">
-            {timeline.map((item, i) => (
-              <div key={item.year} className="flex gap-6">
-                <div className="flex flex-col items-center">
-                  <div className="w-3 h-3 rounded-full bg-primary shadow-glow" />
-                  {i < timeline.length - 1 && (
-                    <div className="w-px flex-1 bg-border mt-2 min-h-[60px]" />
-                  )}
-                </div>
-                <DepthCard className="flex-1 p-6 mb-4">
-                  <span className="text-xs font-medium text-primary uppercase tracking-wider">
-                    {item.year}
-                  </span>
-                  <h3 className="font-display font-semibold text-lg mt-1">{item.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
-                </DepthCard>
-              </div>
+          <ol className="relative min-w-0 space-y-5 border-l pl-5 sm:space-y-7 sm:pl-7">
+            {timeline.map((item) => (
+              <li key={item.year} className="relative">
+                <span
+                  aria-hidden
+                  className="absolute -left-[1.55rem] top-1.5 size-2 rounded-full bg-primary ring-4 ring-surface-1 sm:-left-[2.05rem]"
+                />
+                <span className="text-sm font-semibold text-primary">{item.year}</span>
+                <h3 className="font-display font-semibold text-lg mt-1">{item.title}</h3>
+                <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  {item.description}
+                </p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      <section className="py-16 md:py-24">
+      <section className="py-9 sm:py-14" aria-labelledby="about-process">
         <div className="container">
-          <h2 className="display-md font-display font-bold text-center mb-12">How I work</h2>
-          <div className="grid md:grid-cols-3 gap-8">
+          <h2 id="about-process" className="display-md mb-4 font-display font-bold sm:mb-6">
+            How I work
+          </h2>
+          <ul className="grid gap-3 md:grid-cols-3 sm:gap-4">
             {cards.map((card) => {
               const Icon = card.icon;
               return (
-                <DepthCard key={card.title} className="p-6">
-                  <div className="mb-4 inline-flex rounded-lg bg-primary/10 p-2.5">
-                    <Icon className="h-5 w-5 text-primary" />
-                  </div>
-                  <h3 className="font-display font-semibold text-lg">{card.title}</h3>
-                  <p className="text-sm text-primary mt-1">{card.subtitle}</p>
-                  <p className="mt-3 text-sm text-muted-foreground">{card.description}</p>
-                </DepthCard>
+                <li
+                  key={card.title}
+                  className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 rounded-xl border bg-card p-4 sm:p-5"
+                >
+                  <Icon aria-hidden className="mt-0.5 h-5 w-5 text-primary" />
+                  <h3 className="font-display text-lg font-semibold leading-tight">{card.title}</h3>
+                  <p className="col-start-2 text-sm font-medium text-primary">{card.subtitle}</p>
+                  <p className="col-start-2 text-sm leading-relaxed text-muted-foreground">
+                    {card.description}
+                  </p>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </div>
       </section>
 
-      <section className="py-16 md:py-24 bg-surface-1/50 border-t border-border/50">
+      <section className="border-t bg-surface-1 py-9 sm:py-14" aria-labelledby="about-skills">
         <div className="container">
-          <h2 className="display-md font-display font-bold text-center mb-12">
-            Skills & Expertise
+          <h2 id="about-skills" className="display-md mb-4 font-display font-bold sm:mb-6">
+            Skills and expertise
           </h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
             {skills.map((skill) => {
               const Icon = skill.icon;
               return (
-                <DepthCard key={skill.title} className="p-6 text-center">
-                  <div className="mb-3 inline-flex rounded-lg bg-primary/10 p-2.5 mx-auto">
-                    <Icon className="h-5 w-5 text-primary" />
-                  </div>
+                <li
+                  key={skill.title}
+                  className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 rounded-xl border bg-card p-4 sm:p-5"
+                >
+                  <Icon aria-hidden className="h-5 w-5 text-primary" />
                   <h3 className="font-display font-semibold">{skill.title}</h3>
-                  <p className="mt-2 text-xs text-muted-foreground">{skill.description}</p>
-                </DepthCard>
+                  <p className="col-start-2 text-sm leading-relaxed text-muted-foreground">
+                    {skill.description}
+                  </p>
+                </li>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 md:py-24">
-        <div className="container max-w-3xl text-center">
-          <blockquote className="neumorphic rounded-2xl p-8 md:p-10">
-            <p className="text-lg md:text-xl text-muted-foreground font-medium italic">
-              My aim is to make the job easier to understand, carry out the agreed work and leave
-              you with something you can use and maintain.
-            </p>
-          </blockquote>
+          </ul>
         </div>
       </section>
     </>

@@ -5,13 +5,12 @@ const destinations: Record<string, string> = {
   [ROOM_LOADS.induction]: 'Up into the ceiling, then to the kitchen isolator and cooktop.',
   [ROOM_LOADS.oven]: 'Up into the ceiling, then down behind the built-in oven.',
   [ROOM_LOADS.power]:
-    'Up into the ceiling, then to the kitchen outlets for the toaster and dishwasher.',
+    'The dishwasher lead enters the cupboard on its right. Its plug shares the kitchen outlet circuit with the benchtop sockets.',
   [ROOM_LOADS.loungePower]: 'Up into the ceiling, then down to the outlet beside the TV.',
   [ROOM_LOADS.lighting]:
-    'Across the studs to the kitchen switch, then back up to the downlights and pendants.',
-  [ROOM_LOADS.loungeLight]:
-    'Across the studs to the lounge dimmer, then back up to the downlights and wall lights.',
-  [ROOM_LOADS.fridge]: 'Up into the ceiling, then down behind the fridge.',
+    'Across the studs to the kitchen switch, then to the downlights, pendants and task lights.',
+  [ROOM_LOADS.loungeLight]: 'Across the studs to the lounge controls, downlights and wall lights.',
+  [ROOM_LOADS.fridge]: 'The lead from the back of the fridge rises to the socket in the overhead cupboard. The fixed cable returns to the fridge breaker.',
 };
 
 export const CIRCUIT_TRACES = [

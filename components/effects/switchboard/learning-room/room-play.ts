@@ -4,6 +4,7 @@ export type RoomPlayState = {
   lightSwitchOn: boolean;
   fridgeOpen: boolean;
   toasterPop: boolean;
+  dishwasherRunning: boolean;
   isolatorOn: boolean;
   sinkOn: boolean;
   boiling: boolean;
@@ -11,6 +12,8 @@ export type RoomPlayState = {
   loungeDimmer: number;
   tvOn: boolean;
   kitchenSocketOn: boolean;
+  fridgeSocketOn: boolean;
+  dishwasherSocketOn: boolean;
   loungeSocketOn: boolean;
 };
 
@@ -18,6 +21,7 @@ export const INITIAL_ROOM_PLAY: RoomPlayState = {
   lightSwitchOn: true,
   fridgeOpen: false,
   toasterPop: false,
+  dishwasherRunning: false,
   isolatorOn: true,
   sinkOn: false,
   boiling: false,
@@ -25,6 +29,8 @@ export const INITIAL_ROOM_PLAY: RoomPlayState = {
   loungeDimmer: 0,
   tvOn: false,
   kitchenSocketOn: true,
+  fridgeSocketOn: true,
+  dishwasherSocketOn: true,
   loungeSocketOn: true,
 };
 
@@ -50,7 +56,9 @@ export function nextDimmer(v: number): number {
 export function roomPlayReducer(state: RoomPlayState, action: RoomPlayAction): RoomPlayState {
   switch (action.type) {
     case 'power-cut':
-      return state.toasterPop ? { ...state, toasterPop: false } : state;
+      return state.toasterPop || state.dishwasherRunning
+        ? { ...state, toasterPop: false, dishwasherRunning: false }
+        : state;
     case 'hob-cut':
       return state.boiling ? { ...state, boiling: false } : state;
     case 'lounge-power-cut':
@@ -64,6 +72,9 @@ export function roomPlayReducer(state: RoomPlayState, action: RoomPlayAction): R
 
 function applyInteract(state: RoomPlayState, id: RoomInteractId, live: RoomLive): RoomPlayState {
   if (id === 'switch') return { ...state, lightSwitchOn: !state.lightSwitchOn };
+  if (id === 'fridgeGpo') return { ...state, fridgeSocketOn: !state.fridgeSocketOn };
+  if (id === 'dwGpo')
+    return { ...state, dishwasherSocketOn: !state.dishwasherSocketOn, dishwasherRunning: false };
   if (id === 'gpoDouble')
     return { ...state, kitchenSocketOn: !state.kitchenSocketOn, toasterPop: false };
   if (id === 'tvGpo') return { ...state, loungeSocketOn: !state.loungeSocketOn, tvOn: false };
@@ -72,6 +83,17 @@ function applyInteract(state: RoomPlayState, id: RoomInteractId, live: RoomLive)
     return { ...state, toasterPop: !state.toasterPop };
   }
   if (id === 'fridge') return { ...state, fridgeOpen: !state.fridgeOpen };
+  if (id === 'dishwasher-start') {
+    if (!live.powerLive || !state.dishwasherSocketOn || state.openById.dishwasher) return state;
+    return { ...state, dishwasherRunning: !state.dishwasherRunning };
+  }
+  if (id === 'dishwasher') {
+    return {
+      ...state,
+      dishwasherRunning: false,
+      openById: { ...state.openById, dishwasher: !state.openById.dishwasher },
+    };
+  }
   if (id === 'cookIsolator') return { ...state, isolatorOn: !state.isolatorOn };
   if (id === 'cooktop') {
     if (!live.hobLive) return state;

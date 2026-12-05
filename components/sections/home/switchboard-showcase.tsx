@@ -2,31 +2,20 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Cable, DoorOpen, Gamepad2, Lightbulb, Play, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, Briefcase, DoorOpen, HelpCircle, Map, Moon, Play, Sun } from 'lucide-react';
 import { HeroScene } from '@/components/effects/hero-scene';
-import { RoomPoster } from '@/components/effects/room-poster';
+import type { RoomTimeOfDay } from '@/components/effects/switchboard/learning-room/room-lighting';
 import { Button } from '@/components/ui/button';
+import { portfolioStops, type PortfolioStopId } from '@/lib/portfolio-tour';
 import { cn } from '@/lib/utils';
-import { useCoarsePointer, useMediaQuery } from '@/lib/hooks';
+import { RoomPortfolioPanel, type RoomPanel } from './room-portfolio-panel';
 
-const HIGHLIGHTS = [
-  { icon: Lightbulb, text: 'Flip switches and dimmers' },
-  { icon: ShieldCheck, text: 'Open the board and test an RCD' },
-  { icon: Cable, text: 'Trace circuits through the exposed stud wall' },
-];
+const roomButton =
+  'pointer-events-auto min-h-11 min-w-0 touch-manipulation gap-1 border-white/30 bg-[#202824]/95 px-1.5 text-xs text-stone-100 hover:bg-[#303b34] hover:text-white focus-visible:ring-amber-200 sm:gap-1.5 sm:px-3 sm:text-sm';
 
-/** Live preview only where it is cheap: a desktop pointer, a wide screen and no Save-Data. */
-const LIVE_PREVIEW_QUERY = '(hover: hover) and (pointer: fine) and (min-width: 1024px)';
-
-function prefersSavingData() {
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  return connection?.saveData === true;
-}
-
-// Fullscreen must escape the page's animated/isolated stacking contexts.
 function RoomPortal({ active, children }: { active: boolean; children: ReactNode }) {
   const mount = useRef<HTMLDivElement>(null);
-  const wasActive = useRef(false);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const attach = useCallback((node: HTMLDivElement | null) => {
     mount.current = node;
@@ -36,19 +25,13 @@ function RoomPortal({ active, children }: { active: boolean; children: ReactNode
     setHost(element);
     return () => element.remove();
   }, []);
+
   useLayoutEffect(() => {
     if (!host) return;
-    const parent = active ? document.body : mount.current;
-    parent?.appendChild(host);
-    if (!active && wasActive.current) {
-      requestAnimationFrame(() =>
-        host.querySelector<HTMLButtonElement>('[data-room-enter]')?.focus({ preventScroll: true })
-      );
-    }
-    wasActive.current = active;
+    (active ? document.body : mount.current)?.appendChild(host);
   }, [active, host]);
-  // Move one persistent portal host. Changing the portal target recreates WebGL,
-  // uploads every texture again, and resets the player and appliance state.
+
+  // Reparent the host without replacing the canvas or the state it owns.
   return (
     <>
       <div ref={attach} style={{ display: 'contents' }} />
@@ -57,43 +40,64 @@ function RoomPortal({ active, children }: { active: boolean; children: ReactNode
   );
 }
 
-/**
- * Full-bleed learning room. Copy lives above the canvas so it doesn't fight the 3D.
- * Play is OFF by default so the page can still scroll.
- */
+function panelForStop(id: PortfolioStopId): RoomPanel {
+  if (id === 'intro' || id === 'gallery' || id === 'publications') return { view: id };
+  return { view: 'story', slug: id };
+}
+
 export default function SwitchboardShowcase() {
   const [explore, setExplore] = useState(false);
-  // Latched: once WebGL is created it stays mounted so exiting keeps the room's state.
   const [live, setLive] = useState(false);
-  const { coarse } = useCoarsePointer();
-  const livePreview = useMediaQuery(LIVE_PREVIEW_QUERY);
-  const stageRef = useRef<HTMLDivElement>(null);
+  const [panel, setPanel] = useState<RoomPanel | null>(null);
+  const [stop, setStop] = useState<{ id: PortfolioStopId; sequence: number }>();
+  const [guiding, setGuiding] = useState(false);
+  const [timeOfDay, setTimeOfDay] = useState<RoomTimeOfDay>('daylight');
+  const [visited, setVisited] = useState<ReadonlySet<PortfolioStopId>>(() => new Set());
   const roomRef = useRef<HTMLDivElement>(null);
-  const exitRef = useRef<HTMLButtonElement>(null);
+  const enterRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const tourRef = useRef<HTMLButtonElement>(null);
+  const panelOpenerRef = useRef<HTMLElement | null>(null);
+  const stopIndex = portfolioStops.findIndex((item) => item.id === stop?.id);
+  const currentStop = portfolioStops[stopIndex];
+  const nextStop = portfolioStops[stopIndex + 1];
 
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (live || !livePreview || !stage || prefersSavingData()) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) setLive(true);
-      },
-      { threshold: 0.3 }
-    );
-    observer.observe(stage);
-    return () => observer.disconnect();
-  }, [live, livePreview]);
-
-  const enter = () => {
+  const enter = useCallback((opener?: HTMLElement | null) => {
+    openerRef.current = opener ?? enterRef.current;
+    panelOpenerRef.current = null;
     setLive(true);
     setExplore(true);
-  };
+    setPanel({ view: 'tour' });
+  }, []);
+
+  const exit = useCallback(() => {
+    setExplore(false);
+    setPanel(null);
+  }, []);
 
   useEffect(() => {
+    const onEnter = (event: Event) => {
+      event.preventDefault();
+      const opener = (event as CustomEvent<HTMLElement>).detail;
+      const focused = document.activeElement;
+      enter(
+        opener instanceof HTMLElement
+          ? opener
+          : focused instanceof HTMLElement && focused.matches('[data-room-launch]')
+            ? focused
+            : document.querySelector<HTMLElement>('[data-room-launch]')
+      );
+    };
+    window.addEventListener('portfolio:enter-room', onEnter);
+    return () => window.removeEventListener('portfolio:enter-room', onEnter);
+  }, [enter]);
+
+  useLayoutEffect(() => {
     if (!explore) return;
 
     const html = document.documentElement;
     const body = document.body;
+    const sectionEntry = enterRef.current;
     const prevHtmlOverflow = html.style.overflow;
     const prevBodyOverflow = body.style.overflow;
     html.style.overflow = 'hidden';
@@ -102,163 +106,297 @@ export default function SwitchboardShowcase() {
     const shell = document.querySelector<HTMLElement>('[data-site-shell]');
     const previousInert = shell?.inert ?? false;
     if (shell) shell.inert = true;
-    const focusFrame = requestAnimationFrame(() => exitRef.current?.focus({ preventScroll: true }));
 
-    const onKey = (e: KeyboardEvent) => {
-      if (roomRef.current?.querySelector('[aria-modal="true"]')) return;
-      if (e.code === 'Escape') {
-        e.preventDefault();
-        setExplore(false);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || roomRef.current?.querySelector('[aria-modal="true"]')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        exit();
       }
-      if (e.key !== 'Tab') return;
+      if (event.key !== 'Tab') return;
       const targets = Array.from(
         roomRef.current?.querySelectorAll<HTMLElement>(
           'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex="0"]'
         ) ?? []
       ).filter(
-        (element) => element.getClientRects().length > 0 && !element.closest('[aria-hidden="true"]')
+        (element) =>
+          element.getClientRects().length > 0 &&
+          !element.closest('[aria-hidden="true"], [inert]') &&
+          getComputedStyle(element).visibility === 'visible'
       );
       const first = targets[0];
       const last = targets.at(-1);
       if (!first || !last) return;
+      const focused = document.activeElement;
       if (
-        e.shiftKey &&
-        (document.activeElement === first || !roomRef.current?.contains(document.activeElement))
+        !roomRef.current?.contains(focused) ||
+        (event.shiftKey ? focused === first : focused === last)
       ) {
-        e.preventDefault();
-        last.focus();
-      } else if (
-        !e.shiftKey &&
-        (document.activeElement === last || !roomRef.current?.contains(document.activeElement))
-      ) {
-        e.preventDefault();
-        first.focus();
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
       }
     };
-    window.addEventListener('keydown', onKey);
+    // Defer Escape so the scene's window handler can
+    // close an open switchboard first, and handle Escape during the 3D loading fallback as well.
+    const onWindowKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') queueMicrotask(() => onKey(event));
+      else onKey(event);
+    };
+    window.addEventListener('keydown', onWindowKey);
     return () => {
       html.style.overflow = prevHtmlOverflow;
       body.style.overflow = prevBodyOverflow;
       html.classList.remove('room-playing');
       if (shell) shell.inert = previousInert;
-      cancelAnimationFrame(focusFrame);
-      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onWindowKey);
+      const opener = openerRef.current;
+      const target = opener?.getClientRects().length
+        ? opener
+        : Array.from(document.querySelectorAll<HTMLElement>('[data-room-launch]')).find(
+            (link) => link.getClientRects().length > 0
+          );
+      (target ?? sectionEntry)?.focus({ preventScroll: true });
     };
-  }, [explore]);
+  }, [explore, exit]);
+
+  const showPanel = useCallback((next: RoomPanel, opener?: HTMLElement) => {
+    const focused = opener ?? document.activeElement;
+    panelOpenerRef.current = focused instanceof HTMLElement ? focused : null;
+    setPanel(next);
+  }, []);
+
+  const browseWork = useCallback(
+    (opener: HTMLElement) => {
+      showPanel({ view: 'gallery' }, opener);
+    },
+    [showPanel]
+  );
+
+  const closePanel = useCallback(() => {
+    setPanel(null);
+    requestAnimationFrame(() => {
+      const opener = panelOpenerRef.current;
+      if (opener && roomRef.current?.contains(opener)) {
+        opener.focus({ preventScroll: true });
+        if (document.activeElement === opener) return;
+      }
+      tourRef.current?.focus({ preventScroll: true });
+    });
+  }, []);
+
+  const markVisited = useCallback((id: PortfolioStopId) => {
+    setVisited((previous) => (previous.has(id) ? previous : new Set([...previous, id])));
+  }, []);
+
+  const openHotspot = useCallback(
+    (id: PortfolioStopId) => {
+      markVisited(id);
+      const marker = roomRef.current?.querySelector<HTMLElement>(`[data-room-exhibit="${id}"]`);
+      showPanel(panelForStop(id), marker ?? undefined);
+    },
+    [markVisited, showPanel]
+  );
+
+  const visit = (id: PortfolioStopId) => {
+    setGuiding(true);
+    markVisited(id);
+    setStop((previous) => ({ id, sequence: (previous?.sequence ?? 0) + 1 }));
+    if (panel) closePanel();
+  };
 
   return (
     <section
-      id="switchboard-showcase"
-      className="w-full max-w-[100vw] border-y border-border/40 bg-gradient-to-b from-background via-background to-muted/20"
+      id="explore"
       aria-labelledby="switchboard-showcase-title"
+      className="scroll-mt-20 border-y border-border/50 bg-surface-1/50"
     >
-      <div className="container max-w-4xl py-10 text-center sm:py-14">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-          Interactive installation
-        </p>
-        <h2
-          id="switchboard-showcase-title"
-          className="display-md font-display font-bold tracking-tight text-foreground text-balance"
-        >
-          Walk through a wired home
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-          A kitchen and lounge built the way I’d wire yours. Use the fittings, open the switchboard
-          and follow the wiring through an exposed stud wall.
-        </p>
-        <ul className="mt-6 flex flex-col items-center justify-center gap-x-6 gap-y-2 text-sm text-foreground/85 sm:flex-row sm:flex-wrap">
-          {HIGHLIGHTS.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center gap-2 whitespace-nowrap">
-              <Icon className="h-4 w-4 text-primary" aria-hidden />
-              {text}
-            </li>
-          ))}
-        </ul>
+      <div id="switchboard-showcase" className="container scroll-mt-20 py-10 sm:py-14">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="max-w-xl">
+            <h2
+              id="switchboard-showcase-title"
+              className="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
+            >
+              Walk through the wired home
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Follow the wiring, try the fittings and find projects tucked around the house.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              ref={enterRef}
+              data-room-enter
+              type="button"
+              aria-haspopup="dialog"
+              className="min-h-11 gap-2"
+              onClick={(event) => enter(event.currentTarget)}
+            >
+              <Play size={16} aria-hidden /> Enter the room
+            </Button>
+            <Button asChild variant="outline" className="min-h-11">
+              <Link href="/projects">Browse work</Link>
+            </Button>
+          </div>
+        </div>
       </div>
 
-      <div
-        ref={stageRef}
-        data-room-stage
-        className="relative isolate min-h-[min(82vh,920px)] w-full overflow-x-clip overflow-y-hidden touch-pan-y sm:min-h-[min(78vh,840px)]"
-      >
-        <RoomPoster />
-        <RoomPortal active={explore}>
-          <div
-            ref={roomRef}
-            className="contents"
-            role={explore ? 'dialog' : undefined}
-            aria-modal={explore ? true : undefined}
-            aria-label={explore ? 'Explore the electrical installation' : undefined}
-          >
+      <RoomPortal active={explore}>
+        <div
+          ref={roomRef}
+          className={explore ? 'fixed inset-0 z-[60] h-dvh w-full overscroll-none' : 'contents'}
+          role={explore ? 'dialog' : undefined}
+          aria-modal={explore || undefined}
+          aria-label={explore ? 'Explore the wired home' : undefined}
+        >
+          {live && (
             <div
-              className={cn(
-                'overflow-hidden',
-                explore
-                  ? 'fixed inset-0 z-[60] h-dvh w-full overscroll-none touch-none'
-                  : 'absolute inset-0 pointer-events-none'
-              )}
+              className={cn('absolute inset-0 overflow-hidden', !explore && 'hidden')}
               aria-hidden={!explore}
             >
-              {live && (
-                <HeroScene
-                  observeId="switchboard-showcase"
-                  controlsEnabled={explore}
-                  onExit={() => setExplore(false)}
-                  className={cn(
-                    '!relative h-full max-w-full',
-                    explore
-                      ? 'min-h-0 touch-none'
-                      : 'min-h-[min(82vh,920px)] touch-pan-y sm:min-h-[min(78vh,840px)]'
-                  )}
-                />
-              )}
+              <HeroScene
+                controlsEnabled={explore}
+                onExit={exit}
+                onBrowseWork={browseWork}
+                portfolioStop={stop}
+                onPortfolioStop={openHotspot}
+                portfolioPaused={panel !== null}
+                timeOfDay={timeOfDay}
+                className="!relative h-full max-w-full min-h-0"
+              />
             </div>
+          )}
 
-            {explore ? (
-              <div className="pointer-events-none fixed inset-x-0 top-0 z-[70] flex justify-end px-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.75rem,env(safe-area-inset-top))]">
+          {explore && (
+            <>
+              <div
+                role="group"
+                aria-label="Room navigation"
+                className="pointer-events-none fixed inset-x-0 top-0 z-[70] grid grid-cols-4 gap-1 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] sm:flex sm:justify-end sm:gap-1.5 sm:pl-[max(0.75rem,env(safe-area-inset-left))] sm:pr-[max(0.75rem,env(safe-area-inset-right))] sm:pt-[max(0.75rem,env(safe-area-inset-top))]"
+              >
                 <Button
-                  ref={exitRef}
+                  ref={tourRef}
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="pointer-events-auto min-h-11 touch-manipulation gap-2 border-white/20 bg-[#202824]/95 text-[#f3f1e9] backdrop-blur-md hover:bg-[#303b34] hover:text-white"
-                  onClick={() => setExplore(false)}
+                  className={roomButton}
+                  aria-haspopup="dialog"
+                  onClick={(event) => showPanel({ view: 'tour' }, event.currentTarget)}
                 >
-                  <DoorOpen className="h-4 w-4" />
-                  Exit
+                  <Map size={15} aria-hidden /> Tour
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className={roomButton}
+                  aria-haspopup="dialog"
+                  onClick={(event) => browseWork(event.currentTarget)}
+                >
+                  <Briefcase size={15} aria-hidden /> Work
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className={roomButton}
+                  aria-haspopup="dialog"
+                  onClick={(event) => showPanel({ view: 'help' }, event.currentTarget)}
+                >
+                  <HelpCircle size={15} aria-hidden /> Help
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className={roomButton}
+                  onClick={exit}
+                >
+                  <DoorOpen size={15} aria-hidden /> Exit
                 </Button>
               </div>
-            ) : (
-              <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-end gap-3 bg-gradient-to-t from-black/60 via-black/5 to-transparent px-4 pb-10 sm:pb-12">
-                <div className="pointer-events-auto">
+              <div className="fixed right-[max(0.5rem,env(safe-area-inset-right))] top-[calc(max(0.5rem,env(safe-area-inset-top))+3.25rem)] z-[70] flex items-center gap-1 sm:right-[max(0.75rem,env(safe-area-inset-right))] sm:top-[calc(max(0.75rem,env(safe-area-inset-top))+3.25rem)] sm:gap-1.5">
+                {guiding && currentStop ? (
+                  <>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className={cn(roomButton, 'px-2')}
+                      aria-haspopup="dialog"
+                      onClick={(event) =>
+                        showPanel(panelForStop(currentStop.id), event.currentTarget)
+                      }
+                    >
+                      Open exhibit
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className={cn(roomButton, 'border-amber-200/55 px-1.5 sm:px-2.5')}
+                      onClick={() => {
+                        if (nextStop) visit(nextStop.id);
+                        else {
+                          setGuiding(false);
+                          tourRef.current?.focus({ preventScroll: true });
+                        }
+                      }}
+                    >
+                      <span className="text-left leading-tight">
+                        <span className="block">{nextStop ? 'Next stop' : 'Finish tour'}</span>
+                        <span className="sr-only text-[0.6875rem] text-stone-300 sm:not-sr-only sm:block">
+                          {currentStop.location}
+                        </span>
+                      </span>
+                      <span
+                        className="text-[0.6875rem] tabular-nums text-amber-200"
+                        aria-live="polite"
+                      >
+                        {stopIndex + 1}/{portfolioStops.length}
+                      </span>
+                      <span className="sr-only"> stops</span>
+                      {nextStop && <ArrowRight className="hidden sm:block" size={14} aria-hidden />}
+                    </Button>
+                  </>
+                ) : (
                   <Button
-                    data-room-enter
                     type="button"
-                    size="lg"
-                    variant="default"
-                    className="gradient-bg min-h-12 touch-manipulation gap-2 px-7 text-base font-semibold text-primary-foreground shadow-glow"
-                    aria-haspopup="dialog"
-                    onClick={enter}
+                    size="sm"
+                    variant="outline"
+                    className={roomButton}
+                    aria-label={timeOfDay === 'daylight' ? 'Switch to dusk' : 'Switch to daylight'}
+                    onClick={() => setTimeOfDay(timeOfDay === 'daylight' ? 'dusk' : 'daylight')}
                   >
-                    <Play className="h-4 w-4 fill-current" />
-                    Enter the room
+                    {timeOfDay === 'daylight' ? (
+                      <Sun size={15} aria-hidden />
+                    ) : (
+                      <Moon size={15} aria-hidden />
+                    )}
+                    <span aria-live="polite">{timeOfDay === 'daylight' ? 'Daylight' : 'Dusk'}</span>
                   </Button>
-                </div>
-                <p className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-xs text-white/90 backdrop-blur-sm">
-                  {coarse ? (
-                    <>
-                      <Gamepad2 className="h-3.5 w-3.5" aria-hidden />
-                      Stick to walk · drag to look · tap fittings
-                    </>
-                  ) : (
-                    <>WASD to walk · drag to look · click or F to use</>
-                  )}
-                </p>
+                )}
               </div>
-            )}
-          </div>
-        </RoomPortal>
-      </div>
+              {panel && (
+                <RoomPortfolioPanel
+                  panel={panel}
+                  activeStop={stop?.id}
+                  visited={visited}
+                  timeOfDay={timeOfDay}
+                  onTimeOfDay={setTimeOfDay}
+                  onClose={closePanel}
+                  onExploreFreely={() => {
+                    setGuiding(false);
+                    closePanel();
+                  }}
+                  onPanel={setPanel}
+                  onVisit={visit}
+                />
+              )}
+            </>
+          )}
+        </div>
+      </RoomPortal>
     </section>
   );
 }

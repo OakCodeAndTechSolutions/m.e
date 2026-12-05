@@ -113,15 +113,15 @@ async function optimizeGlb(relative) {
   await write(relative, Buffer.concat([header, jsonPadded, binHeader, ...parts]));
 }
 
-const idleNames = source.match(/const IDLE_ROOM_MODELS = \[([\s\S]*?)\]/)[1];
 const paths = [...source.matchAll(/(\w+):\s*'(\/models\/learning-room\/[^']+)'/g)];
-for (const [, name, url] of paths) {
+await optimizeGlb('real/fridge-french.glb');
+for (const [, , url] of paths) {
   const relative = url
     .split('?')[0]
     .replace('/models/learning-room/', '')
     .replace(/^optimized\//, '');
-  if (relative.endsWith('.glb') && idleNames.includes(`ROOM_GLB.${name},`))
-    await optimizeGlb(relative);
+  if (relative.startsWith('reference/')) continue;
+  if (relative.endsWith('.glb')) await optimizeGlb(relative);
   if (/\.(jpg|png)$/.test(relative)) await externalImage(relative);
 }
 

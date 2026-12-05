@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
-import { SitePopups } from '@/components/ui/site-popups';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { PostHogProvider } from '@/components/providers/PostHogProvider';
 import { rootStructuredData } from '@/lib/seo/structured-data';
@@ -29,8 +28,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f4f4f5' },
-    { media: '(prefers-color-scheme: dark)', color: '#09090b' },
+    { media: '(prefers-color-scheme: light)', color: '#f8f5f0' },
+    { media: '(prefers-color-scheme: dark)', color: '#121714' },
   ],
 };
 
@@ -50,9 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" href="/icon.svg" />
         <link rel="manifest" href="/manifest.json" />
 
-        {gscVerification && (
-          <meta name="google-site-verification" content={gscVerification} />
-        )}
+        {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
 
         {rootStructuredData.map((data, index) => (
           <script
@@ -91,7 +88,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             disableTransitionOnChange
           >
             {children}
-            <SitePopups />
           </ThemeProvider>
         </PostHogProvider>
       </body>

@@ -1,15 +1,24 @@
 'use client';
 
-import { useMemo } from 'react';
-import { CanvasTexture, MeshStandardMaterial, SRGBColorSpace } from 'three';
+import { useEffect, useMemo } from 'react';
+import { useTexture } from '@react-three/drei';
+import {
+  CanvasTexture,
+  ExtrudeGeometry,
+  Float32BufferAttribute,
+  MeshStandardMaterial,
+  Shape,
+  SRGBColorSpace,
+} from 'three';
 import { PathWire } from '../wiring/PathWire';
 import { DimmerSwitch } from './DimmerSwitch';
 import { FittedGltf } from './FittedGltf';
 import { HouseModel } from './HouseModel';
-import { POLYHAVEN, ROOM_GLB } from './room-assets';
+import { LoungeMediaConsole, type MediaDrawerId } from './LoungeMediaConsole';
+import { ROOM_GLB } from './room-assets';
 import { FIXTURES, LOUNGE, ROOM } from './room-layout';
 import { RoomHit } from './RoomHit';
-import { SwitchedPowerPoint } from './SwitchedPowerPoint';
+import { OUTLET_PLUG, SwitchedPowerPoint } from './SwitchedPowerPoint';
 import { WallLight } from './WallLight';
 import { useRepeatingPbr } from './room-textures';
 import { preloadKeptGltf } from './useKeptGltf';
@@ -40,23 +49,27 @@ function TvScreen({ on, width, height }: { on: boolean; width: number; height: n
     texture.needsUpdate = true;
     return texture;
   }, []);
+  useEffect(() => () => map.dispose(), [map]);
 
   return (
     <mesh receiveShadow renderOrder={2} raycast={() => null}>
       <planeGeometry args={[width, height]} />
-      <meshStandardMaterial
+      <meshPhysicalMaterial
         map={on ? map : null}
         emissive={on ? '#8ecae6' : '#000000'}
         emissiveMap={on ? map : null}
         emissiveIntensity={on ? 0.65 : 0}
-        roughness={on ? 0.18 : 0.06}
-        metalness={on ? 0.08 : 0.22}
+        roughness={on ? 0.31 : 0.21}
+        metalness={0}
+        clearcoat={on ? 0.18 : 0.28}
+        clearcoatRoughness={0.2}
+        envMapIntensity={0.44}
         transparent={false}
         depthWrite
         polygonOffset
         polygonOffsetFactor={-2}
         polygonOffsetUnits={-2}
-        color={on ? '#ffffff' : '#09090b'}
+        color={on ? '#ffffff' : '#161b20'}
       />
     </mesh>
   );
@@ -66,9 +79,9 @@ function TvScreen({ on, width, height }: { on: boolean; width: number; height: n
  * Samsung GLB screen in scene-root metres (Sketchfab Rx(-90) already applied).
  * Overlay is a FittedGltf child, so it inherits contain scale / pin / Ry(π).
  */
-const TV_SCREEN = { x: 0.13, y: 0.57, z: 0.056, w: 1.42, h: 0.78 };
+const TV_SCREEN = { x: 0.1297, y: 0.562, z: 0.0588, w: 1.544, h: 0.8685 };
 
-function LoungeTelevision({ on }: { on: boolean }) {
+function LoungeTelevision({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   const cab = LOUNGE.cab;
   const tv = FIXTURES.tv;
   return (
@@ -84,6 +97,13 @@ function LoungeTelevision({ on }: { on: boolean }) {
       >
         <group position={[TV_SCREEN.x, TV_SCREEN.y, TV_SCREEN.z]}>
           <TvScreen on={on} width={TV_SCREEN.w} height={TV_SCREEN.h} />
+          {/* Use the fitted panel's transform so the hit follows the screen at oblique angles. */}
+          <RoomHit
+            onToggle={onToggle}
+            hitId="tv"
+            size={[TV_SCREEN.w + 0.05, TV_SCREEN.h + 0.04, 0.08]}
+            position={[0, 0, 0.035]}
+          />
           <pointLight
             position={[0, 0, 0.18]}
             intensity={on ? 0.55 : 0}
@@ -96,34 +116,116 @@ function LoungeTelevision({ on }: { on: boolean }) {
   );
 }
 
-/** Oatmeal wool rug: the knit's relief and roughness, in a light natural colour. */
+const RUG_TOP = 0.013;
+const RUG_TEXTURE = '/models/learning-room/optimized/reference/finishes/wool-jute';
+const RUG_MAPS = {
+  diff: `${RUG_TEXTURE}.webp?v=2`,
+  nor: `${RUG_TEXTURE}-normal.webp?v=2`,
+  rough: `${RUG_TEXTURE}-rough.webp?v=2`,
+};
+
+function rugLayer(width: number, depth: number, radius: number, height: number, bevel: number) {
+  const w = width / 2 - bevel;
+  const d = depth / 2 - bevel;
+  const outline = new Shape();
+  outline.moveTo(-w + radius, -d);
+  outline.lineTo(w - radius, -d);
+  outline.quadraticCurveTo(w, -d, w, -d + radius);
+  outline.lineTo(w, d - radius);
+  outline.quadraticCurveTo(w, d, w - radius, d);
+  outline.lineTo(-w + radius, d);
+  outline.quadraticCurveTo(-w, d, -w, d - radius);
+  outline.lineTo(-w, -d + radius);
+  outline.quadraticCurveTo(-w, -d, -w + radius, -d);
+  const geometry = new ExtrudeGeometry(outline, {
+    depth: height - bevel * 2,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+    bevelSegments: 2,
+    curveSegments: 4,
+  });
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, bevel, 0);
+  const positions = geometry.getAttribute('position');
+  const contactUv = new Float32BufferAttribute(new Float32Array(positions.count * 2), 2);
+  for (let i = 0; i < positions.count; i++) {
+    contactUv.setXY(
+      i,
+      0.5 + positions.getX(i) / LOUNGE.rug.w,
+      0.5 - positions.getZ(i) / LOUNGE.rug.d
+    );
+  }
+  geometry.setAttribute('uv1', contactUv);
+  // Both the wrapped edge and the face share a finish, so one draw is enough per layer.
+  geometry.clearGroups();
+  return geometry;
+}
+
 function Rug() {
-  const maps = useRepeatingPbr(POLYHAVEN.knittedFleece, [5, 4]);
+  // Fifty-five coarse wool/jute pairs occupy half a metre of flatweave.
+  const maps = useRepeatingPbr(RUG_MAPS, [2, 2]);
+  const contact = useTexture(
+    '/models/learning-room/optimized/reference/finishes/rug-contacts.png?v=2',
+    (texture) => {
+      texture.channel = 1;
+    }
+  );
   const { x, w, d, z } = LOUNGE.rug;
-  const h = 0.012;
+  const layers = useMemo(
+    () => [
+      {
+        geometry: rugLayer(w, d, 0.013, 0.009, 0.002),
+        color: '#d6c7ad',
+      },
+      {
+        // A 19 mm jute turnover finishes each short end of the rug.
+        geometry: rugLayer(w - 0.038, d - 0.004, 0.006, RUG_TOP - 0.006, 0.0015),
+        color: '#ffffff',
+      },
+    ],
+    [w, d]
+  );
+  useEffect(() => () => layers.forEach(({ geometry }) => geometry.dispose()), [layers]);
   return (
-    <mesh position={[x + w / 2, h / 2, z + d / 2]} receiveShadow raycast={() => null}>
-      <boxGeometry args={[w, h, d]} />
-      <meshStandardMaterial
-        normalMap={maps.normalMap}
-        roughnessMap={maps.roughnessMap}
-        color="#cfc4b0"
-        roughness={1}
-        metalness={0}
-        envMapIntensity={0.25}
-        normalScale={[0.8, 0.8]}
-      />
-    </mesh>
+    <group position={[x + w / 2, 0.001, z + d / 2]}>
+      {layers.map(({ geometry, color }, index) => (
+        <mesh
+          key={index}
+          geometry={geometry}
+          position-y={index === 0 ? 0 : 0.006}
+          receiveShadow
+          raycast={() => null}
+        >
+          <meshStandardMaterial
+            map={maps.map}
+            aoMap={contact}
+            normalMap={maps.normalMap}
+            roughnessMap={maps.roughnessMap}
+            color={color}
+            roughness={1}
+            metalness={0}
+            envMapIntensity={0.34}
+            normalScale={[0.5, 0.5]}
+          />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
-function LoungeFurniture() {
-  const { couch, table, cab } = LOUNGE;
+function LoungeFurniture({ onToggleDrawer }: { onToggleDrawer: (id: MediaDrawerId) => void }) {
+  const { couch, table } = LOUNGE;
   return (
     <>
-      <HouseModel asset="sofa" at={[couch.x + couch.w / 2, 0, couch.z + couch.d / 2]} />
-      <HouseModel asset="coffee-table" at={[table.x + table.w / 2, 0, table.z + table.d / 2]} />
-      <HouseModel asset="media-console" at={[cab.x + cab.w / 2, 0, ROOM.depth - cab.depth / 2]} />
+      <HouseModel
+        asset="sofa"
+        at={[couch.x + couch.w / 2, RUG_TOP - 0.004, couch.z + couch.d / 2]}
+      />
+      <HouseModel
+        asset="coffee-table"
+        at={[table.x + table.w / 2, RUG_TOP - 0.004, table.z + table.d / 2]}
+      />
+      <LoungeMediaConsole onToggle={onToggleDrawer} />
     </>
   );
 }
@@ -147,8 +249,10 @@ type Props = {
   lightLive: boolean;
   dimmer: number;
   tvOn: boolean;
+  onReady: () => void;
   onCycleDimmer: () => void;
   onToggleTv: () => void;
+  onToggleDrawer: (id: MediaDrawerId) => void;
 };
 
 export function LoungeRun({
@@ -158,9 +262,13 @@ export function LoungeRun({
   lightLive,
   dimmer,
   tvOn,
+  onReady,
   onCycleDimmer,
   onToggleTv,
+  onToggleDrawer,
 }: Props) {
+  // Hold the room poster until the lounge geometry has committed.
+  useEffect(onReady, [onReady]);
   const flex = useMemo(
     () => new MeshStandardMaterial({ color: '#1c1d20', roughness: 0.64, metalness: 0.06 }),
     []
@@ -168,19 +276,18 @@ export function LoungeRun({
   const lightsOn = lightLive && dimmer > 0.04;
   const screenOn = powerLive && socketOn && tvOn;
   const cab = LOUNGE.cab;
-  const zFront = ROOM.depth - cab.depth;
   const gpo = FIXTURES.loungeGpo;
   const tv = FIXTURES.tv;
   const cabEnd = cab.x + cab.w;
   // The GPO is turned to face the room, so its supply outlet (local -x) sits at +x.
-  const plugX = gpo.x + 0.029;
-  const plugZ = gpo.z - 0.03;
+  const plugX = gpo.x - OUTLET_PLUG.x;
+  const plugZ = gpo.z - OUTLET_PLUG.z;
 
   return (
     <group>
       <Rug />
-      <LoungeFurniture />
-      <LoungeTelevision on={screenOn} />
+      <LoungeFurniture onToggleDrawer={onToggleDrawer} />
+      <LoungeTelevision on={screenOn} onToggle={onToggleTv} />
 
       <group position={[gpo.x, gpo.y, gpo.z]} rotation={[0, Math.PI, 0]}>
         <SwitchedPowerPoint on={socketOn} onToggle={onToggleSocket} hitId="tvGpo" />
@@ -196,7 +303,7 @@ export function LoungeRun({
           [cabEnd + 0.08, 0.17, ROOM.depth - 0.03],
           [plugX - 0.06, 0.13, plugZ],
           [plugX, gpo.y - 0.07, plugZ],
-          [plugX, gpo.y - 0.024, plugZ],
+          [plugX, gpo.y + OUTLET_PLUG.y, plugZ],
         ]}
         radius={0.006}
         material={flex}
@@ -220,16 +327,8 @@ export function LoungeRun({
       />
 
       <LoungeSconces lightsOn={lightsOn} dimmer={dimmer} />
-
-      <RoomHit
-        onToggle={onToggleTv}
-        hitId="tv"
-        size={[LOUNGE.tv.w + 0.06, LOUNGE.tv.h + 0.04, 0.22]}
-        position={[tv.x, cab.h + LOUNGE.tv.h / 2, zFront - 0.1]}
-      />
     </group>
   );
 }
 
-preloadKeptGltf(ROOM_GLB.gpoDouble);
 preloadKeptGltf(ROOM_GLB.television);

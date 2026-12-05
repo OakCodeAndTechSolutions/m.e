@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import { Github, MapPin } from 'lucide-react';
+import { Suspense } from 'react';
+import { ArrowUpRight, Github, MapPin } from 'lucide-react';
+import Link from 'next/link';
 import { PageHero } from '@/components/ui/page-hero';
-import { ContactCard } from '@/components/ui/contact-card';
-import { ContactForm } from '@/components/ui/contact-form';
+import { ContactEnquiryForm, ContactForm } from '@/components/ui/contact-form';
 import { contactInfo } from '@/lib/data';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { BASE_URL } from '@/lib/site';
@@ -31,34 +32,42 @@ export default function ContactPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }}
       />
       <PageHero
-        badge="Contact"
-        title="Get in Touch"
-        description="Tell me what you need help with, your preferred timing and any useful details. For electrical work, include your suburb. For a website or app, include a link if you have one."
+        title="Get in touch"
+        description="Tell me what you need help with and I’ll reply with the next steps."
       />
-      <section className="py-16 md:py-24">
-        <div className="container max-w-4xl">
-          <div className="grid gap-6 sm:grid-cols-2 mb-10">
-            <ContactCard
-              title="Based in"
-              content={contactInfo.location}
-              icon={<MapPin className="h-5 w-5 sm:h-6 sm:w-6 text-primary-foreground" />}
-            />
-            <ContactCard
-              title="GitHub"
-              content="Sleuth420"
-              icon={<Github className="h-5 w-5 sm:h-6 sm:w-6 text-primary-foreground" />}
-              actionLabel="View profile"
-              actionUrl={contactInfo.github}
-            />
+      <section className="py-7 sm:py-12 lg:py-16">
+        <div className="container grid max-w-6xl items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">
+          <div
+            id="enquiry"
+            className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-7 lg:p-8"
+          >
+            <Suspense fallback={<ContactForm />}>
+              <ContactEnquiryForm />
+            </Suspense>
           </div>
-          <div className="neumorphic rounded-2xl p-6 md:p-10">
-            <p className="text-sm text-muted-foreground mb-6">
-              I usually reply within 24 to 48 hours. This form is not monitored continuously and is
-              not an emergency service. If supporting photos or documents are needed, I’ll arrange
-              how to share them after your enquiry.
+          <aside
+            aria-labelledby="contact-expectations"
+            className="rounded-2xl border border-border bg-surface-1 p-4 sm:p-6"
+          >
+            <h2 id="contact-expectations" className="font-display text-lg font-semibold">
+              What happens next
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              I usually reply within 24 to 48 hours. I’ll arrange how to share photos or documents
+              if needed. This form isn’t monitored continuously or for emergencies.
             </p>
-            <ContactForm />
-          </div>
+            <p className="mt-4 flex min-h-11 items-center gap-2 border-t border-border pt-2 text-sm">
+              <MapPin size={16} className="shrink-0 text-primary" aria-hidden />
+              {contactInfo.location}
+            </p>
+            <Link
+              href={contactInfo.github}
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+            >
+              <Github size={16} aria-hidden /> See my work on GitHub{' '}
+              <ArrowUpRight size={14} aria-hidden />
+            </Link>
+          </aside>
         </div>
       </section>
     </>

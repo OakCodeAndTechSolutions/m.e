@@ -13,10 +13,19 @@ type Props = {
   rotation?: [number, number, number];
   enabled?: boolean;
   hitId: RoomInteractId;
+  pullable?: boolean;
 };
 
 /** Shared invisible hit volume for look, click and tap. */
-export function RoomHit({ onToggle, size, position, rotation, enabled = true, hitId }: Props) {
+export function RoomHit({
+  onToggle,
+  size,
+  position,
+  rotation,
+  enabled = true,
+  hitId,
+  pullable,
+}: Props) {
   const { play } = useGameInput();
   const { liveById, coverOpen } = useSwitchboard();
   const prompt = roomActionPrompt(hitId, play, {
@@ -30,6 +39,7 @@ export function RoomHit({ onToggle, size, position, rotation, enabled = true, hi
     activate: onToggle,
     prompt: prompt.text,
     actionable: prompt.actionable,
+    pullable,
     enabled: enabled && !coverOpen,
   });
   if (!enabled) return null;

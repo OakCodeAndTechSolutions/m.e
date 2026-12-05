@@ -9,12 +9,27 @@ describe('preloadRoomModelPaths', () => {
       new Set([...Object.values(ROOM_GLB), ...Object.values(HOUSE_GLB)])
     );
   });
+
+  it('serves a local GLB for every registered room object', () => {
+    for (const url of preloadRoomModelPaths()) {
+      const file = path.join(process.cwd(), 'public', url.split('?')[0]!);
+      expect(existsSync(file), url).toBe(true);
+      expect(readFileSync(file).subarray(0, 4).toString('ascii'), url).toBe('glTF');
+    }
+  });
 });
 
 type GlbJson = {
-  nodes: unknown[];
-  meshes: unknown[];
-  accessors: { bufferView?: number }[];
+  nodes: {
+    name?: string;
+    children?: number[];
+    mesh?: number;
+    translation?: number[];
+    scale?: number[];
+  }[];
+  meshes: { primitives: { attributes: { POSITION: number }; material: number }[] }[];
+  materials: { name: string }[];
+  accessors: { bufferView?: number; min?: number[]; max?: number[] }[];
   bufferViews: { byteOffset?: number; byteLength: number }[];
   images?: { uri?: string; bufferView?: number }[];
 };
@@ -28,7 +43,93 @@ function readGlb(filename: string) {
 }
 
 describe('optimized room models', () => {
+  it('keeps the dishwasher grip, controls and dispenser on the moving door and the racks in the case', () => {
+    const url = HOUSE_GLB.dishwasher.split('?')[0]!;
+    const { json } = readGlb(path.join(process.cwd(), 'public', url));
+    const node = json.nodes.find((part) => part.name === 'dishwasher-door')!;
+    const primitives = json.meshes[node.mesh!]!.primitives;
+    const materials = primitives.map((part) => json.materials[part.material]!.name);
+    expect(materials).toEqual(
+      expect.arrayContaining([
+        'Control panel glass',
+        'Satin steel inside finger recess',
+        'Wash dispenser grey polypropylene',
+      ])
+    );
+    expect(materials).not.toContain('Nylon coated basket wire');
+    expect(json.nodes.find((part) => part.name === 'Nylon coated basket wire')?.mesh).toBeDefined();
+    const recess = primitives[materials.indexOf('Satin steel inside finger recess')]!;
+    const bounds = json.accessors[recess.attributes.POSITION]!;
+    expect(bounds.max![2]! - bounds.min![2]!).toBeGreaterThan(0.03);
+  });
+
+  it('fits the fabricated double bowl and pull-out mixer into the existing sink bay', () => {
+    const url = HOUSE_GLB['sink-mixer'].split('?')[0]!;
+    const { json } = readGlb(path.join(process.cwd(), 'public', url));
+    const bounds = (name: string) => {
+      const node = json.nodes.find((part) => part.name === name)!;
+      return json.accessors[json.meshes[node.mesh!]!.primitives[0]!.attributes.POSITION]!;
+    };
+    const sink = bounds('Brushed 304 sink steel');
+    expect(sink.max![0]! - sink.min![0]!).toBeCloseTo(0.75, 3);
+    expect(sink.max![2]! - sink.min![2]!).toBeCloseTo(0.465, 3);
+    expect(sink.min![1]).toBeLessThan(-0.198);
+    expect(bounds('Brushed nickel mixer').max![1]).toBeCloseTo(0.43, 3);
+  });
+
+  it('keeps each media drawer front and box on its own moving assembly', () => {
+    const filename = path.join(process.cwd(), 'public', HOUSE_GLB['media-console'].split('?')[0]!);
+    const { json } = readGlb(filename);
+    const left = json.nodes.find((node) => node.name === 'media-drawer-left')!;
+    const right = json.nodes.find((node) => node.name === 'media-drawer-right')!;
+    expect(left.translation![0]).toBeLessThan(-0.5);
+    expect(right.translation![0]).toBeGreaterThan(0.5);
+    expect(left.translation![2]).toBeCloseTo(right.translation![2]!);
+    for (const drawer of [left, right]) {
+      expect(drawer.children).toHaveLength(2);
+      const meshes = drawer.children!.map((child) => json.nodes[child]!);
+      expect(meshes.map(({ name }) => name)).toEqual(
+        expect.arrayContaining([
+          expect.stringMatching(/^Drawer box/),
+          expect.stringMatching(/^Handled acrylic front/),
+        ])
+      );
+      expect(meshes.every(({ mesh }) => typeof mesh === 'number')).toBe(true);
+    }
+  });
+
+  it('ships the fridge as five independently movable and individually batched assemblies', () => {
+    const filename = path.join(process.cwd(), 'public', ROOM_GLB.fridge.split('?')[0]!);
+    const { json } = readGlb(filename);
+    const assemblies = ['case', 'door-left', 'door-right', 'drawer-upper', 'drawer-lower'].map(
+      (name) => json.nodes.find((node) => node.name === name)!
+    );
+    expect(json.meshes).toHaveLength(5);
+    expect(assemblies.map((assembly) => assembly.children?.length)).toEqual([1, 1, 1, 1, 1]);
+    const batches = assemblies.map((assembly) => json.nodes[assembly.children![0]!]!);
+    expect(new Set(batches.map((batch) => batch.mesh)).size).toBe(5);
+    // Joining into a scaled control label previously skewed the entire pressed door's normals.
+    for (const batch of batches) expect(batch.scale ?? [1, 1, 1]).toEqual([1, 1, 1]);
+    const [, left, right, upper, lower] = assemblies;
+    expect(left?.translation?.[0]).toBeLessThan(-0.4);
+    expect(right?.translation?.[0]).toBeGreaterThan(0.4);
+    expect(upper?.translation?.[1]).toBeGreaterThan(lower?.translation?.[1] ?? Infinity);
+    expect(upper?.translation?.[2]).toBeCloseTo(lower?.translation?.[2] ?? Infinity);
+  });
+
+  it('keeps all nine island drawer mechanisms separate from their casing', () => {
+    const url = HOUSE_GLB['kitchen-island'].split('?')[0]!;
+    const { json } = readGlb(path.join(process.cwd(), 'public', url));
+    const drawers = json.nodes.filter((node) =>
+      /^island-drawer-[0-2]-[0-2]$/.test(node.name ?? '')
+    );
+    expect(drawers).toHaveLength(9);
+    expect(new Set(drawers.map((node) => node.mesh)).size).toBe(9);
+    expect(drawers.every((node) => typeof node.mesh === 'number')).toBe(true);
+  });
+
   for (const url of Object.values(ROOM_GLB)) {
+    if (url === ROOM_GLB.fridge) continue;
     it(`preserves geometry and hinge nodes: ${path.basename(url)}`, () => {
       const filename = path.join(process.cwd(), 'public', url.split('?')[0]!);
       const original = readGlb(filename.replace(`${path.sep}optimized${path.sep}`, path.sep));

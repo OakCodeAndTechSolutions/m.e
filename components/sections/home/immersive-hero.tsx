@@ -1,89 +1,64 @@
-'use client';
-
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, Zap, Code } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { motion } from 'framer-motion';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { RoomLaunchLink } from '@/components/ui/room-launch-link';
+import roomPoster from '@/public/images/room-poster.jpg';
 
 export default function ImmersiveHero() {
   return (
-    <section id="immersive-hero" className="relative overflow-x-clip">
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,hsl(var(--primary)/0.18),transparent_55%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_80%,hsl(var(--primary)/0.08),transparent_50%)]" />
-        <div className="absolute inset-0 opacity-[0.22] retro-grid" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/20 to-background" />
+    <section
+      id="immersive-hero"
+      className="relative isolate overflow-hidden bg-[#192d2f] text-[#f7f2e9]"
+      aria-labelledby="home-heading"
+    >
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[clamp(15rem,58vw,31rem)] lg:inset-y-0 lg:left-auto lg:h-full lg:w-[76%]">
+        <Image
+          src={roomPoster}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 76vw, 100vw"
+          fetchPriority="high"
+          loading="eager"
+          className="object-cover object-[55%_45%] lg:object-[60%_50%]"
+        />
+        <div
+          className="absolute inset-0 bg-[linear-gradient(180deg,transparent_35%,rgba(25,45,47,.4)_59%,#192d2f_98%)] lg:bg-[linear-gradient(90deg,#192d2f_0%,rgba(25,45,47,.94)_12%,rgba(25,45,47,.52)_30%,transparent_55%)]"
+          aria-hidden
+        />
       </div>
-
-      <div className="container relative z-10 flex max-w-4xl flex-col items-center gap-6 text-center px-4 py-16 sm:py-20 md:py-24">
-        <motion.h1
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="display-xl font-display font-bold tracking-tight text-balance"
-        >
-          <span className="block gradient-text glow-text">A-Grade Electrician</span>
-          <span className="block text-foreground">Web &amp; IoT Developer</span>
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15, duration: 0.5 }}
-          className="max-w-2xl text-base text-muted-foreground sm:text-lg"
-        >
-          I’m Ricky, a Melbourne electrician and developer. I work on homes, businesses and
-          industrial sites, and build websites, web apps and connected devices.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.28, duration: 0.5 }}
-          className="flex w-full max-w-md flex-col gap-3 sm:max-w-none sm:w-auto sm:flex-row"
-        >
-          <Button
-            size="lg"
-            className="gradient-bg min-h-11 w-full text-primary-foreground shadow-glow sm:w-auto"
-            asChild
+      <div className="container relative z-10 flex flex-col items-start pb-8 pt-[clamp(8.75rem,41vw,21rem)] sm:pb-12 lg:min-h-[min(43rem,calc(100svh-4rem))] lg:justify-center lg:py-20">
+        <div className="max-w-xl lg:max-w-[41rem]">
+          <p className="mb-3 text-sm font-semibold tracking-wide text-[#ffdbac] sm:mb-5">
+            Ricky Oakley{' '}
+            <span className="mx-1.5 text-[#baab98]" aria-hidden>
+              ·
+            </span>{' '}
+            Melbourne
+          </p>
+          <h1
+            id="home-heading"
+            className="font-display text-[clamp(2.25rem,9.8vw,4rem)] font-semibold leading-[1.02] tracking-[-0.055em] lg:text-[clamp(3.75rem,5.5vw,5rem)]"
           >
-            <Link href="/services/electrician-melbourne">
-              <Zap className="mr-2 h-4 w-4" />
-              Electrical services
-              <ArrowRight className="ml-2 h-4 w-4" />
+            I wire homes.{' '}
+            <span className="block text-[#f3cd9d]">I build what runs inside them.</span>
+          </h1>
+          <p className="mt-4 max-w-[32rem] text-pretty text-base leading-relaxed text-[#e0e4db] sm:mt-6 sm:text-lg">
+            A-Grade electrician and developer. Explore my work in a house I built in 3D.
+          </p>
+          <div className="mt-5 flex flex-col gap-2 min-[370px]:flex-row sm:mt-8 sm:gap-3">
+            <RoomLaunchLink className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#f4cc98] px-3.5 py-2.5 text-sm font-semibold text-[#242017] transition-colors hover:bg-[#ffe0b7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4cc98] focus-visible:ring-offset-4 focus-visible:ring-offset-[#192d2f] sm:gap-3 sm:px-5">
+              Explore the house
+              <ArrowUpRight size={18} aria-hidden />
+            </RoomLaunchLink>
+            <Link
+              href="#selected-work"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-white/45 bg-[#192d2f]/60 px-3.5 py-2.5 text-sm font-semibold text-[#f7f2e9] transition-colors hover:bg-[#31474a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4cc98] focus-visible:ring-offset-4 focus-visible:ring-offset-[#192d2f] sm:gap-3 sm:px-5"
+            >
+              View selected work
+              <ArrowDown size={17} aria-hidden />
             </Link>
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            className="chrome-border min-h-11 w-full hover:border-primary/50 sm:w-auto"
-            asChild
-          >
-            <Link href="/services/web-developer-melbourne">
-              <Code className="mr-2 h-4 w-4" />
-              Web development
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-        </motion.div>
-
-        <motion.a
-          href="#switchboard-showcase"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.45, duration: 0.5 }}
-          className="group inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <span className="relative flex h-2 w-2" aria-hidden>
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/60 motion-reduce:animate-none" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-          </span>
-          Or walk through a wired home I built in 3D
-          <ArrowDown
-            className="h-4 w-4 transition-transform group-hover:translate-y-0.5"
-            aria-hidden
-          />
-        </motion.a>
+          </div>
+        </div>
       </div>
     </section>
   );

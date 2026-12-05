@@ -1,21 +1,19 @@
 'use client';
 
 import { useTexture } from '@react-three/drei';
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo } from 'react';
 import {
-  BoxGeometry,
   CanvasTexture,
-  CircleGeometry,
-  type InstancedMesh,
-  Matrix4,
+  ExtrudeGeometry,
   NoColorSpace,
-  Quaternion,
+  Path,
   RepeatWrapping,
-  RingGeometry,
+  Shape,
   SRGBColorSpace,
   type Texture,
-  Vector3,
+  type BufferGeometry,
 } from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FRAME, boardWallNoggins, boardWallStuds, cableHoles } from './exposed-wall';
 import { POLYHAVEN } from './room-assets';
@@ -36,7 +34,7 @@ function fract(n: number) {
  */
 function timberPiece(min: Vec3Tuple, max: Vec3Tuple, grain: Axis) {
   const size = [max[0] - min[0], max[1] - min[1], max[2] - min[2]] as const;
-  const g = new BoxGeometry(size[0], size[1], size[2]);
+  const g = drilledMember(min, max, grain) ?? new RoundedBoxGeometry(...size, 1, 0.0018);
   g.translate((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
   const seed = min[0] * 13.7 + min[1] * 7.31 + min[2] * 3.17;
   const offU = fract(seed * 1.618);
@@ -58,6 +56,71 @@ function timberPiece(min: Vec3Tuple, max: Vec3Tuple, grain: Axis) {
 }
 
 type Vec3Tuple = [number, number, number];
+
+// A bore follows the cable through both faces. Closely bunched entries share an
+// elongated opening while each transverse switch feed gets its own circular hole.
+function drilledMember(min: Vec3Tuple, max: Vec3Tuple, grain: Axis): BufferGeometry | null {
+  const vertical = grain === 2;
+  const axis = vertical ? 1 : 2;
+  const across = vertical ? 2 : 1;
+  const centreX = (max[0] + min[0]) / 2;
+  const centreAcross = (max[across] + min[across]) / 2;
+  const entry = vertical && min[1] >= FRAME.topPlateUnder ? FRAME.topPlateUnder : min[axis];
+  const bores = cableHoles()
+    .filter(
+      ({ at, normal }) =>
+        normal[axis] < 0 &&
+        Math.abs(at[axis] - entry) < 0.001 &&
+        at[across] > min[across] &&
+        at[across] < max[across]
+    )
+    .map(({ at, r }) => ({
+      x: at[0] - centreX,
+      start: at[across] - centreAcross,
+      end: at[across] - centreAcross,
+      r,
+    }))
+    .sort((a, b) => a.start - b.start);
+  if (!bores.length) return null;
+
+  const hw = (max[0] - min[0]) / 2;
+  const hh = (max[across] - min[across]) / 2;
+  const thickness = max[axis] - min[axis];
+  const bevel = 0.0007;
+  const face = new Shape();
+  face.moveTo(-hw + bevel, -hh + bevel);
+  face.lineTo(hw - bevel, -hh + bevel);
+  face.lineTo(hw - bevel, hh - bevel);
+  face.lineTo(-hw + bevel, hh - bevel);
+  face.closePath();
+  const slots: typeof bores = [];
+  for (const bore of bores) {
+    const last = slots.at(-1);
+    if (last && Math.abs(bore.x - last.x) < 0.0001 && bore.start - last.end < bore.r + last.r) {
+      last.end = bore.end;
+      last.r = Math.max(last.r, bore.r);
+    } else slots.push(bore);
+  }
+  for (const { x, start, end, r } of slots) {
+    const cut = new Path();
+    cut.absarc(x, end, r, Math.PI, 0, true);
+    cut.lineTo(x + r, start);
+    cut.absarc(x, start, r, 0, -Math.PI, true);
+    cut.closePath();
+    face.holes.push(cut);
+  }
+  const geom = new ExtrudeGeometry(face, {
+    depth: thickness - 2 * bevel,
+    bevelEnabled: true,
+    bevelSegments: 1,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    curveSegments: 8,
+  });
+  geom.translate(0, 0, -thickness / 2 + bevel);
+  if (vertical) geom.rotateX(Math.PI / 2);
+  return geom;
+}
 
 function useFrameGeometry() {
   return useMemo(() => {
@@ -90,9 +153,9 @@ function prep(tex: Texture, color: boolean) {
 function Timber() {
   const geometry = useFrameGeometry();
   const [map, normalMap, roughnessMap] = useTexture([
-    POLYHAVEN.mgpPine.diff,
-    POLYHAVEN.mgpPine.nor,
-    POLYHAVEN.mgpPine.arm,
+    '/models/learning-room/optimized/reference/pine-face.jpg',
+    POLYHAVEN.pine.nor,
+    POLYHAVEN.pine.arm,
   ]);
   useLayoutEffect(() => {
     prep(map, true);
@@ -105,7 +168,7 @@ function Timber() {
       <meshStandardMaterial
         map={map}
         normalMap={normalMap}
-        normalScale={[0.6, 0.6]}
+        normalScale={[0.19, 0.19]}
         roughnessMap={roughnessMap}
         roughness={1}
         metalness={0}
@@ -119,7 +182,7 @@ function Timber() {
  * Back face of the neighbouring room's 10 mm plasterboard: grey-brown liner paper with
  * the sheet joints every 1200 mm and the manufacturer's print, seen between the studs.
  */
-function paintPlasterboardBack(): CanvasTexture {
+function paintPlasterboardBack(paper: CanvasImageSource): CanvasTexture {
   const W = 512;
   const H = 1152;
   const canvas = document.createElement('canvas');
@@ -127,25 +190,9 @@ function paintPlasterboardBack(): CanvasTexture {
   canvas.height = H;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('2D context unavailable');
-  ctx.fillStyle = '#c7bea9';
-  ctx.fillRect(0, 0, W, H);
-  let seed = 11;
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  // Mottling in the liner paper.
-  for (let i = 0; i < 90; i++) {
-    const x = rand() * W;
-    const y = rand() * H;
-    const r = 30 + rand() * 120;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    const tone = rand() > 0.5 ? '255,250,238' : '120,108,88';
-    g.addColorStop(0, `rgba(${tone},0.07)`);
-    g.addColorStop(1, `rgba(${tone},0)`);
-    ctx.fillStyle = g;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  for (let i = 0; i < 2600; i++) {
-    ctx.fillStyle = rand() > 0.5 ? 'rgba(90,80,62,0.16)' : 'rgba(255,252,240,0.16)';
-    ctx.fillRect(rand() * W, rand() * H, 1, 1 + rand() * 2);
+  // A continuous sheet of recycled paper covers the gypsum core.
+  for (let y = 0; y < H; y += W) {
+    ctx.drawImage(paper, 0, y, W, W);
   }
   // Manufacturer's print, repeated down the sheet.
   ctx.save();
@@ -169,13 +216,49 @@ function paintPlasterboardBack(): CanvasTexture {
   return texture;
 }
 
+/** The 90 mm frame occludes diffuse bounce on the reverse lining, including on touch renderers. */
+function frameOcclusion() {
+  const pixelsPerMetre = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(ROOM.depth * pixelsPerMetre);
+  canvas.height = Math.round(ROOM.height * pixelsPerMetre);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('2D context unavailable');
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Local +U looks toward z=0 when the sheet faces into the room.
+  function member(z0: number, y0: number, z1: number, y1: number) {
+    ctx!.fillRect(
+      (ROOM.depth - z1) * pixelsPerMetre,
+      (ROOM.height - y1) * pixelsPerMetre,
+      (z1 - z0) * pixelsPerMetre,
+      (y1 - y0) * pixelsPerMetre
+    );
+  }
+  ctx.fillStyle = '#444';
+  ctx.shadowColor = 'rgba(0,0,0,0.83)';
+  ctx.shadowBlur = FRAME.studW * pixelsPerMetre * 1.9;
+  for (const stud of boardWallStuds()) {
+    member(stud.z - FRAME.studW / 2, stud.y0, stud.z + FRAME.studW / 2, stud.y1);
+  }
+  for (const rail of boardWallNoggins()) {
+    member(rail.z0, rail.y - FRAME.plateH / 2, rail.z1, rail.y + FRAME.plateH / 2);
+  }
+  member(0, 0, ROOM.depth, FRAME.plateH);
+  member(0, FRAME.topPlateUnder, ROOM.depth, ROOM.height);
+  return new CanvasTexture(canvas);
+}
+
 function PlasterboardBack() {
+  const paper = useTexture('/models/learning-room/optimized/reference/sheet-liner.jpg');
   const map = useMemo(() => {
-    const t = paintPlasterboardBack();
+    const t = paintPlasterboardBack(paper.image as HTMLImageElement);
     t.repeat.set(ROOM.depth / 1.2, 1);
     return t;
-  }, []);
+  }, [paper]);
   useEffect(() => () => map.dispose(), [map]);
+  const occlusion = useMemo(() => frameOcclusion(), []);
+  useEffect(() => () => occlusion.dispose(), [occlusion]);
   return (
     <mesh
       position={[FRAME.back - 0.0004, ROOM.height / 2, ROOM.depth / 2]}
@@ -183,50 +266,15 @@ function PlasterboardBack() {
       receiveShadow
     >
       <planeGeometry args={[ROOM.depth, ROOM.height]} />
-      <meshStandardMaterial map={map} roughness={0.93} metalness={0} envMapIntensity={0.35} />
+      <meshStandardMaterial
+        map={map}
+        color="#c7c5c0"
+        aoMap={occlusion}
+        roughness={0.96}
+        metalness={0}
+        envMapIntensity={0.35}
+      />
     </mesh>
-  );
-}
-
-const Z_AXIS = new Vector3(0, 0, 1);
-
-/** Drilled holes: dark bore with a ring of freshly cut timber round the cable. */
-function Holes() {
-  const holes = useMemo(() => cableHoles(), []);
-  const bore = useRef<InstancedMesh>(null);
-  const rim = useRef<InstancedMesh>(null);
-  const geo = useMemo(
-    () => ({ bore: new CircleGeometry(1, 24), rim: new RingGeometry(1, 1.22, 24) }),
-    []
-  );
-  useLayoutEffect(() => {
-    const m = new Matrix4();
-    const q = new Quaternion();
-    holes.forEach((h, i) => {
-      q.setFromUnitVectors(Z_AXIS, new Vector3(...h.normal));
-      m.compose(new Vector3(...h.at), q, new Vector3(h.r, h.r, h.r));
-      bore.current?.setMatrixAt(i, m);
-      rim.current?.setMatrixAt(i, m);
-    });
-    if (bore.current) bore.current.instanceMatrix.needsUpdate = true;
-    if (rim.current) rim.current.instanceMatrix.needsUpdate = true;
-  }, [holes]);
-  useEffect(
-    () => () => {
-      geo.bore.dispose();
-      geo.rim.dispose();
-    },
-    [geo]
-  );
-  return (
-    <group>
-      <instancedMesh ref={bore} args={[geo.bore, undefined, holes.length]}>
-        <meshStandardMaterial color="#2a1f14" roughness={1} metalness={0} />
-      </instancedMesh>
-      <instancedMesh ref={rim} args={[geo.rim, undefined, holes.length]}>
-        <meshStandardMaterial color="#f2dfb4" roughness={0.95} metalness={0} />
-      </instancedMesh>
-    </group>
   );
 }
 
@@ -281,7 +329,6 @@ export function ExposedWall() {
     <group>
       <Timber />
       <PlasterboardBack />
-      <Holes />
       <GradeStamps />
     </group>
   );

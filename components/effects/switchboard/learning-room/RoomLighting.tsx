@@ -1,6 +1,6 @@
 'use client';
 
-import { Environment, Lightformer } from '@react-three/drei';
+import { Environment } from '@react-three/drei';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Object3D, type RectAreaLight } from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
@@ -13,45 +13,8 @@ RectAreaLightUniformsLib.init();
 /** Glazing in the far wall (see FinishedInterior): x = room width, z 1.32–5.48, y 0.72–2.34. */
 const WINDOW = { z: 3.4, y: 1.53, width: 4.16, height: 1.62 } as const;
 const ROOM_CENTRE: [number, number, number] = [ROOM.width / 2, 0.6, ROOM.depth / 2];
-/** Late-morning sun from the window side, high enough that it lands on the floor. */
-const SUN_DIRECTION = [0.78, 0.58, 0.16] as const;
-
-/**
- * Neutral reflection environment built from light panels: a bright window on the +X
- * side and a soft ceiling. It replaces an interior HDR whose coloured windows tinted
- * every glossy surface, and needs no download.
- */
-function RoomReflections({ intensity }: { intensity: number }) {
-  return (
-    <Environment resolution={128} environmentIntensity={intensity}>
-      <color attach="background" args={['#d9d4cc']} />
-      <Lightformer
-        form="rect"
-        intensity={3}
-        color="#fffaf2"
-        position={[6, 0.6, 0]}
-        rotation-y={-Math.PI / 2}
-        scale={[6, 2.4, 1]}
-      />
-      <Lightformer
-        form="rect"
-        intensity={1.2}
-        color="#fff6ea"
-        position={[0, 5, 0]}
-        rotation-x={Math.PI / 2}
-        scale={[8, 8, 1]}
-      />
-      <Lightformer
-        form="rect"
-        intensity={0.5}
-        color="#e8dccb"
-        position={[-6, 0.5, 0]}
-        rotation-y={Math.PI / 2}
-        scale={[6, 2.4, 1]}
-      />
-    </Environment>
-  );
-}
+/** A low afternoon sun that reaches the floor through the actual window opening. */
+const SUN_DIRECTION = [0.89, 0.42, -0.28] as const;
 
 type Point = [number, number, number];
 
@@ -97,23 +60,23 @@ function LocatorLight({
   );
 }
 
-/** The poster view uses daylight. The walkthrough uses dusk so switched light is visible. */
+/** Daylight and dusk share the room's simulated switch and fixture state. */
 export function RoomLighting({
   mode,
+  daylight,
   guideKitchen,
   guideLounge,
 }: {
   mode: RoomLightMode;
+  daylight: boolean;
   guideKitchen: boolean;
   guideLounge: boolean;
 }) {
   const sunTarget = useMemo(() => new Object3D(), []);
   const windowLight = useRef<RectAreaLight>(null);
-  const roomBounce = useRef<RectAreaLight>(null);
   const { coverOpen } = useSwitchboard();
-  const preview = mode === 'preview';
   const lit = mode === 'lit';
-  const sky = preview ? '#cfd6da' : '#101c2b';
+  const sky = daylight ? '#d7e0e6' : '#253747';
   const switchTarget =
     !coverOpen && mode === 'switches'
       ? guideKitchen
@@ -125,8 +88,10 @@ export function RoomLighting({
   const guideFrom: Point = switchTarget
     ? [0.51, switchTarget[1] + 0.16, switchTarget[2]]
     : BOARD_GUIDE;
-  const guideIntensity = preview
-    ? 0
+  const guideIntensity = daylight
+    ? coverOpen
+      ? 2.4
+      : 0
     : mode === 'board'
       ? 8.2
       : coverOpen
@@ -137,7 +102,6 @@ export function RoomLighting({
 
   useLayoutEffect(() => {
     windowLight.current?.lookAt(ROOM_CENTRE[0], WINDOW.y - 0.2, WINDOW.z);
-    roomBounce.current?.lookAt(ROOM.width, 1.3, ROOM.depth / 2);
   }, []);
 
   const sunPosition = useMemo<[number, number, number]>(
@@ -156,18 +120,18 @@ export function RoomLighting({
 
       {/* Bounce: neutral from above, warm from the timber floor. */}
       <hemisphereLight
-        args={[preview ? '#f1e8dc' : '#b2c9ed', '#8c7258', preview ? 0.38 : lit ? 0.3 : 0.076]}
+        args={[daylight ? '#e6ecf1' : '#b4c8e7', '#b9ab96', daylight ? 0.16 : lit ? 0.24 : 0.135]}
       />
 
       <primitive object={sunTarget} position={ROOM_CENTRE} />
       <directionalLight
         position={sunPosition}
         target={sunTarget}
-        intensity={preview ? 3.4 : 0}
-        color="#fff0d8"
-        castShadow={preview}
+        intensity={daylight ? 2.25 : 0}
+        color="#fff7ed"
+        castShadow={daylight}
         shadow-mapSize={[2048, 2048]}
-        shadow-radius={6}
+        shadow-radius={4}
         shadow-camera-near={2}
         shadow-camera-far={20}
         shadow-camera-left={-7}
@@ -175,7 +139,7 @@ export function RoomLighting({
         shadow-camera-top={6}
         shadow-camera-bottom={-6}
         shadow-bias={-0.0003}
-        shadow-normalBias={0.025}
+        shadow-normalBias={0.009}
       />
 
       <rectAreaLight
@@ -183,26 +147,19 @@ export function RoomLighting({
         position={[ROOM.width - 0.04, WINDOW.y, WINDOW.z]}
         width={WINDOW.width}
         height={WINDOW.height}
-        intensity={preview ? 6 : lit ? 0.54 : 0.135}
-        color={preview ? '#fff5e8' : '#9fbce9'}
+        intensity={daylight ? 3.3 : lit ? 0.52 : 0.2}
+        color={daylight ? '#eff4fa' : '#a8bfdf'}
       />
-      {/* Light the sunlit room returns to the window wall, which faces away from the sky. */}
-      <rectAreaLight
-        ref={roomBounce}
-        position={[ROOM.width - 3.2, 1.2, ROOM.depth / 2]}
-        width={ROOM.depth - 0.4}
-        height={2}
-        intensity={preview ? 1.6 : lit ? 0.27 : 0}
-        color="#f4e6d2"
-      />
-
       <LocatorLight
         from={guideFrom}
         at={switchTarget ?? BOARD_TARGET}
         intensity={guideIntensity}
         angle={switchTarget ? 0.28 : 0.32}
       />
-      <RoomReflections intensity={preview ? 0.55 : lit ? 0.26 : 0.048} />
+      <Environment
+        files="/models/learning-room/optimized/reference/walkthrough-interior.hdr"
+        environmentIntensity={daylight ? 0.78 : lit ? 0.29 : 0.067}
+      />
     </>
   );
 }

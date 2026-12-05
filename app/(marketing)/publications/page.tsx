@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { DepthCard } from '@/components/ui/depth-card';
-import { PageHero } from '@/components/ui/page-hero';
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { operatedPublications } from '@/lib/operated-sites';
 import { BASE_URL } from '@/lib/site';
@@ -34,42 +32,55 @@ export default function PublicationsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <PageHero
-        badge="Directories & guides"
-        title="Publications"
-        description="Alongside client work, I build and maintain Australian directories and guides that help people find local services and research everyday decisions."
-      />
-      <section className="py-16 md:py-24">
-        <div className="container max-w-4xl">
-          <p className="text-muted-foreground mb-10">
-            Each site focuses on a different subject, from finding an op shop to comparing home
-            technology. I handle the websites and their ongoing development. Explore them below to
-            see the content and features.
+      <section
+        aria-labelledby="publications-heading"
+        className="container pb-12 pt-4 sm:pb-20 sm:pt-8"
+      >
+        <Link
+          href="/projects#project-index"
+          className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline sm:mb-5"
+        >
+          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden /> All work
+        </Link>
+        <header className="mb-6 max-w-2xl sm:mb-10">
+          <h1 id="publications-heading" className="display-xl font-display font-bold">
+            Publications
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Australian directories and guides I build and maintain. Find local services and research
+            housing, charging and home technology.
           </p>
-          <ul className="grid gap-6">
-            {operatedPublications.map((pub) => (
-              <li key={pub.url}>
-                <DepthCard className="p-6">
-                  <div className="flex items-start justify-between gap-4 mb-3">
-                    <h2 className="font-display text-xl font-semibold">{pub.name}</h2>
-                    <ArrowRight className="h-5 w-5 text-primary flex-shrink-0" />
-                  </div>
-                  <p className="text-muted-foreground mb-2">{pub.description}</p>
-                  <p className="text-xs text-muted-foreground mb-4">Built with: {pub.stack}</p>
-                  <Button asChild variant="outline" size="sm" className="chrome-border">
-                    <Link href={pub.url} rel="noopener noreferrer">
-                      Visit {pub.name}
-                    </Link>
-                  </Button>
-                </DepthCard>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-12 text-center">
-            <Button asChild size="lg" className="gradient-bg text-primary-foreground">
-              <Link href="/contact">Discuss a website project</Link>
-            </Button>
-          </div>
+        </header>
+        <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+          {operatedPublications.map((pub) => (
+            <li key={pub.url} className="min-w-0">
+              <a
+                href={pub.url}
+                className="group grid h-full grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded-xl border bg-card p-4 transition-colors hover:border-primary/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-6"
+              >
+                <h2 className="font-display text-xl font-bold leading-tight group-hover:underline group-hover:underline-offset-4">
+                  {pub.name}
+                </h2>
+                <ArrowUpRight className="mt-0.5 h-5 w-5 text-primary" aria-hidden />
+                <p className="col-span-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  {pub.description}
+                </p>
+                <span className="col-span-2 mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="min-w-0 break-words text-sm font-medium text-primary">
+                    {new URL(pub.url).hostname}
+                  </span>
+                  <span className="text-xs text-muted-foreground">{pub.stack}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-7 flex flex-wrap items-center gap-3 border-t pt-5 sm:mt-10 sm:pt-6">
+          <Button asChild className="min-h-11 w-full whitespace-normal sm:w-fit">
+            <Link href="/contact">
+              Discuss a website project <ArrowRight className="ml-2 h-4 w-4 shrink-0" aria-hidden />
+            </Link>
+          </Button>
         </div>
       </section>
     </>

@@ -68,7 +68,6 @@ function stripJunkMaps(mat: MeshStandardMaterial) {
 
 function dressMat(src: MeshStandardMaterial, label: string): MeshStandardMaterial {
   const mat = src.clone();
-  stripJunkMaps(mat);
   const n = label.toLowerCase();
 
   const glass = /glass|translucent/.test(n);
@@ -95,6 +94,11 @@ function dressMat(src: MeshStandardMaterial, label: string): MeshStandardMateria
     mat.metalness = 0.04;
     mat.roughness = Math.max(mat.roughness, 0.42);
     if (!mat.map) mat.color.set('#d9dbe0');
+  } else if (/toaster_body/.test(n)) {
+    // TSF01CRAU's cream powder coat contrasts with the plated plinth, crown and lettering.
+    mat.color.set('#e5e1cd');
+    mat.metalness = 0.10;
+    mat.roughness = 0.20;
   } else if (paint) {
     mat.metalness = Math.min(mat.metalness, 0.18);
     mat.roughness = Math.max(mat.roughness, 0.28);
@@ -131,6 +135,22 @@ export function dressKitchenProduct(root: Object3D) {
       return dressMat(mat as MeshStandardMaterial, `${mesh.name} ${mat.name ?? ''}`);
     });
     mesh.material = Array.isArray(mesh.material) ? next : next[0]!;
+  });
+}
+
+/** Both materials in the Lutz model have authored UVs: printed glass and the metal frame. */
+export function dressCooktop(root: Object3D) {
+  dressKitchenProduct(root);
+  root.traverse((object) => {
+    const mesh = object as Mesh;
+    if (!mesh.isMesh) return;
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const material of materials as MeshStandardMaterial[]) {
+      const ceramic = material.name === 'Material.009';
+      material.metalness = ceramic ? 0 : .87;
+      material.roughness = ceramic ? .085 : .31;
+      material.emissiveIntensity = 0;
+    }
   });
 }
 
@@ -174,6 +194,7 @@ export function dressFridgeAppliance(root: Object3D) {
     for (const mat of mats) {
       const m = mat as MeshStandardMaterial;
       if (!m?.color) continue;
+      stripJunkMaps(m);
       const n = `${mesh.name} ${m.name ?? ''}`.toLowerCase();
       if (/handle|chrome|button|dispenser|ice/.test(n) && m.metalness > 0.55) continue;
       if (/gasket|rubber/.test(n)) continue;

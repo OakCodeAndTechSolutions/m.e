@@ -12,27 +12,23 @@ export function PageHero({ badge, title, description, children, className }: Pag
   return (
     <section
       className={cn(
-        'relative overflow-x-clip border-b border-border/50 bg-surface-0 py-16 sm:py-20 md:py-28 lg:py-32',
+        'relative isolate overflow-x-clip border-b border-border bg-surface-1 py-9 sm:py-14 lg:py-20',
         className
       )}
     >
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div className="absolute inset-0 bg-hero-glow" />
-        <div className="absolute inset-0 retro-grid opacity-60" />
-      </div>
-      <div className="container relative z-10">
-        {badge && (
-          <div className="mb-6 sm:mb-8">
-            <span className="inline-block rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-              {badge}
-            </span>
-          </div>
-        )}
-        <h1 className="display-lg font-display font-bold gradient-text glow-text max-w-4xl text-balance">
+      <div
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,hsl(var(--primary)/.12),transparent_58%)]"
+        aria-hidden
+      />
+      <div className="container">
+        {badge && <p className="mb-3 text-sm font-semibold text-primary sm:mb-4">{badge}</p>}
+        <h1 className="max-w-4xl text-balance font-display text-[clamp(2.125rem,6vw,4.5rem)] font-semibold leading-[1.06] tracking-[-0.045em] text-foreground">
           {title}
         </h1>
         {description && (
-          <p className="mt-6 max-w-2xl text-lg text-muted-foreground text-body">{description}</p>
+          <p className="mt-3 max-w-[64ch] text-pretty text-base leading-relaxed text-muted-foreground sm:mt-4 sm:text-lg">
+            {description}
+          </p>
         )}
         {children}
       </div>

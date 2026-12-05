@@ -45,6 +45,7 @@ type Args = {
   onBoardKey: (code: string) => boolean;
   onPointerActivity: () => void;
   onTap: (x: number, y: number, pointerType: string) => void;
+  onGrabHandle: (x: number, y: number) => (() => void) | undefined;
   onBoardLook: (dx: number, dy: number) => void;
   denyCoverOpen: () => void;
   closeCover: () => void;
@@ -75,6 +76,7 @@ export function usePlayerInput({
   onBoardKey,
   onPointerActivity,
   onTap,
+  onGrabHandle,
   onBoardLook,
   denyCoverOpen,
   closeCover,
@@ -88,6 +90,7 @@ export function usePlayerInput({
     onBoardKey,
     onPointerActivity,
     onTap,
+    onGrabHandle,
     onBoardLook,
     denyCoverOpen,
     closeCover,
@@ -101,6 +104,7 @@ export function usePlayerInput({
       onBoardKey,
       onPointerActivity,
       onTap,
+      onGrabHandle,
       onBoardLook,
       denyCoverOpen,
       closeCover,
@@ -200,8 +204,17 @@ export function usePlayerInput({
     window.addEventListener('mouseup', onMouseUp);
     canvas.addEventListener('contextmenu', onContext);
 
-    const look = { id: -1, x: 0, y: 0, dragging: false, canLook: false };
+    const look = {
+      id: -1,
+      x: 0,
+      y: 0,
+      dragging: false,
+      canLook: false,
+      pull: undefined as (() => void) | undefined,
+      pulled: false,
+    };
     const TAP_PX = 5;
+    const PULL_PX = 12;
 
     function onPointerMove(e: PointerEvent) {
       if (look.id !== e.pointerId || !look.canLook) return;
@@ -216,6 +229,12 @@ export function usePlayerInput({
         } catch {
           /* capture is optional — window listeners still track */
         }
+      }
+      if (look.pull) {
+        // A drag beginning on a handle belongs to that appliance. Keep the camera
+        // still and wait for a deliberate pull before toggling the panel on release.
+        if (dx * dx + dy * dy >= PULL_PX * PULL_PX) look.pulled = true;
+        return;
       }
       if (latest.current.coverOpen) {
         latest.current.onBoardLook(dx, dy);
@@ -243,6 +262,8 @@ export function usePlayerInput({
       look.id = -1;
       look.dragging = false;
       look.canLook = false;
+      look.pull = undefined;
+      look.pulled = false;
       unbindLookWindow();
       if (canvas.hasPointerCapture(pointerId)) {
         canvas.releasePointerCapture(pointerId);
@@ -251,9 +272,18 @@ export function usePlayerInput({
     function onPointerUp(e: PointerEvent) {
       if (look.id !== e.pointerId) return;
       const dragged = look.dragging;
+      const pulled =
+        look.pull && (look.pulled || Math.hypot(e.clientX - look.x, e.clientY - look.y) >= PULL_PX)
+          ? look.pull
+          : undefined;
       releaseLook(e.pointerId);
       if (e.type === 'pointercancel') {
         setLookDragActive(false);
+        return;
+      }
+      if (pulled) {
+        pulled();
+        window.setTimeout(() => setLookDragActive(false), 0);
         return;
       }
       if (dragged) {
@@ -272,6 +302,7 @@ export function usePlayerInput({
       look.y = e.clientY;
       look.dragging = false;
       look.canLook = true;
+      look.pull = latest.current.onGrabHandle(e.clientX, e.clientY);
       setLookDragActive(false);
       window.addEventListener('pointermove', onPointerMove);
       window.addEventListener('pointerup', onPointerUp, true);

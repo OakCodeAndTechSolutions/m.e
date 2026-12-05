@@ -11,6 +11,7 @@ export function useRoomTarget({
   activate,
   prompt,
   actionable = true,
+  pullable = false,
   enabled = true,
   device,
   onHover,
@@ -19,6 +20,7 @@ export function useRoomTarget({
   activate: () => void;
   prompt: string;
   actionable?: boolean;
+  pullable?: boolean;
   enabled?: boolean;
   device?: { id: string; kind: 'toggle' | 'test' };
   onHover?: () => void;
@@ -26,13 +28,13 @@ export function useRoomTarget({
 }) {
   const scene = useThree((s) => s.scene);
   const { setPointerHint } = useGameInput();
-  const current = useRef({ activate, prompt, actionable, device });
+  const current = useRef({ activate, prompt, actionable, pullable, device });
   const hover = useRef(false);
 
   useLayoutEffect(() => {
-    current.current = { activate, prompt, actionable, device };
+    current.current = { activate, prompt, actionable, pullable, device };
     if (hover.current) setPointerHint(enabled ? prompt : null);
-  }, [activate, enabled, prompt, actionable, device, setPointerHint]);
+  }, [activate, enabled, prompt, actionable, pullable, device, setPointerHint]);
 
   const ref = useCallback(
     (mesh: Mesh | null) => {

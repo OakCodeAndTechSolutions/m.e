@@ -6,6 +6,7 @@ import { useSwitchboard } from '../SwitchboardContext';
 import { AboutPortraits } from './AboutPortraits';
 import { Fixtures } from './Fixtures';
 import { KitchenRun } from './KitchenRun';
+import { KitchenIsland } from './KitchenIsland';
 import { LearningRoom } from './LearningRoom';
 import { LoungeRun } from './LoungeRun';
 import { Player } from './Player';
@@ -17,20 +18,38 @@ import { CeilingLights } from './FinishedInterior';
 import { ScenePerformance } from './ScenePerformance';
 import { RoomLighting } from './RoomLighting';
 import { resolveRoomLighting } from './room-lighting';
+import {
+  ProjectRoomPortfolioMarkers,
+  RoomPortfolioObjects,
+  type PortfolioMarkerRefs,
+} from './RoomPortfolio';
+import type { RoomPortfolioControls } from './room-portfolio';
 
 type Props = {
   controlsEnabled: boolean;
   onExit: () => void;
+  onReady: () => void;
   onDprChange: (dpr: number) => void;
-};
+  markerElements?: PortfolioMarkerRefs;
+} & Pick<RoomPortfolioControls, 'portfolioStop' | 'portfolioPaused' | 'timeOfDay'>;
 
-function LearningSceneInner({ controlsEnabled, onExit, onDprChange }: Props) {
+function LearningSceneInner({
+  controlsEnabled,
+  onExit,
+  onReady,
+  onDprChange,
+  portfolioStop,
+  portfolioPaused,
+  timeOfDay = 'daylight',
+  markerElements,
+}: Props) {
   const { liveById, mainOn } = useSwitchboard();
   const { play, dispatchRoom: dispatch } = useGameInput();
+  const daylight = !controlsEnabled || timeOfDay === 'daylight';
 
   const lightingLive = liveById[ROOM_LOADS.lighting] ?? false;
   const powerLive = liveById[ROOM_LOADS.power] ?? false;
-  const fridgeLive = liveById[ROOM_LOADS.fridge] ?? false;
+  const fridgeLive = !!liveById[ROOM_LOADS.fridge] && play.fridgeSocketOn;
   const ovenLive = liveById[ROOM_LOADS.oven] ?? false;
   const inductionLive = liveById[ROOM_LOADS.induction] ?? false;
   const loungePowerLive = liveById[ROOM_LOADS.loungePower] ?? false;
@@ -72,14 +91,15 @@ function LearningSceneInner({ controlsEnabled, onExit, onDprChange }: Props) {
 
   return (
     <>
-      <ScenePerformance onDprChange={onDprChange} />
+      <ScenePerformance daylight={daylight} onDprChange={onDprChange} />
       <RoomLighting
         mode={light.mode}
+        daylight={daylight}
         guideKitchen={light.guideKitchen}
         guideLounge={light.guideLounge}
       />
       <LearningRoom
-        daylight={light.mode === 'preview'}
+        daylight={daylight}
         lightLevel={((light.kitchenOn ? 1 : 0) + light.loungeLevel) / 2}
       />
       <group
@@ -97,8 +117,10 @@ function LearningSceneInner({ controlsEnabled, onExit, onDprChange }: Props) {
         <Fixtures lightSwitchOn={play.lightSwitchOn} onToggleSwitch={() => onInteract('switch')} />
       </Suspense>
       <Suspense fallback={null}>
+        <KitchenIsland openById={play.openById} onToggle={toggleOpen} />
         <KitchenRun
           powerLive={powerLive}
+          dishwasherLive={powerLive && play.dishwasherSocketOn}
           socketOn={play.kitchenSocketOn}
           onToggleSocket={() => onInteract('gpoDouble')}
           lightsOn={light.kitchenOn}
@@ -108,11 +130,11 @@ function LearningSceneInner({ controlsEnabled, onExit, onDprChange }: Props) {
           isolatorOn={play.isolatorOn}
           fridgeOpen={play.fridgeOpen}
           toasterPop={play.toasterPop}
+          dishwasherRunning={play.dishwasherRunning}
           sinkOn={play.sinkOn}
           boiling={play.boiling}
           openById={play.openById}
           onToggle={toggleOpen}
-          onToggleFridge={() => onInteract('fridge')}
           onToggleToaster={() => onInteract('toaster')}
           onToggleIsolator={() => onInteract('cookIsolator')}
           onToggleSink={() => onInteract('sink')}
@@ -127,12 +149,30 @@ function LearningSceneInner({ controlsEnabled, onExit, onDprChange }: Props) {
           lightLive={loungeLightLive}
           dimmer={play.loungeDimmer}
           tvOn={play.tvOn}
+          onReady={onReady}
           onCycleDimmer={() => onInteract('loungeDimmerA')}
           onToggleTv={() => onInteract('tv')}
+          onToggleDrawer={onInteract}
         />
       </Suspense>
-      <AboutPortraits />
-      <Player enabled={controlsEnabled} onExit={onExit} play={play} />
+      <Suspense fallback={null}>
+        <AboutPortraits />
+      </Suspense>
+      {markerElements && (
+        <Suspense fallback={null}>
+          <RoomPortfolioObjects />
+        </Suspense>
+      )}
+      <Player
+        enabled={controlsEnabled}
+        onExit={onExit}
+        play={play}
+        portfolioStop={portfolioStop}
+        portfolioPaused={portfolioPaused}
+      />
+      {markerElements && controlsEnabled && !portfolioPaused && (
+        <ProjectRoomPortfolioMarkers elements={markerElements} activeStop={portfolioStop?.id} />
+      )}
     </>
   );
 }

@@ -1,43 +1,49 @@
-/** Real CC-BY product models. Sources: public/models/learning-room/CREDITS.md */
+/** Kitchen product models. Sources: public/models/learning-room/CREDITS.md */
 export const ROOM_GLB = {
-  fridge: '/models/learning-room/optimized/real/fridge-french.glb?v=10',
+  fridge: '/models/learning-room/optimized/reference/fridge.glb?v=15',
   oven: '/models/learning-room/optimized/real/oven.glb?v=15',
   cooktop: '/models/learning-room/optimized/real/cooktop-lutz.glb?v=12',
-  dishwasher: '/models/learning-room/optimized/real/dishwasher-phoria.glb?v=23',
   /** One wall canopy — never stack a second chimney mesh on top. */
   hood: '/models/learning-room/optimized/real/hood-wall.glb?v=3',
   toaster: '/models/learning-room/optimized/real/toaster.glb?v=8',
-  sink: '/models/learning-room/optimized/real/sink.glb?v=8',
-  tap: '/models/learning-room/optimized/real/tap.glb?v=8',
-  pot: '/models/learning-room/optimized/kitchen/pot.glb?v=1',
-  roast: '/models/learning-room/optimized/kitchen/roast.glb?v=1',
-  /** White double GPO plate — splash double only. */
-  gpoDouble: '/models/learning-room/optimized/real/gpo-double.glb?v=8',
-  switch: '/models/learning-room/optimized/switch.glb?v=12',
-  isolator: '/models/learning-room/optimized/isolator.glb?v=12',
-  dimmer: '/models/learning-room/optimized/dimmer.glb?v=1',
+  switch: '/models/learning-room/optimized/switch.glb?v=13',
+  isolator: '/models/learning-room/optimized/isolator.glb?v=13',
+  dimmer: '/models/learning-room/optimized/dimmer.glb?v=2',
   television: '/models/learning-room/optimized/real/tv-samsung.glb?v=1',
 } as const;
 
 const house = (name: string, version = 1) =>
   '/models/learning-room/optimized/house/' + name + '.glb?v=' + version;
+const reference = (name: string, version?: number) =>
+  '/models/learning-room/optimized/reference/' + name + '.glb' + (version ? `?v=${version}` : '');
 
 export const HOUSE_GLB = {
-  'hardwood-floor': house('hardwood-floor', 2),
-  'kitchen-island': house('kitchen-island', 2),
-  'dining-table': house('dining-table', 2),
-  'dining-chair': house('dining-chair', 2),
-  sofa: house('sofa', 3),
-  'coffee-table': house('coffee-table', 2),
-  'media-console': house('media-console', 2),
-  pendant: house('pendant'),
-  'potted-gum': house('potted-gum', 2),
-  'board-door': house('board-door'),
+  'sink-mixer': house('sink-mixer', 4),
+  dishwasher: house('dishwasher', 5),
+  casserole: house('casserole'),
+  'bread-slice': house('bread-slice'),
+  'oven-roast': house('oven-roast', 2),
+  'hardwood-floor': house('hardwood-floor', 6),
+  'kitchen-island': house('kitchen-island', 8),
+  'dining-table': house('dining-table', 6),
+  'dining-chair': house('dining-chair', 6),
+  sofa: house('sofa', 14),
+  'coffee-table': house('coffee-table', 6),
+  'media-console': reference('media-console', 6),
+  pendant: house('pendant', 3),
+  'potted-plant': reference('potted-plant'),
+  'board-door': house('board-door', 2),
   'rcbo-body': house('rcbo-body', 2),
   'isolator-body': house('isolator-body', 2),
   'rcbo-toggle': house('rcbo-toggle', 2),
   'isolator-toggle': house('isolator-toggle', 2),
   'rcbo-test': house('rcbo-test', 2),
+  'portfolio-tablet': house('portfolio-tablet', 3),
+  'portfolio-hardware': house('portfolio-hardware', 3),
+  'publications-shelf': house('publications-shelf', 4),
+  'window-curtain': house('window-curtain', 6),
+  'room-mouldings': house('room-mouldings', 3),
+  'window-joinery': house('window-joinery', 4),
 } as const;
 
 export function preloadRoomModelPaths(): string[] {
@@ -46,21 +52,26 @@ export function preloadRoomModelPaths(): string[] {
 
 /** Poly Haven and ambientCG CC0 materials. */
 export const POLYHAVEN = {
+  whitePlaster: {
+    diff: '/models/learning-room/optimized/reference/finishes/painted-plaster.jpg?v=2',
+    nor: '/models/learning-room/optimized/reference/white-plaster/normal.jpg',
+    arm: '/models/learning-room/optimized/reference/white-plaster/arm.jpg',
+  },
   tiles: {
-    diff: '/models/learning-room/optimized/polyhaven/textures/tiles/long_white_tiles_diff_2k.jpg',
-    nor: '/models/learning-room/optimized/polyhaven/textures/tiles/long_white_tiles_nor_gl_2k.jpg',
-    arm: '/models/learning-room/optimized/polyhaven/textures/tiles/long_white_tiles_arm_2k.jpg',
+    diff: '/models/learning-room/optimized/reference/finishes/chalk-glaze.jpg',
+    nor: '/models/learning-room/optimized/reference/finishes/celadon-tile-normal.jpg',
+    rough: '/models/learning-room/optimized/reference/finishes/celadon-tile-rough.jpg',
   },
   marble: {
     diff: '/models/learning-room/optimized/polyhaven/textures/marble/marble_01_diff_1k.jpg',
     nor: '/models/learning-room/optimized/polyhaven/textures/marble/marble_01_nor_gl_1k.jpg',
     arm: '/models/learning-room/optimized/polyhaven/textures/marble/marble_01_arm_1k.jpg',
   },
-  /** ambientCG Marble015 — seamless cream slab, not tiled stone. */
+  /** The island, perimeter slab and upstand are cut from the same honed stone. */
   marbleSlab: {
-    diff: '/models/learning-room/optimized/ambientcg/marble-015/color.jpg',
-    nor: '/models/learning-room/optimized/ambientcg/marble-015/normal.jpg',
-    rough: '/models/learning-room/optimized/ambientcg/marble-015/roughness.jpg',
+    diff: '/models/learning-room/optimized/ambientcg/marble-019/color.jpg',
+    nor: '/models/learning-room/optimized/ambientcg/marble-019/normal.jpg',
+    rough: '/models/learning-room/optimized/ambientcg/marble-019/roughness.jpg',
   },
   laminate: {
     diff: '/models/learning-room/optimized/polyhaven/textures/laminate/laminate_floor_02_diff_1k.jpg',

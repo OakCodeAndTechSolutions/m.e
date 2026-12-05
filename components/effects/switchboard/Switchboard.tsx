@@ -149,10 +149,21 @@ function CoverScrew({ x, y }: { x: number; y: number }) {
         <cylinderGeometry args={[3.2 * MM, 3.4 * MM, 0.8 * MM, 20]} />
         <meshStandardMaterial color="#e9e9e6" roughness={0.45} />
       </mesh>
-      <mesh position={[0, 0, 0.8 * MM]} scale={[1, 1, 0.45]} raycast={() => null}>
+      <mesh
+        position={[0, 0, 0.8 * MM]}
+        rotation-x={Math.PI / 2}
+        scale={[1, 0.42, 1]}
+        raycast={() => null}
+      >
         <sphereGeometry args={[2.4 * MM, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshStandardMaterial color="#d7d9dd" roughness={0.22} metalness={0.9} />
+        <meshStandardMaterial color="#d7d9dd" roughness={0.34} metalness={0.78} />
       </mesh>
+      {[0, Math.PI / 2].map((angle) => (
+        <mesh key={angle} position={[0, 0, 1.82 * MM]} rotation-z={angle} raycast={() => null}>
+          <planeGeometry args={[2.35 * MM, 0.36 * MM]} />
+          <meshStandardMaterial color="#6a6d70" roughness={0.7} metalness={0.36} />
+        </mesh>
+      ))}
     </group>
   );
 }

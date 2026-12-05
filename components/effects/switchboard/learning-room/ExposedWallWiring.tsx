@@ -1,11 +1,22 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
-import { Matrix4, MeshStandardMaterial, Vector3, type BufferGeometry, type Material } from 'three';
+import { Line } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import {
+  Matrix4,
+  MeshStandardMaterial,
+  Vector3,
+  type BufferGeometry,
+  type Group,
+  type Material,
+} from 'three';
 import { saddleGeometry, tieBandGeometry } from '../wiring/cable-geometry';
 import { sampleRoute } from '../wiring/cable-route';
 import { Cable, useCableMaterials } from '../wiring/Cable';
 import { useGameInput } from './GameInputContext';
+import { installationFor } from './circuit-installation';
+import { APPLIANCE_CONNECTIONS, CABINET_INSPECTION_DISTANCE } from './appliance-connections';
 import {
   BOARD_TUB,
   BRANCH_Y,
@@ -62,6 +73,40 @@ function Part({
  */
 export function ExposedWallWiring() {
   const { traceCircuit } = useGameInput();
+  const highlights = useRef<Group>(null);
+  const hiddenRun = useMemo(() => {
+    const installation = installationFor(traceCircuit);
+    if (!installation) return undefined;
+    const connection = installation.appliance && APPLIANCE_CONNECTIONS[installation.appliance];
+    return {
+      outlet: connection ? new Vector3(...connection.outlet) : null,
+      // Appliance endpoints already have a physical plate and gland. A marker would enclose the plug.
+      endpoints: installation.endpoints.filter(
+        (p) =>
+          !connection || (p !== connection.entry && !p.every((v, i) => v === connection.outlet[i]))
+      ),
+      runs: installation.runs.map((run) => {
+        const flex = !!connection && run === connection.flex;
+        const plug = !!connection && run === connection.throughPlug;
+        return {
+          flex,
+          plug,
+          points: flex
+            ? connection.samples.points
+            : sampleRoute(run, { radius: 0.085, step: 0.1 }).points,
+        };
+      }),
+    };
+  }, [traceCircuit]);
+  useFrame(({ camera }) => {
+    if (highlights.current) {
+      // Inside a cupboard the real connector and cord fill the frame; a line over the face
+      // looks like a second wire. Restore the through-wall overlay as soon as we leave.
+      highlights.current.visible =
+        !hiddenRun?.outlet ||
+        camera.position.distanceToSquared(hiddenRun.outlet) > CABINET_INSPECTION_DISTANCE ** 2;
+    }
+  });
   const materials = useCableMaterials();
   const traceMaterial = useMemo(
     () =>
@@ -146,6 +191,35 @@ export function ExposedWallWiring() {
           material={r.circuitId === traceCircuit ? traceMaterial : materials[r.kind]}
         />
       ))}
+      <group ref={highlights}>
+        {hiddenRun?.runs.map(({ points, flex, plug }, index) => (
+          <Line
+            key={index}
+            points={points}
+            color={flex || plug ? '#ffe2a9' : '#efae5d'}
+            lineWidth={flex || plug ? 2.5 : 2}
+            dashed={!flex && !plug}
+            dashSize={0.085}
+            gapSize={0.039}
+            depthTest={false}
+            depthWrite={false}
+            renderOrder={25}
+            transparent
+            opacity={plug ? 0.45 : 0.86}
+          />
+        ))}
+        {hiddenRun?.endpoints.map(([x, y, z]) => (
+          <mesh key={`${x}-${y}-${z}`} position={[x, y, z]} renderOrder={26} raycast={() => null}>
+            <sphereGeometry args={[0.023, 12, 8]} />
+            <meshBasicMaterial
+              color="#ffe1a4"
+              depthTest={false}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+        ))}
+      </group>
       {ties.map((tie) => (
         <Part key={tie.y} geometry={tie.geometry} matrix={tie.matrix} material={materials.tie} />
       ))}

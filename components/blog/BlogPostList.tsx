@@ -3,25 +3,20 @@ import type { BlogPost } from '@/lib/blog/posts-data';
 
 interface BlogPostListProps {
   posts: BlogPost[];
+  related?: boolean;
 }
 
 /**
  * Component to display a grid of blog post cards
  */
-export function BlogPostList({ posts }: BlogPostListProps) {
-  if (posts.length === 0) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-xl text-muted-foreground">No blog posts found.</p>
-      </div>
-    );
-  }
-
+export function BlogPostList({ posts, related }: BlogPostListProps) {
   return (
-    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
       {posts.map((post) => (
-        <BlogPostCard key={post.slug} post={post} />
+        <li key={post.slug} className="min-w-0">
+          <BlogPostCard post={post} related={related} />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

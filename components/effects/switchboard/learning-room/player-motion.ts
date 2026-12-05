@@ -6,6 +6,7 @@ import {
   BOARD_MOUNT,
   BOARD_STAND_X,
   PLAYER,
+  type OpenRoomDoors,
   resolveOpenDoors,
   resolvePlayerPosition,
 } from './room-layout';
@@ -67,7 +68,7 @@ export function stepPlayerPose(
   keys: MoveKeys,
   dt: number,
   stunned: boolean,
-  doors: { dishwasher?: boolean; fridge?: boolean }
+  doors: OpenRoomDoors
 ): PlayerPose {
   let { x, z, yaw } = pose;
   const pitch = MathUtils.clamp(pose.pitch, PLAYER.pitchMin, PLAYER.pitchMax);
@@ -131,7 +132,7 @@ export function stepPlayerPoseBudget(
   keys: MoveKeys,
   dt: number,
   stunned: boolean,
-  doors: { dishwasher?: boolean; fridge?: boolean }
+  doors: OpenRoomDoors
 ): PlayerPose {
   let remaining = Math.max(0, dt);
   let current = pose;

@@ -100,7 +100,7 @@ export const KITCHEN = {
   kickH: 0.12,
   splashGpoY: 1.12,
   upperY: 1.46,
-  upperH: 0.68,
+  upperH: 0.95,
   upperDepth: 0.33,
   endX: 5.68,
 } as const;
@@ -126,13 +126,16 @@ export const HEIGHTS = {
 } as const;
 
 export const IDLE_CAMERA = {
-  position: [6.15, 1.68, 5.8] as Vec3,
-  target: [1.8, 1.23, 2.25] as Vec3,
+  position: [0.5, 1.42, 6.63] as Vec3,
+  target: [2.55, 0.88, 2.09] as Vec3,
+  portraitTarget: [3.42, 0.42, 2.03] as Vec3,
+  fov: 55,
+  portraitFov: 72,
 };
 
 export const ISLAND = { x: 2.67, z: 2.15, w: 2.18, d: 0.91 } as const;
 export const DINING = { x: 6.85, z: 2.6, w: 1.48, d: 1.8 } as const;
-export const GUM = { x: 7.76, z: 5.95, w: 0.42, d: 0.42 } as const;
+export const GUM = { x: 7.76, z: 5.95, w: 0.68, d: 0.64 } as const;
 
 /**
  * Kitchen elevation along +X.
@@ -150,6 +153,27 @@ export const KITCHEN_BAYS = {
   fridge: { x: 4.53, w: 1.15 },
 } as const;
 
+/** Room depth of the fitted washer back and its Blender door dimensions, in metres. */
+export const DISHWASHER = {
+  backZ: 0.0527,
+  hingeY: 0.144,
+  hingeZ: 0.551,
+  doorTop: 0.876,
+  openAngle: Math.PI * 0.485,
+} as const;
+
+/** Blender hinge, high-lift cam and slide dimensions for the WHE6170SB. */
+export const REFRIGERATOR = {
+  centreX: KITCHEN_BAYS.fridge.x + KITCHEN_BAYS.fridge.w / 2,
+  hingeX: 0.443,
+  hingeZ: 0.706,
+  camTravel: 0.038,
+  openAngle: (112 * Math.PI) / 180,
+  frontReturn: 0.079,
+  upperTravel: 0.342,
+  lowerTravel: 0.39,
+} as const;
+
 /** Plates on the unlined board wall sit on their wall boxes at the plaster line. */
 const BOARD_WALL_PLATE_X = 0.018;
 
@@ -157,22 +181,24 @@ export const FIXTURES = {
   /** On a box beside the 4.5 m stud (see exposed-wall SWITCH_BOX). */
   lightSwitch: { x: BOARD_WALL_PLATE_X, y: HEIGHTS.switch, z: 4.5515 },
   /** Framed prints on the lounge wall, either side of the TV run. */
-  portrait1: { x: 0.74, y: HEIGHTS.portrait, z: ROOM.depth - 0.014 },
-  portrait2: { x: 5.32, y: HEIGHTS.portrait, z: ROOM.depth - 0.014 },
+  portrait1: { x: 1.38, y: HEIGHTS.portrait, z: ROOM.depth - 0.014 },
+  portrait2: { x: 4.62, y: HEIGHTS.portrait, z: ROOM.depth - 0.014 },
   sink: { x: 0.68, y: KITCHEN.benchH, z: 0.32 },
   cooktop: { x: 1.83, y: KITCHEN.benchH, z: 0.3 },
   oven: { x: 1.83, y: 0, z: 0.3 },
   rangehood: { x: 1.83, y: KITCHEN.upperY, z: 0.08 },
   cookIsolator: { x: 2.48, y: KITCHEN.splashGpoY, z: 0.018 },
   dishwasher: { x: 3.33, y: 0, z: 0.3 },
-  dwGpo: { x: 3.33, y: HEIGHTS.gpo, z: 0.018 },
+  /** Inside the neighbouring base cabinet, above the lead's side-panel penetration. */
+  dwGpo: { x: 3.79, y: 0.39, z: 0.0108 },
   toaster: { x: 4.08, y: KITCHEN.benchH, z: 0.34 },
   /** Type I double the toaster plugs into — fully on the splash, left of the fridge gable. */
   gpoDouble: { x: 4.32, y: KITCHEN.splashGpoY, z: 0.018 },
   /** Spare Type I double, left of the dishwasher. */
   gpoSingle: { x: 2.88, y: KITCHEN.splashGpoY, z: 0.018 },
   fridge: { x: 5.1, y: 0, z: 0.38 },
-  fridgeGpo: { x: 4.95, y: KITCHEN.splashGpoY, z: 0.018 },
+  /** Accessible from the cupboard over the refrigerator. */
+  fridgeGpo: { x: 4.91, y: 2.002, z: 0.012 },
   /** Board wall, on a box beside the 6.75 m stud (see exposed-wall DIMMER_BOX). */
   loungeDimmerA: { x: BOARD_WALL_PLATE_X, y: HEIGHTS.switch, z: 6.6985 },
   loungeDimmerB: { x: 1.22, y: HEIGHTS.switch, z: ROOM.depth - 0.006 },
@@ -193,18 +219,27 @@ export const LOUNGE = {
   cab: { x: 2.12, w: 1.6, h: 0.45, depth: 0.44, kickH: 0.08 },
   /** ~65" panel after contain. */
   tv: { w: 1.45, h: 0.85, d: 0.3 },
-  table: { x: 2.32, w: 1.2, d: 0.6, h: 0.39, z: 5.18 },
-  couch: { x: 1.48, w: 2.75, d: 0.9, seatH: 0.42, z: 4.05 },
-  rug: { x: 1.28, w: 3.2, d: 2.55, z: 3.92 },
+  table: { x: 2.285, w: 1.27, d: 0.914, h: 0.39, z: 5.2 },
+  couch: { x: 1.5805, w: 2.549, d: 0.945, seatH: 0.41, z: 4.0275 },
+  rug: { x: 1.055, w: 3.65, d: 2.7, z: 3.845 },
 } as const;
 
+export type IslandDrawerId = `island-drawer-${0 | 1 | 2}-${0 | 1 | 2}`;
+
 export type KitchenInteractId =
+  | IslandDrawerId
   | 'switch'
   | 'toaster'
   | 'gpoDouble'
+  | 'fridgeGpo'
+  | 'dwGpo'
   | 'fridge'
+  | 'fridge-right'
+  | 'freezer-upper'
+  | 'freezer-lower'
   | 'oven'
   | 'dishwasher'
+  | 'dishwasher-start'
   | 'cookIsolator'
   | 'cooktop'
   | 'sink'
@@ -218,16 +253,20 @@ export type KitchenInteractId =
   | 'dw-upper'
   | 'cabR-upper';
 
-export type LoungeInteractId = 'loungeDimmerA' | 'loungeDimmerB' | 'tv' | 'tvGpo';
+export type LoungeInteractId =
+  'loungeDimmerA' | 'loungeDimmerB' | 'tv' | 'tvGpo' | 'media-drawer-left' | 'media-drawer-right';
 
-export type RoomInteractId = KitchenInteractId | LoungeInteractId;
+export type RoomInteractId =
+  KitchenInteractId | LoungeInteractId | import('./kitchen-handles').KitchenHandleId;
 
 export const PLAYER_SPAWN = {
-  x: 5.8,
+  x: IDLE_CAMERA.position[0],
   y: 0,
-  z: 3.8,
-  /** Face the kitchen wall (z=0). */
-  yaw: Math.PI,
+  z: IDLE_CAMERA.position[2],
+  yaw: Math.atan2(
+    IDLE_CAMERA.target[0] - IDLE_CAMERA.position[0],
+    IDLE_CAMERA.target[2] - IDLE_CAMERA.position[2]
+  ),
 } as const;
 
 export const PLAYER = {
@@ -355,19 +394,46 @@ export function resolvePlayerPosition(x: number, z: number): { x: number; z: num
 }
 
 /** Keep the player off dropped / swung doors. */
+export type OpenRoomDoors = Partial<
+  Record<'dishwasher' | 'fridge' | 'fridge-right' | 'freezer-upper' | 'freezer-lower', boolean>
+>;
+
 export function resolveOpenDoors(
   x: number,
   z: number,
-  open: { dishwasher?: boolean; fridge?: boolean }
+  open: OpenRoomDoors
 ): { x: number; z: number } {
   const nx = x;
   let nz = z;
   const pad = PLAYER.radius;
-  if (open.dishwasher && Math.abs(nx - FIXTURES.dishwasher.x) < 0.36 + pad && nz < 1.28) {
-    nz = 1.28;
+  if (open.dishwasher && Math.abs(nx - FIXTURES.dishwasher.x) < 0.299 + pad) {
+    const lipZ =
+      DISHWASHER.backZ +
+      DISHWASHER.hingeZ +
+      (DISHWASHER.doorTop - DISHWASHER.hingeY) * Math.sin(DISHWASHER.openAngle) +
+      0.051 * Math.cos(DISHWASHER.openAngle);
+    nz = Math.max(nz, lipZ + pad * 0.35);
   }
-  if (open.fridge && Math.abs(nx - FIXTURES.fridge.x) < 0.62 + pad && nz < 1.18) {
-    nz = 1.18;
+  const fridge = REFRIGERATOR;
+  const dx = nx - fridge.centreX;
+  // A door can still be travelling to its stop. Keep the sweep of that leaf
+  // clear, including the 22 degrees that carry its skin outside the tower.
+  for (const side of [-1, 1] as const) {
+    if (!open[side === -1 ? 'fridge' : 'fridge-right']) continue;
+    const span = side === -1 ? 0.342 : 0.533;
+    const fromHinge = dx * side - fridge.hingeX;
+    const outside =
+      -span * Math.cos(fridge.openAngle) + fridge.frontReturn * Math.sin(fridge.openAngle);
+    if (fromHinge >= -span - pad && fromHinge <= outside + pad) {
+      nz = Math.max(
+        nz,
+        fridge.hingeZ + fridge.camTravel + Math.hypot(span, fridge.frontReturn) + pad * 0.35
+      );
+    }
+  }
+  if ((open['freezer-upper'] || open['freezer-lower']) && Math.abs(dx) < 0.455 + pad) {
+    const slide = open['freezer-lower'] ? fridge.lowerTravel : fridge.upperTravel;
+    nz = Math.max(nz, fridge.hingeZ + fridge.frontReturn + slide + pad * 0.35);
   }
   return { x: nx, z: nz };
 }

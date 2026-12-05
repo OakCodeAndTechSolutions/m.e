@@ -1,372 +1,385 @@
 'use client';
 
-import { useState, useRef, useId } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight, Mail } from 'lucide-react';
 import {
   CONTACT_FORM_STEPS,
   PROJECT_TYPES,
-  emptyContactFormData,
-  validateContactStep,
   checkSubmissionRateLimit,
+  emptyContactFormData,
   mapSubmissionError,
   submitContactForm,
+  validateContactStep,
   type ContactFormData,
+  type ProjectType,
 } from '@/lib/contact-form';
-import { fadeInUp } from '@/lib/animations';
+import { cn } from '@/lib/utils';
 
 interface ContactFormProps {
+  initialService?: ProjectType;
   onSuccess?: () => void;
   onError?: (error: string) => void;
 }
 
-export function ContactForm({ onSuccess, onError }: ContactFormProps) {
+type Field = keyof ContactFormData;
+type FormIssue = { message: string; field?: Field };
+
+const inputClass =
+  'w-full min-h-12 scroll-mt-24 rounded-lg border border-border bg-background px-3 py-2.5 text-base text-foreground focus-visible:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary aria-[invalid=true]:border-destructive';
+
+export function ContactEnquiryForm() {
+  const service = useSearchParams().get('service');
+  const initialService = PROJECT_TYPES.find(({ value }) => value === service)?.value;
+  return <ContactForm key={initialService} initialService={initialService} />;
+}
+
+export function ContactForm({ initialService, onSuccess, onError }: ContactFormProps) {
   const [step, setStep] = useState(0);
-  const [formData, setFormData] = useState<ContactFormData>(emptyContactFormData);
+  const [formData, setFormData] = useState<ContactFormData>(() => ({
+    ...emptyContactFormData,
+    project_type: initialService ?? '',
+  }));
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
-  const [errorMessage, setErrorMessage] = useState('');
-  const lastSubmissionRef = useRef<number>(0);
+  const [sent, setSent] = useState(false);
+  const [issue, setIssue] = useState<FormIssue | null>(null);
+  const lastSubmissionRef = useRef(0);
   const submittingRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const focusNextStep = useRef<number | null>(null);
-  const errorId = useId();
-  const [invalidField, setInvalidField] = useState<string | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const shouldFocusHeading = useRef(false);
+  const id = useId();
+  const errorId = `${id}-error`;
+  const lastStep = CONTACT_FORM_STEPS.length - 1;
 
-  const showValidationError = (message: string, currentStep: number) => {
-    const field =
-      currentStep === 0
-        ? 'project_type'
-        : currentStep === 2
-          ? 'message'
-          : !formData.name.trim()
-            ? 'name'
-            : 'email';
-    setInvalidField(field);
-    setErrorMessage(message);
-    setSubmitStatus('error');
-    formRef.current?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus();
-  };
+  useLayoutEffect(() => {
+    if (!shouldFocusHeading.current) return;
+    shouldFocusHeading.current = false;
+    headingRef.current?.focus();
+  }, [step, sent]);
 
-  const focusStep = (element: HTMLElement | null, mountedStep: number) => {
-    if (!element || focusNextStep.current !== mountedStep) return;
-    focusNextStep.current = null;
-    element.focus({ preventScroll: true });
-  };
+  useLayoutEffect(() => {
+    if (!issue) return;
+    if (!issue.field) {
+      document.getElementById(errorId)?.focus();
+      return;
+    }
+    formRef.current?.querySelector<HTMLElement>(`[name="${issue.field}"]`)?.focus();
+  }, [issue, errorId]);
 
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  const updateField = (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    setInvalidField(null);
-    if (submitStatus !== 'idle') {
-      setSubmitStatus('idle');
-      setErrorMessage('');
-    }
+    const { name, value } = event.target;
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+      ...(name === 'project_type' && value !== 'electrical' && previous.urgency === 'emergency'
+        ? { urgency: 'normal' }
+        : {}),
+    }));
+    if (!issue?.field || issue.field === name) setIssue(null);
   };
 
-  const handleNext = () => {
-    const err = validateContactStep(formData, step);
-    if (err) {
-      showValidationError(err, step);
-      return;
-    }
-    setErrorMessage('');
-    setSubmitStatus('idle');
-    setInvalidField(null);
-    focusNextStep.current = step + 1;
-    setStep((s) => Math.min(s + 1, CONTACT_FORM_STEPS.length - 1));
+  const showStep = (next: number) => {
+    shouldFocusHeading.current = true;
+    setIssue(null);
+    setStep(next);
   };
 
-  const handleBack = () => {
-    setErrorMessage('');
-    setSubmitStatus('idle');
-    setInvalidField(null);
-    focusNextStep.current = step - 1;
-    setStep((s) => Math.max(s - 1, 0));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     if (submittingRef.current) return;
-    if (step < CONTACT_FORM_STEPS.length - 1) {
-      handleNext();
+
+    const validationError = validateContactStep(formData, step);
+    if (validationError) {
+      let field: Field = 'message';
+      if (step === 0) field = 'project_type';
+      if (step === 1) field = formData.name.trim() ? 'email' : 'name';
+      setIssue({ field, message: validationError });
+      if (step === lastStep) onError?.(validationError);
       return;
     }
-    const validationError = validateContactStep(formData, 2);
-    if (validationError) {
-      showValidationError(validationError, step);
-      onError?.(validationError);
+
+    if (step < lastStep) {
+      showStep(step + 1);
       return;
     }
 
     const rateLimitError = checkSubmissionRateLimit(lastSubmissionRef.current);
     if (rateLimitError) {
-      setErrorMessage(rateLimitError);
-      setSubmitStatus('error');
+      setIssue({ message: rateLimitError });
       onError?.(rateLimitError);
       return;
     }
 
     submittingRef.current = true;
     setIsSubmitting(true);
-    setSubmitStatus('idle');
-
+    setIssue(null);
     try {
       await submitContactForm(formData);
-      setSubmitStatus('success');
       lastSubmissionRef.current = Date.now();
-      setFormData(emptyContactFormData);
-      setStep(0);
+      shouldFocusHeading.current = true;
+      setSent(true);
       onSuccess?.();
     } catch (error) {
-      const errorMsg = mapSubmissionError(error);
-      setErrorMessage(errorMsg);
-      setSubmitStatus('error');
-      onError?.(errorMsg);
+      const message = mapSubmissionError(error);
+      setIssue({ message });
+      onError?.(message);
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
 
-  const inputClass =
-    'w-full min-h-11 px-3 py-2.5 border border-border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary bg-background text-foreground text-base';
+  const fieldError = (field: Field) =>
+    issue?.field === field ? (
+      <p id={errorId} role="alert" className="mt-2 text-sm font-medium text-destructive">
+        {issue.message}
+      </p>
+    ) : null;
+
+  const describedBy = (field: Field, hint?: string) =>
+    [hint, issue?.field === field ? errorId : undefined].filter(Boolean).join(' ') || undefined;
+
+  if (sent) {
+    return (
+      <div className="space-y-4">
+        <h2
+          tabIndex={-1}
+          ref={headingRef}
+          className="scroll-mt-24 font-display text-2xl font-semibold outline-none"
+        >
+          Enquiry sent
+        </h2>
+        <p className="text-muted-foreground">
+          Thanks for getting in touch. I’ll reply to the email address you provided.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11"
+          onClick={() => {
+            setFormData(emptyContactFormData);
+            showStep(0);
+            setSent(false);
+          }}
+        >
+          Start another enquiry
+        </Button>
+      </div>
+    );
+  }
+
+  const title = ['What can I help with?', 'Your contact details', 'Tell me about the job'][step];
+  const messageHint =
+    formData.project_type === 'electrical'
+      ? 'Include your suburb, what needs doing and any access restrictions.'
+      : 'Describe what you need and include a website link if you have one.';
 
   return (
-    <motion.div variants={fadeInUp}>
-      <div className="flex flex-col items-center gap-3 mb-8 text-center">
-        <div className="rounded-full gradient-bg p-3">
-          <Mail className="h-5 w-5 text-primary-foreground" />
-        </div>
-        <h3 className="font-display text-xl font-bold">Send a Message</h3>
-      </div>
-
-      <div
-        className="mb-8"
-        role="progressbar"
-        aria-label="Enquiry progress"
-        aria-valuetext={`Step ${step + 1} of 3: ${CONTACT_FORM_STEPS[step]}`}
-        aria-valuenow={step + 1}
-        aria-valuemin={1}
-        aria-valuemax={3}
-      >
-        <div className="flex justify-between mb-2">
-          {CONTACT_FORM_STEPS.map((label, i) => (
-            <span
-              key={label}
-              className={`text-xs font-medium ${i <= step ? 'text-primary' : 'text-muted-foreground'}`}
-            >
-              {i + 1}. {label}
-            </span>
-          ))}
-        </div>
-        <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-primary to-cyan-accent transition-all duration-300"
-            style={{ width: `${((step + 1) / CONTACT_FORM_STEPS.length) * 100}%` }}
-          />
-        </div>
-      </div>
-
-      <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
-        <fieldset disabled={isSubmitting} className="min-w-0">
-          <legend className="sr-only">{CONTACT_FORM_STEPS[step]}</legend>
-          <div aria-live="polite" className="sr-only">
-            Step {step + 1} of {CONTACT_FORM_STEPS.length}: {CONTACT_FORM_STEPS[step]}
-          </div>
-
-          <AnimatePresence mode="wait">
-            {step === 0 && (
-              <motion.div
-                key="step0"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="space-y-4"
-              >
-                <p className="text-sm text-muted-foreground mb-4">What can I help you with?</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {PROJECT_TYPES.map((type) => (
-                    <label
-                      key={type.value}
-                      className={`flex items-center gap-3 p-4 min-h-11 rounded-lg border cursor-pointer transition-colors ${
-                        formData.project_type === type.value
-                          ? 'border-primary bg-primary/10'
-                          : 'border-border hover:border-primary/50'
-                      }`}
-                    >
-                      <input
-                        ref={(element) => focusStep(element, 0)}
-                        type="radio"
-                        name="project_type"
-                        aria-describedby={invalidField === 'project_type' ? errorId : undefined}
-                        value={type.value}
-                        checked={formData.project_type === type.value}
-                        onChange={handleInputChange}
-                        className="text-primary"
-                      />
-                      <span className="text-sm font-medium">{type.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </motion.div>
+    <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
+      <ol aria-label="Enquiry steps" className="mb-6 grid grid-cols-3 gap-2">
+        {CONTACT_FORM_STEPS.map((label, index) => (
+          <li
+            key={label}
+            aria-current={index === step ? 'step' : undefined}
+            className={cn(
+              'flex min-w-0 items-start gap-1.5 border-t-2 pt-2 text-xs leading-tight',
+              index <= step
+                ? 'border-primary text-foreground'
+                : 'border-border text-muted-foreground',
+              index === step && 'font-semibold'
             )}
-
-            {step === 1 && (
-              <motion.div
-                key="step1"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="space-y-4"
-              >
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium mb-1">
-                    Name *
-                  </label>
-                  <input
-                    ref={(element) => focusStep(element, 1)}
-                    type="text"
-                    id="name"
-                    name="name"
-                    autoComplete="name"
-                    required
-                    aria-invalid={invalidField === 'name'}
-                    aria-describedby={invalidField === 'name' ? errorId : undefined}
-                    value={formData.name}
-                    onChange={handleInputChange}
-                    className={inputClass}
-                    placeholder="Your name"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium mb-1">
-                    Email *
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    autoComplete="email"
-                    inputMode="email"
-                    required
-                    aria-invalid={invalidField === 'email'}
-                    aria-describedby={invalidField === 'email' ? errorId : undefined}
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    className={inputClass}
-                    placeholder="your.email@example.com"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="urgency" className="block text-sm font-medium mb-1">
-                    Preferred timing
-                  </label>
-                  <select
-                    id="urgency"
-                    name="urgency"
-                    value={formData.urgency}
-                    onChange={handleInputChange}
-                    className={inputClass}
-                  >
-                    <option value="normal">Flexible — happy to discuss timing</option>
-                    <option value="soon">Soon — please confirm availability</option>
-                    <option value="emergency">
-                      Urgent electrical job — subject to availability
-                    </option>
-                  </select>
-                </div>
-              </motion.div>
-            )}
-
-            {step === 2 && (
-              <motion.div
-                key="step2"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="space-y-4"
-              >
-                <div>
-                  <label htmlFor="message" className="block text-sm font-medium mb-1">
-                    Message *
-                  </label>
-                  <textarea
-                    ref={(element) => focusStep(element, 2)}
-                    id="message"
-                    name="message"
-                    required
-                    minLength={10}
-                    aria-invalid={invalidField === 'message'}
-                    aria-describedby={invalidField === 'message' ? errorId : undefined}
-                    value={formData.message}
-                    onChange={handleInputChange}
-                    rows={5}
-                    className={`${inputClass} resize-vertical`}
-                    placeholder="What do you need done? Include your suburb or website address and any deadline."
-                  />
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {submitStatus === 'success' && (
-            <div
-              role="status"
-              className="mt-4 p-3 bg-green-500/10 border border-green-500/30 rounded-lg"
-            >
-              <p className="text-sm text-green-600 dark:text-green-400">
-                Thanks, your enquiry has been sent. I’ll reply to the email address you provided.
-              </p>
-            </div>
-          )}
-
-          {submitStatus === 'error' && errorMessage && (
-            <div
-              id={errorId}
-              role="alert"
-              className="mt-4 p-3 bg-destructive/10 border border-destructive/30 rounded-lg"
-            >
-              <p className="text-sm text-destructive">{errorMessage}</p>
-            </div>
-          )}
-
-          <div className="flex flex-col-reverse sm:flex-row gap-3 mt-8">
-            {step > 0 && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleBack}
-                className="chrome-border min-h-11 w-full sm:w-auto"
-              >
-                <ChevronLeft className="h-4 w-4 mr-1" />
-                Back
-              </Button>
-            )}
-            {step < CONTACT_FORM_STEPS.length - 1 ? (
-              <Button type="submit" className="flex-1 gradient-bg text-primary-foreground min-h-11">
-                Next
-                <ChevronRight className="h-4 w-4 ml-1" />
-              </Button>
+          >
+            {index < step ? (
+              <Check size={14} className="shrink-0 text-primary" aria-hidden />
             ) : (
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="flex-1 gradient-bg text-primary-foreground min-h-11"
-              >
-                {isSubmitting ? 'Sending...' : 'Send Message'}
-              </Button>
+              index + 1
             )}
-          </div>
+            <span>{label}</span>
+          </li>
+        ))}
+      </ol>
 
-          <p className="text-xs text-muted-foreground text-center mt-4">
-            Protected by reCAPTCHA. Your information is kept confidential.
+      <h2
+        id={id}
+        ref={headingRef}
+        tabIndex={-1}
+        className="mb-4 scroll-mt-24 font-display text-2xl font-semibold outline-none"
+      >
+        {title}
+      </h2>
+
+      <fieldset disabled={isSubmitting} className="min-w-0" aria-labelledby={id}>
+        {step === 0 && (
+          <>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {PROJECT_TYPES.map((type) => (
+                <label
+                  key={type.value}
+                  className={cn(
+                    'flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-sm leading-snug transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary sm:px-3',
+                    formData.project_type === type.value
+                      ? 'border-primary bg-primary/10 font-semibold'
+                      : 'border-border bg-background hover:border-primary/55'
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="project_type"
+                    required
+                    aria-describedby={describedBy('project_type')}
+                    value={type.value}
+                    checked={formData.project_type === type.value}
+                    onChange={updateField}
+                    className="h-4 w-4 shrink-0 scroll-mt-24 accent-primary focus:outline-none"
+                  />
+                  <span className="min-w-0 break-words">{type.label}</span>
+                </label>
+              ))}
+            </div>
+            {fieldError('project_type')}
+          </>
+        )}
+
+        {step === 1 && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="min-w-0">
+              <label htmlFor={`${id}-name`} className="mb-1.5 block text-sm font-semibold">
+                Name
+              </label>
+              <input
+                type="text"
+                id={`${id}-name`}
+                name="name"
+                autoComplete="name"
+                required
+                aria-invalid={issue?.field === 'name'}
+                aria-describedby={describedBy('name')}
+                value={formData.name}
+                onChange={updateField}
+                className={inputClass}
+              />
+              {fieldError('name')}
+            </div>
+            <div className="min-w-0">
+              <label htmlFor={`${id}-email`} className="mb-1.5 block text-sm font-semibold">
+                Email address
+              </label>
+              <input
+                type="email"
+                id={`${id}-email`}
+                name="email"
+                autoComplete="email"
+                inputMode="email"
+                required
+                aria-invalid={issue?.field === 'email'}
+                aria-describedby={describedBy('email')}
+                value={formData.email}
+                onChange={updateField}
+                className={inputClass}
+              />
+              {fieldError('email')}
+            </div>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="space-y-4">
+            <div>
+              <label htmlFor={`${id}-message`} className="mb-1.5 block text-sm font-semibold">
+                What do you need done?
+              </label>
+              <p id={`${id}-hint`} className="mb-2 text-sm leading-relaxed text-muted-foreground">
+                {messageHint}
+              </p>
+              <textarea
+                id={`${id}-message`}
+                name="message"
+                required
+                minLength={10}
+                aria-invalid={issue?.field === 'message'}
+                aria-describedby={describedBy('message', `${id}-hint`)}
+                value={formData.message}
+                onChange={updateField}
+                rows={4}
+                className={`${inputClass} block resize-y`}
+              />
+              {fieldError('message')}
+            </div>
+            <div>
+              <label htmlFor={`${id}-urgency`} className="mb-1.5 block text-sm font-semibold">
+                Preferred timing{' '}
+                <span className="font-normal text-muted-foreground">(optional)</span>
+              </label>
+              <select
+                id={`${id}-urgency`}
+                name="urgency"
+                value={formData.urgency}
+                onChange={updateField}
+                className={inputClass}
+                aria-describedby={
+                  formData.project_type === 'electrical' ? `${id}-availability` : undefined
+                }
+              >
+                <option value="normal">Flexible</option>
+                <option value="soon">Soon, subject to availability</option>
+                {formData.project_type === 'electrical' && (
+                  <option value="emergency">Urgent electrical work</option>
+                )}
+              </select>
+              {formData.project_type === 'electrical' && (
+                <p id={`${id}-availability`} className="mt-2 text-sm text-muted-foreground">
+                  Urgent appointments depend on availability. This form is for enquiries only.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {issue && !issue.field && (
+          <p
+            id={errorId}
+            tabIndex={-1}
+            role="alert"
+            className="mt-4 scroll-mt-24 rounded-lg border border-destructive/50 p-3 text-sm text-destructive"
+          >
+            {issue.message}
           </p>
-        </fieldset>
-      </form>
-    </motion.div>
+        )}
+
+        <div className="mt-6 flex items-stretch gap-2">
+          {step > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => showStep(step - 1)}
+              className="min-h-12 gap-1"
+            >
+              <ArrowLeft size={16} aria-hidden /> Back
+            </Button>
+          )}
+          <Button type="submit" className="min-h-12 flex-1 gap-2">
+            {step === lastStep ? (
+              isSubmitting ? (
+                'Sending…'
+              ) : (
+                'Send enquiry'
+              )
+            ) : (
+              <>
+                Continue <ArrowRight size={16} aria-hidden />
+              </>
+            )}
+          </Button>
+        </div>
+
+        {step === lastStep && process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && (
+          <p className="mt-3 text-xs text-muted-foreground">This form is protected by reCAPTCHA.</p>
+        )}
+      </fieldset>
+    </form>
   );
 }

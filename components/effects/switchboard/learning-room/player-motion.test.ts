@@ -29,7 +29,13 @@ function spawn(): PlayerPose {
 
 describe('stepPlayerPose', () => {
   it('walks toward the kitchen on forward (yaw π)', () => {
-    const next = stepPlayerPose(spawn(), { ...still, forward: true }, 0.25, false, {});
+    const next = stepPlayerPose(
+      { ...spawn(), yaw: Math.PI },
+      { ...still, forward: true },
+      0.25,
+      false,
+      {}
+    );
     expect(next.moving).toBe(true);
     expect(next.z).toBeLessThan(PLAYER_SPAWN.z);
     expect(next.x).toBeCloseTo(PLAYER_SPAWN.x, 4);

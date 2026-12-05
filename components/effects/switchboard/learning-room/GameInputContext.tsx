@@ -34,6 +34,8 @@ export type GameInputApi = {
   setTraceCircuit: (id: string) => void;
   traceDetail: boolean;
   setTraceDetail: (value: boolean) => void;
+  circuitVisit: { id: string; sequence: number } | null;
+  visitCircuit: (id: string) => void;
   pointerHint: string | null;
   setPointerHint: (value: string | null) => void;
   setPointerHintsEnabled: (enabled: boolean) => void;
@@ -69,6 +71,10 @@ const GameHudContext = createContext<HudState | null>(null);
 export function GameInputProvider({ children }: { children: ReactNode }) {
   const [traceCircuit, setTraceCircuit] = useState('');
   const [traceDetail, setTraceDetail] = useState(false);
+  const [circuitVisit, setCircuitVisit] = useState<GameInputApi['circuitVisit']>(null);
+  const visitCircuit = useCallback((id: string) => {
+    setCircuitVisit((previous) => ({ id, sequence: (previous?.sequence ?? 0) + 1 }));
+  }, []);
   const [pointerHint, setPointerHintText] = useState<string | null>(null);
   const pointerHintsEnabled = useRef(true);
   const shownPointerHint = useRef<string | null>(null);
@@ -105,6 +111,8 @@ export function GameInputProvider({ children }: { children: ReactNode }) {
       setTraceCircuit,
       traceDetail,
       setTraceDetail,
+      circuitVisit,
+      visitCircuit,
       setPointerHint,
       setPointerHintsEnabled,
       play,
@@ -119,6 +127,8 @@ export function GameInputProvider({ children }: { children: ReactNode }) {
     [
       traceCircuit,
       traceDetail,
+      circuitVisit,
+      visitCircuit,
       play,
       setStunned,
       isStunned,

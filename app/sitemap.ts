@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { getAllServiceSlugs } from '@/lib/services';
 import { getAllPosts } from '@/lib/blog/posts-data';
+import { featuredProjects } from '@/lib/portfolio-projects';
 import { BASE_URL } from '@/lib/site';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -60,10 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const serviceSlugs = getAllServiceSlugs();
   const servicePages: MetadataRoute.Sitemap = serviceSlugs.map((slug) => {
     let priority = 0.7;
-    if (
-      slug.includes('electrician-melbourne') ||
-      slug.includes('wordpress-developer-melbourne')
-    ) {
+    if (slug.includes('electrician-melbourne') || slug.includes('wordpress-developer-melbourne')) {
       priority = 0.9;
     } else if (
       slug.includes('app-development') ||
@@ -92,5 +90,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
-  return [...mainPages, ...servicePages, ...blogPages];
+  const projectPages: MetadataRoute.Sitemap = featuredProjects.map(({ slug }) => ({
+    url: `${BASE_URL}/projects/${slug}`,
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  }));
+
+  return [...mainPages, ...servicePages, ...blogPages, ...projectPages];
 }

@@ -9,16 +9,22 @@ export interface ContactFormData {
 export const CONTACT_FORM_STEPS = ['Service', 'Your details', 'The job'] as const;
 
 export const PROJECT_TYPES = [
-  { value: 'website', label: 'Website Development' },
-  { value: 'custom_app', label: 'Custom Application' },
-  { value: 'electrical', label: 'Electrical Services' },
-  { value: 'embedded', label: 'Connected Devices / IoT' },
+  { value: 'electrical', label: 'Electrical work' },
+  { value: 'website', label: 'Website' },
+  { value: 'custom_app', label: 'Custom app' },
+  { value: 'embedded', label: 'Connected devices' },
   { value: 'marketing', label: 'Marketing & SEO' },
-  { value: 'it_setup', label: 'IT & Business Setup' },
-  { value: 'security', label: 'Cybersecurity' },
+  { value: 'it_setup', label: 'IT setup' },
+  { value: 'security', label: 'Cyber security' },
   { value: 'design', label: 'CAD & 3D Design' },
   { value: 'other', label: 'Other' },
 ] as const;
+
+export type ProjectType = (typeof PROJECT_TYPES)[number]['value'];
+
+export function contactHref(service: ProjectType) {
+  return `/contact?service=${service}`;
+}
 
 export const RATE_LIMIT_MS = 5 * 60 * 1000;
 

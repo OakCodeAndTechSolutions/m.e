@@ -39,12 +39,22 @@ describe('resolvePlayerPosition', () => {
 describe('resolveOpenDoors', () => {
   it('pushes the player off a dropped dishwasher door', () => {
     const out = resolveOpenDoors(FIXTURES.dishwasher.x, 0.7, { dishwasher: true });
-    expect(out.z).toBe(1.28);
+    expect(out.z).toBeGreaterThan(1.34); // clears the lowered door
+    expect(out.z).toBeLessThan(1.455); // stays in the aisle before the island
   });
 
-  it('pushes the player off open fridge doors', () => {
-    const out = resolveOpenDoors(FIXTURES.fridge.x, 0.6, { fridge: true });
-    expect(out.z).toBe(1.18);
+  it('clears both French door arcs beyond the housing and leaves the opposite aisle free', () => {
+    expect(resolveOpenDoors(4.46, 0.8, { fridge: true }).z).toBeGreaterThan(1.1);
+    expect(resolveOpenDoors(5.82, 0.8, { 'fridge-right': true }).z).toBeGreaterThan(1.26);
+    expect(resolveOpenDoors(5.82, 1.08, { fridge: true }).z).toBe(1.08);
+    expect(resolveOpenDoors(4.46, 1.08, { 'fridge-right': true }).z).toBe(1.08);
+  });
+
+  it('clears each freezer drawer only as far as its extended pull', () => {
+    const z = (id: 'freezer-upper' | 'freezer-lower') =>
+      resolveOpenDoors(FIXTURES.fridge.x, 0.7, { [id]: true }).z;
+    expect(z('freezer-upper')).toBeCloseTo(1.211, 2);
+    expect(z('freezer-lower')).toBeCloseTo(1.259, 2);
   });
 
   it('does nothing when doors are closed', () => {

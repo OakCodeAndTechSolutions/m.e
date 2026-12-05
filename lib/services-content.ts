@@ -71,6 +71,12 @@ export const servicePagesContent = {
             'Planning a job in a city building? See how access, building management and permitted work hours affect the booking.',
           href: '/services/electrician-melbourne-cbd',
         },
+        {
+          title: 'The wired home',
+          detail:
+            'Explore the browser simulation and see how I modelled the switchboard, fittings and wiring.',
+          href: '/projects/wired-home',
+        },
       ],
       cta: 'Tell me what needs fixing or installing, your suburb and your preferred timing. I’ll reply with the next steps for a quote.',
     },
@@ -219,8 +225,7 @@ export const servicePagesContent = {
           title: 'Perri Electrics',
           detail:
             'A Melbourne electrician’s website with service information and content the owner can update through Elementor.',
-          href: 'https://perrielectrics.com',
-          external: true,
+          href: '/projects/perri-electrics',
         },
         {
           title: 'Electrovision Australia',
@@ -303,7 +308,7 @@ export const servicePagesContent = {
           title: 'OakCodeAndTechSolutions',
           detail:
             'This website combines custom page layouts with an interactive 3D room, built using Next.js and React.',
-          href: '/',
+          href: '/projects/wired-home',
         },
         {
           title: 'Project portfolio',
@@ -382,8 +387,7 @@ export const servicePagesContent = {
           title: 'Electrician Management App',
           detail:
             'A job management tool for electricians with quotes, tasks and site calculations, built with Vue, Nuxt and Django.',
-          href: 'https://electricianapp.com.au',
-          external: true,
+          href: '/projects/electrician-management-app',
         },
         {
           title: 'Grow-y — in development',
@@ -466,8 +470,7 @@ export const servicePagesContent = {
           title: 'ZegaMame Pokédex',
           detail:
             'A searchable Pokédex interface built with Python and Tkinter for embedded Linux hardware. The source code is available on GitHub.',
-          href: 'https://github.com/Sleuth420/Python-Tkinter-Pokedex',
-          external: true,
+          href: '/projects/zegamame-pokedex',
         },
         {
           title: 'Electrical installation',
@@ -760,8 +763,8 @@ export const servicePagesContent = {
         {
           title: 'Interactive electrical room',
           detail:
-            'Explore the room on the homepage to see 3D models, fittings and interactive controls working together in a browser.',
-          href: '/#switchboard-showcase',
+            'See how the room’s 3D models, electrical fittings and interactive controls work together in a browser.',
+          href: '/projects/wired-home',
         },
       ],
       cta: 'Describe the object or drawing you need, how it will be used and any required dimensions or file formats. Reference links are helpful if you have them.',

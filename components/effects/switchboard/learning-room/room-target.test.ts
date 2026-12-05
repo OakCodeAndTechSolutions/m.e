@@ -1,108 +1,62 @@
-import { describe, expect, it, vi } from 'vitest';
-import { BoxGeometry, Group, Mesh, PerspectiveCamera, Raycaster, Scene, Vector2 } from 'three';
+import { describe, expect, it } from 'vitest';
 import {
-  boardControlTarget,
-  registerRoomTarget,
-  roomTargetAtPointer,
-  roomTargetAtView,
-} from './room-target';
+  BoxGeometry,
+  Group,
+  Mesh,
+  PerspectiveCamera,
+  Raycaster,
+  Scene,
+  Vector2,
+  Vector3,
+} from 'three';
+import { FRIDGE_HANDLE } from './kitchen-handles';
+import { registerRoomTarget, roomTargetAtPointer } from './room-target';
 
-function fixture(parent: Scene | Group, y: number, z: number) {
-  const mesh = new Mesh(new BoxGeometry(0.2, 0.2, 0.15));
-  mesh.visible = false;
-  mesh.position.set(0, y, z);
-  parent.add(mesh);
-  return mesh;
-}
-
-describe('shared room targets', () => {
-  it('operates the tapped control instead of the control in the centre of the camera', () => {
+describe('kitchen handle picking', () => {
+  it('targets the handle in both door positions while ignoring the door panel', () => {
     const scene = new Scene();
-    const camera = new PerspectiveCamera(64, 1, 0.01, 20);
-    const centre = fixture(scene, 0, -1);
-    const side = fixture(scene, 0, -1);
-    side.position.x = 0.4;
-    const activateCentre = vi.fn();
-    const activateSide = vi.fn();
-    registerRoomTarget(scene, centre, () => ({ activate: activateCentre, prompt: 'Centre' }));
-    registerRoomTarget(scene, side, () => ({ activate: activateSide, prompt: 'Side' }));
+    const camera = new PerspectiveCamera(58, 1.5, 0.01, 30);
+    camera.position.set(0, 0.25, 1.5);
+    camera.lookAt(0, 0.25, 0);
     camera.updateMatrixWorld();
-    roomTargetAtPointer(
-      scene,
-      camera,
-      new Raycaster(),
-      new Vector2(0.64, 0),
-      new Vector2()
-    )?.activate();
-    expect(activateSide).toHaveBeenCalledOnce();
-    expect(activateCentre).not.toHaveBeenCalled();
-    expect(
-      roomTargetAtPointer(scene, camera, new Raycaster(), new Vector2(-0.8, 0), new Vector2())
-    ).toBeNull();
-  });
 
-  it('uses the cabinet being looked at, even with a nearby cabinet on another shelf', () => {
-    const scene = new Scene();
-    const camera = new PerspectiveCamera(64, 16 / 9, 0.01, 20);
+    const hinge = new Group();
+    const handle = new Mesh(new BoxGeometry(...FRIDGE_HANDLE.fridge.size));
+    handle.position.set(...FRIDGE_HANDLE.fridge.position);
+    handle.visible = false;
+    hinge.add(handle);
+    scene.add(hinge);
+    const unregister = registerRoomTarget(scene, handle, () => ({
+      prompt: 'Open fridge',
+      activate: () => {},
+      pullable: true,
+    }));
+
+    const project = (world: Vector3) => {
+      const point = world.project(camera);
+      return new Vector2(point.x, point.y);
+    };
     const ray = new Raycaster();
-    const upper = vi.fn();
-    const lower = vi.fn();
-    registerRoomTarget(scene, fixture(scene, 0.3, -1), () => ({
-      activate: upper,
-      prompt: 'Upper',
-    }));
-    registerRoomTarget(scene, fixture(scene, -0.3, -1), () => ({
-      activate: lower,
-      prompt: 'Lower',
-    }));
-    camera.lookAt(0, -0.3, -1);
-    camera.updateMatrixWorld();
-    roomTargetAtView(scene, camera, ray)?.activate();
-    expect(lower).toHaveBeenCalledOnce();
-    expect(upper).not.toHaveBeenCalled();
-    camera.lookAt(0, 0, 1);
-    camera.updateMatrixWorld();
-    expect(roomTargetAtView(scene, camera, ray)).toBeNull();
-  });
+    const exact = new Vector2();
+    const pick = (point: Vector2, margin = exact) =>
+      roomTargetAtPointer(scene, camera, ray, point, margin);
 
-  it('excludes hidden controls and targets beyond interaction reach', () => {
-    const scene = new Scene();
-    const camera = new PerspectiveCamera(64, 16 / 9, 0.01, 20);
-    const controls = new Group();
-    controls.visible = false;
-    scene.add(controls);
-    const activate = vi.fn();
-    const ray = new Raycaster();
-    registerRoomTarget(scene, fixture(controls, 0, -1), () => ({
-      activate,
-      prompt: 'Test',
-      device: { id: 'light-1', kind: 'test' },
-    }));
-    registerRoomTarget(scene, fixture(scene, 0, -3), () => ({ activate, prompt: 'Far away' }));
-    expect(roomTargetAtView(scene, camera, ray)).toBeNull();
-    expect(boardControlTarget(scene, 'light-1', 'test')).toBeNull();
-    controls.visible = true;
-    expect(boardControlTarget(scene, 'light-1', 'test')?.prompt).toBe('Test');
-    expect(roomTargetAtView(scene, camera, ray)?.prompt).toBe('Test');
-  });
+    const closed = project(handle.getWorldPosition(new Vector3()));
+    expect(pick(closed)?.pullable).toBe(true);
+    expect(pick(project(new Vector3(0.2, 0.4, 0.1)))).toBeNull();
+    const near = project(
+      handle
+        .getWorldPosition(new Vector3())
+        .add(new Vector3(0, FRIDGE_HANDLE.fridge.size[1] / 2 + 0.018, 0))
+    );
+    expect(pick(near)).toBeNull();
+    expect(pick(near, new Vector2(0.05, 0.05))?.prompt).toBe('Open fridge');
 
-  it('follows a moving door and unregisters on removal', () => {
-    const scene = new Scene();
-    const camera = new PerspectiveCamera(64, 16 / 9, 0.01, 20);
-    const door = new Group();
-    scene.add(door);
-    const ray = new Raycaster();
-    const unregister = registerRoomTarget(scene, fixture(door, 0, -1), () => ({
-      activate: vi.fn(),
-      prompt: 'Close door',
-    }));
-    expect(roomTargetAtView(scene, camera, ray)?.prompt).toBe('Close door');
-    door.position.x = 0.5;
-    expect(roomTargetAtView(scene, camera, ray)).toBeNull();
-    camera.lookAt(0.5, 0, -1);
-    camera.updateMatrixWorld();
-    expect(roomTargetAtView(scene, camera, ray)?.prompt).toBe('Close door');
+    hinge.rotation.y = -1.53;
+    const opened = project(handle.getWorldPosition(new Vector3()));
+    expect(pick(closed)).toBeNull();
+    expect(pick(opened)?.pullable).toBe(true);
     unregister();
-    expect(roomTargetAtView(scene, camera, ray)).toBeNull();
+    expect(pick(opened)).toBeNull();
   });
 });

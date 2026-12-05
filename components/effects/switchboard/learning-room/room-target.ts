@@ -5,6 +5,7 @@ type Interaction = {
   activate: () => void;
   prompt: string;
   actionable?: boolean;
+  pullable?: boolean;
   device?: { id: string; kind: 'toggle' | 'test' };
 };
 
@@ -64,6 +65,7 @@ export function roomTargetAtPointer(
   point: Vector2,
   margin: Vector2
 ): Interaction | null {
+  if (margin.x === 0 && margin.y === 0) return pickRoomTarget(scene, camera, ray, [point]);
   return pickRoomTarget(scene, camera, ray, [
     point,
     new Vector2(point.x - margin.x, point.y),

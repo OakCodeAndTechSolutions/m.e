@@ -1,7 +1,6 @@
 /**
- * AU wall fittings next to the Sketchfab Type I GPO (130×83×15.6 mm, white,
- * roughness 0.757). No CC-BY AU C2000 rocker exists, so these are extruded
- * one-piece plates with a wall box — not stacked toy boxes.
+ * Original C2000-style AU electrical fittings. Mounting boxes, clips and the moving
+ * controls are separate from the screwless front plates.
  * Run: npm run generate:learning-room-models
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -45,15 +44,12 @@ globalThis.FileReader = FileReaderPolyfill;
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT = join(__dirname, '..', 'public', 'models', 'learning-room');
 
-/** Copied off real/gpo-double.glb `power_outlet` material. */
-const TYPE_I = { color: '#ffffff', roughness: 0.757, metalness: 0 };
+const TYPE_I = { color: '#f1f1ed', roughness: 0.29, metalness: 0 };
 
 const MAT = {
   plate: () => new MeshStandardMaterial({ ...TYPE_I, name: 'plate' }),
   rocker: () => new MeshStandardMaterial({ color: '#ffffff', roughness: 0.62, metalness: 0.02, name: 'rocker' }),
-  rockerRed: () => new MeshStandardMaterial({ color: '#9b1c1c', roughness: 0.46, metalness: 0.08, name: 'rocker' }),
   well: () => new MeshStandardMaterial({ color: '#1a1a1c', roughness: 0.5, metalness: 0.04, name: 'well' }),
-  screw: () => new MeshStandardMaterial({ color: '#c8ccd1', roughness: 0.26, metalness: 0.84, name: 'screw' }),
   pvc: () => new MeshStandardMaterial({ color: '#8b9096', roughness: 0.78, metalness: 0.04, name: 'box' }),
 };
 
@@ -145,28 +141,18 @@ function layerBox(mat, w, h, d, x, y, z0) {
   return mesh;
 }
 
-function screwCap(root, x, y, z) {
-  const well = cylMesh(MAT.plate(), 0.0044, 0.001, 18);
-  well.rotation.x = Math.PI / 2;
-  well.position.set(x, y, z - 0.0002);
-  add(root, well);
-  const cap = cylMesh(MAT.screw(), 0.0028, 0.0012, 18);
-  cap.rotation.x = Math.PI / 2;
-  cap.position.set(x, y, z + 0.0003);
-  add(root, cap);
-  const slot = boxMesh(MAT.well(), 0.0032, 0.00045, 0.00045);
-  slot.position.set(x, y, z + 0.001);
-  add(root, slot);
-}
-
 function buildRocker(mat, w, h, d) {
   const group = new Group();
   group.name = 'Rocker';
-  const body = roundMesh(mat, w, h, d, 0.0028, 6);
+  const outline = new Shape();
+  roundedRect(outline, w - .003, h - .003, Math.min(h, w) * .33);
+  const geom = new ExtrudeGeometry(outline, {
+    depth: d - .0032, bevelThickness: .0016, bevelSize: .0016,
+    bevelSegments: 4, curveSegments: 10,
+  });
+  geom.translate(0, 0, -(d - .0032) / 2);
+  const body = new Mesh(geom, mat);
   group.add(body);
-  const mark = boxMesh(MAT.well(), w * 0.38, 0.0007, 0.0005);
-  mark.position.set(0, h * 0.28, d / 2 + 0.0002);
-  group.add(mark);
   return group;
 }
 
@@ -174,14 +160,14 @@ const PLATE_W = 0.076;
 const PLATE_H = 0.116;
 const PLATE_D = 0.009;
 
-function gangPlate(root, holes) {
-  add(root, extrudedPlate(PLATE_W, PLATE_H, PLATE_D, 0.0075, holes));
-  screwCap(root, 0, PLATE_H / 2 - 0.011, PLATE_D + 0.0006);
-  screwCap(root, 0, -PLATE_H / 2 + 0.011, PLATE_D + 0.0006);
+function gangPlate(root, holes, horizontal = false) {
+  const width = horizontal ? PLATE_H : PLATE_W;
+  const height = horizontal ? PLATE_W : PLATE_H;
+  add(root, extrudedPlate(width, height, PLATE_D, 0.0045, holes));
   wallBox(root);
 }
 
-function gridAndRocker(root, mat, { y = 0, w = 0.026, h = 0.046, d = 0.007 } = {}) {
+function gridAndRocker(root, mat, { y = 0, w = 0.018, h = 0.018, d = 0.006 } = {}) {
   const lining = roundMesh(MAT.well(), w + 0.0032, h + 0.0036, 0.0024, 0.0018, 4);
   lining.position.set(0, y, PLATE_D * 0.55);
   add(root, lining);
@@ -193,7 +179,7 @@ function gridAndRocker(root, mat, { y = 0, w = 0.026, h = 0.046, d = 0.007 } = {
 function buildSwitch() {
   const root = new Group();
   root.name = 'switch';
-  gangPlate(root, [{ w: 0.03, h: 0.052, r: 0.0035, y: 0 }]);
+  gangPlate(root, [{ w: 0.021, h: 0.021, r: 0.007, y: 0 }]);
   gridAndRocker(root, MAT.rocker());
   return root;
 }
@@ -201,11 +187,12 @@ function buildSwitch() {
 function buildIsolator() {
   const root = new Group();
   root.name = 'isolator';
-  gangPlate(root, [{ w: 0.032, h: 0.054, r: 0.0035, y: 0.008 }]);
-  gridAndRocker(root, MAT.rockerRed(), { y: 0.008, w: 0.027, h: 0.046, d: 0.008 });
-  const pad = roundMesh(MAT.plate(), 0.05, 0.014, 0.0012, 0.002, 4);
-  pad.position.set(0, -0.046, PLATE_D + 0.0004);
-  add(root, pad);
+  const aperture = {w: .027, h: .024, r: .007};
+  gangPlate(root, [aperture], true);
+  const collar = extrudedPlate(.036, .033, .001, .009, [aperture]);
+  collar.position.z = PLATE_D + .0002;
+  add(root, collar);
+  gridAndRocker(root, MAT.rocker(), { w: 0.024, h: 0.021, d: 0.007 });
   return root;
 }
 
@@ -213,28 +200,25 @@ function buildIsolator() {
 function buildDimmer() {
   const root = new Group();
   root.name = 'dimmer';
-  gangPlate(root, [{ w: 0.038, h: 0.038, r: 0.017, y: 0.008 }]);
-  const well = cylMesh(MAT.well(), 0.017, 0.0028, 28);
+  gangPlate(root, [{ w: 0.026, h: 0.026, r: 0.013 }]);
+  const well = cylMesh(MAT.well(), 0.013, 0.0028, 32);
   well.rotation.x = Math.PI / 2;
-  well.position.set(0, 0.008, PLATE_D * 0.55);
+  well.position.set(0, 0, PLATE_D * 0.55);
   add(root, well);
   const knob = new Group();
   knob.name = 'Knob';
-  const body = cylMesh(MAT.rocker(), 0.0135, 0.011, 28);
+  const body = new Mesh(new CylinderGeometry(.0112,.0126,.014,48), MAT.rocker());
   body.rotation.x = Math.PI / 2;
   knob.add(body);
-  const cap = cylMesh(MAT.rocker(), 0.011, 0.004, 28);
+  const cap = cylMesh(MAT.rocker(), 0.0104, 0.0016, 48);
   cap.rotation.x = Math.PI / 2;
-  cap.position.set(0, 0, 0.005);
+  cap.position.set(0, 0, 0.0072);
   knob.add(cap);
-  const tick = boxMesh(MAT.well(), 0.0024, 0.0075, 0.0012);
-  tick.position.set(0, 0.006, 0.007);
+  const tick = boxMesh(MAT.well(), 0.0008, 0.0036, 0.0004);
+  tick.position.set(0, 0.007, 0.0081);
   knob.add(tick);
-  knob.position.set(0, 0.008, PLATE_D + 0.007);
+  knob.position.set(0, 0, PLATE_D + 0.006);
   root.add(knob);
-  const pad = roundMesh(MAT.plate(), 0.042, 0.012, 0.0012, 0.002, 4);
-  pad.position.set(0, -0.044, PLATE_D + 0.0004);
-  add(root, pad);
   return root;
 }
 

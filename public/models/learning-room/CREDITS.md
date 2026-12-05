@@ -1,70 +1,131 @@
 # Learning-room models
 
-Real third-party product models, CC Attribution 4.0, downloaded from the
+Third-party product models, CC Attribution 4.0, downloaded from the
 [Objaverse](https://huggingface.co/datasets/allenai/objaverse) mirror of Sketchfab.
 Each original sits under `real/`; the runtime copy under `optimized/real/` is resized
 and repacked by `scripts/optimize-room-assets.mjs` with geometry unchanged.
 Author, title and source below are taken from each model's embedded glTF metadata.
 
-| File | Model | Author | License |
-|---|---|---|---|
-| `real/fridge-french.glb` | [French Door Refrigerator - Stainless](https://sketchfab.com/3d-models/french-door-refrigerator-stainless-ebe62ed6dd9b446a9c9b7d7d6a8086e7) | [Smokahontas](https://sketchfab.com/Smokahontas) | CC BY 4.0 |
-| `real/oven.glb` | [Built-in oven](https://sketchfab.com/3d-models/built-in-oven-50be70931dcb4a838b906382233a28f1) | [3DDomino](https://sketchfab.com/3DDomino) | CC BY 4.0 |
-| `real/cooktop-lutz.glb` | [Induction Stove No.1](https://sketchfab.com/3d-models/induction-stove-no1-336d3327c28e4a1b905ea74f1e0b5a4b) | [lutz_westerfeld](https://sketchfab.com/lutzwesterfeld) | CC BY 4.0 |
-| `real/dishwasher-phoria.glb` | [Dishwasher](https://sketchfab.com/3d-models/dishwasher-dbd9076c131f4d63b7b39490c560c173) | [phoriakevin](https://sketchfab.com/phoriakevin) | CC BY 4.0 |
-| `real/hood-wall.glb` | [Range Hood (Kitchen Hood)](https://sketchfab.com/3d-models/range-hood-kitchen-hood-e846cb48e88446808af55976ff76b1da) | [govindu94](https://sketchfab.com/govindu94) | CC BY 4.0 |
-| `real/toaster.glb` | [Smeg Toaster](https://sketchfab.com/3d-models/smeg-toaster-646838d76f204c83ae952e049f2948b1) | [The Fresh Lab](https://sketchfab.com/Thefreshlab) | CC BY 4.0 |
-| `real/sink.glb` | [KOHLER Undermount Double-Bowl Kitchen Sink](https://sketchfab.com/3d-models/kohler-undermount-double-bowl-kitchen-sink-8bc381a229e34834bd8e20ca6011e82f) | [allenbranch](https://sketchfab.com/allenbranch) | CC BY 4.0 |
-| `real/tap.glb` | [Grohe G-30305000](https://sketchfab.com/3d-models/grohe-g-30305000-29403c9ff55147098e5d82ebc446d51c) | [trendforward](https://sketchfab.com/trendforward) | CC BY 4.0 |
-| `real/gpo-double.glb` | [Wall Power Outlet - Type I](https://sketchfab.com/3d-models/wall-power-outlet-type-i-71539323436c4d93a1532f4cb76252a8) | [cdcruz](https://sketchfab.com/cdcruz) | CC BY 4.0 |
-| `real/sofa-modern.glb` | [Modern Couch](https://sketchfab.com/3d-models/modern-couch-9b1e09abe5e34d6397937ebf59901898) | [Smitty__Werben](https://sketchfab.com/Smitty__Werben) | CC BY 4.0 |
-| `real/tv-samsung.glb` | [SAMSUNG TV LED](https://sketchfab.com/3d-models/samsung-tv-led-8e22d78be5f74745a3a48be07afe35e6) | [3D Share](https://sketchfab.com/3dsharesg) | CC BY 4.0 |
-| `real/tv-byas.glb` | [Byas](https://sketchfab.com/3d-models/byas-97fa0565dfdd4a23a53fb3b3d17d592b) | [BumpkinCZ](https://sketchfab.com/BumpkinCZ) | CC BY 4.0 |
+| File                         | Model                                                                                                                                                     | Author                                                  | License   |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | --------- |
+| `real/fridge-french.glb`     | [French Door Refrigerator - Stainless](https://sketchfab.com/3d-models/french-door-refrigerator-stainless-ebe62ed6dd9b446a9c9b7d7d6a8086e7)               | [Smokahontas](https://sketchfab.com/Smokahontas)        | CC BY 4.0 |
+| `real/oven.glb`              | [Built-in oven](https://sketchfab.com/3d-models/built-in-oven-50be70931dcb4a838b906382233a28f1)                                                           | [3DDomino](https://sketchfab.com/3DDomino)              | CC BY 4.0 |
+| `real/cooktop-lutz.glb`      | [Induction Stove No.1](https://sketchfab.com/3d-models/induction-stove-no1-336d3327c28e4a1b905ea74f1e0b5a4b)                                              | [lutz_westerfeld](https://sketchfab.com/lutzwesterfeld) | CC BY 4.0 |
+| `real/dishwasher-phoria.glb` | [Dishwasher](https://sketchfab.com/3d-models/dishwasher-dbd9076c131f4d63b7b39490c560c173)                                                                 | [phoriakevin](https://sketchfab.com/phoriakevin)        | CC BY 4.0 |
+| `real/hood-wall.glb`         | [Range Hood (Kitchen Hood)](https://sketchfab.com/3d-models/range-hood-kitchen-hood-e846cb48e88446808af55976ff76b1da)                                     | [govindu94](https://sketchfab.com/govindu94)            | CC BY 4.0 |
+| `real/toaster.glb`           | [Smeg Toaster](https://sketchfab.com/3d-models/smeg-toaster-646838d76f204c83ae952e049f2948b1)                                                             | [The Fresh Lab](https://sketchfab.com/Thefreshlab)      | CC BY 4.0 |
+| `real/sink.glb`              | [KOHLER Undermount Double-Bowl Kitchen Sink](https://sketchfab.com/3d-models/kohler-undermount-double-bowl-kitchen-sink-8bc381a229e34834bd8e20ca6011e82f) | [allenbranch](https://sketchfab.com/allenbranch)        | CC BY 4.0 |
+| `real/tap.glb`               | [Grohe G-30305000](https://sketchfab.com/3d-models/grohe-g-30305000-29403c9ff55147098e5d82ebc446d51c)                                                     | [trendforward](https://sketchfab.com/trendforward)      | CC BY 4.0 |
+| `real/gpo-double.glb`        | [Wall Power Outlet - Type I](https://sketchfab.com/3d-models/wall-power-outlet-type-i-71539323436c4d93a1532f4cb76252a8)                                   | [cdcruz](https://sketchfab.com/cdcruz)                  | CC BY 4.0 |
+| `real/sofa-modern.glb`       | [Modern Couch](https://sketchfab.com/3d-models/modern-couch-9b1e09abe5e34d6397937ebf59901898)                                                             | [Smitty__Werben](https://sketchfab.com/Smitty__Werben)  | CC BY 4.0 |
+| `real/tv-samsung.glb`        | [SAMSUNG TV LED](https://sketchfab.com/3d-models/samsung-tv-led-8e22d78be5f74745a3a48be07afe35e6)                                                         | [3D Share](https://sketchfab.com/3dsharesg)             | CC BY 4.0 |
+| `real/tv-byas.glb`           | [Byas](https://sketchfab.com/3d-models/byas-97fa0565dfdd4a23a53fb3b3d17d592b)                                                                             | [BumpkinCZ](https://sketchfab.com/BumpkinCZ)            | CC BY 4.0 |
 
 The 1-gang switch, cooktop isolator and rotary dimmer are generated by
 `scripts/generate-learning-room-models.mjs` (`switch.glb`, `isolator.glb`,
 `dimmer.glb`): extruded C2000-style plates on PVC wall boxes, in white PC matched to
-the Type I double outlet. No CC-BY Australian C2000 rocker or rotary dimmer exists.
+the Type I double outlet. The interactive twin socket has moulded recesses and separate rockers.
 The wall lights and framed prints use procedural geometry.
+
+## Source models fitted to the room
+
+The Blender exporter `scripts/blender/build_reference_assets.py` keeps the
+source mesh and UVs, centres each asset, fits it to the room and packages the
+textures for the browser. The media console uses the attributed BYÅS model above.
+
+The runtime refrigerator is an original Blender model from
+`scripts/blender/build_refrigerator.py`, using the [Westinghouse WHE6170SB
+photographs and specifications](https://www.westinghouse.com.au/fridges-and-freezers/fridges/whe6170sb/)
+as reference for its dimensions, recessed grips, dispenser, crispers and two
+pull-out drawers. Its steel finish uses roughness and normal maps derived from [ambientCG Metal 010](https://ambientcg.com/a/Metal010), CC0. The older
+Smokahontas asset is kept in `real/` as an attributed source model.
+
+The following licensed Poly Haven assets are incorporated under CC0.
+
+| In the room                 | Source                                                                                                          |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Indoor plant                | [Potted Plant 02](https://polyhaven.com/a/potted_plant_02)                                                      |
+| Finished wall surfaces      | [White Plaster 02](https://polyhaven.com/a/white_plaster_02)                                                    |
+| Garden photograph           | [Suburban Garden](https://polyhaven.com/a/suburban_garden), ground-projected from the full tone-mapped panorama |
 
 ## Blender house assets
 
-The island, dining table and chair, coffee table, media console, pendant,
-potted gum, switchboard door, RCBO and isolator moulds, moving grips, and test
+The three finished walls, including the corner beside the refrigerator, use continuous painted plaster. Their colour and daylight contrast follow the [Dulux Natural White interior photographs](https://www.dulux.com.au/colour/whites-and-neutrals/natural-white/). The seven-metre switchboard wall exposes the studwork, paper lining and cable routes.
+The framed prints are original graphics. Their mitred oak mouldings, 30 mm face, 20 mm depth, mat opening and inset glazing follow the [Profile Australia Classic frame](https://profileproducts.com.au/collections/large-picture-frames/products/classic-natural-oak-a2-picture-frame). The slim bronze fittings above them draw on the profile of [Astro’s Mondrian picture light](https://www.astrolighting.com/products/1374036-mondrian-400-led).
+
+The island, switchboard door, RCBO and isolator moulds, moving grips, and test
 plunger under `optimized/house/` are original Blender meshes. The modelled
 proportions, materials and details were informed by these Australian photographs
 and product images.
+The three-seat sofa is an original model of the segmented upholstery shown in the [Arflex Marenco catalogue and dimension drawings](https://www.arflex.it/files/01_global-content/00-catalogue/01-sofas/marenco/arflex-Marenco-sofa.pdf). Its seats, backs and arm covers use a natural oatmeal finish derived from the [Poly Haven herringbone wool scan](https://polyhaven.com/a/poly_wool_herringbone). The rug uses a natural wool and jute flatweave with a bound edge.
 
-The sofa uses the attributed Modern Couch mesh by Smitty__Werben listed above,
-reupholstered and exported through Blender with CC0 photographic wool maps.
-The oak floor is a Blender surface using the photographed Wood Floor maps.
+The dining chairs follow the [Carl Hansen & Søn CH24](https://www.carlhansen.com/en/collection/chairs/dining-chairs/ch24), including the steam-bent crest, forked back and individually wound paper cords in four fields. The table follows the tapered legs, sculpted apron and thin oak top of the [Ethnicraft Bok](https://media.ethnicraft.com/sys-master/s3_product_medias/h4e/h35/8844164268062/Furniture_NoveltiesJan22_2501digital.pdf#page=10). The coffee table is an original room-sized interpretation of the [Noguchi walnut and glass table](https://shop.noguchi.org/products/noguchi-coffee-table-walnut). Both tables are fitted around the existing portfolio displays. The media console uses the attributed BYÅS geometry, with lacquered fronts and drawer guides following [IKEA’s product photos and assembly guide](https://www.ikea.com/au/en/p/byas-tv-bench-high-gloss-white-90616616/).
 
-- Oak island, light joinery and brass hardware from [Kaboodle's Brisbane farmhouse kitchen](https://kaboodle.com.au/inspiration-gallery/front-porch-properties-farmhouse-kitchen).
-- Upholstery, soft silhouettes and timber furniture from [Jardan's Australian interiors](https://www.jardan.com.au/pages/furniture).
-- Woven upholstery, loose cushions and the low sofa deck from [King Living's photographs of Olive Cooke's home in northern NSW](https://www.kingliving.com.au/blog/restorative-home-decor).
+The original fitted dishwasher model follows the recessed grip, steel door, dark glass control panel and basket layout of the [Westinghouse WSF6606XA](https://www.westinghouse.com.au/dishwashing/dishwashers/wsf6606xa/). The original sink and tap use the [Oliveri Apollo AP1416 drawings](https://www.oliveri.com.au/assets/Resources/AP1416_Specs.pdf) and the [Caroma Liano II pull-out mixer drawing](https://cdn.caroma.com/v3/assets/bltad292a6aa65b6a42/blt8e7cce3d473fbe37/6667e5b7a8434ec76526a01d/Liano_Collection_Brochure_Image_Update_v2.pdf#page=29). The [installed Caroma mixer](https://www.caroma.com/au/product/liano-ii-pull-out-sink-mixer-lead-free-brushed-nickel-117255/) and [Oliveri Apollo product gallery](https://www.oliveri.com.au/products/apollo-1-3-4-offset-bowl-sink) show the brushed tap, rolling rims and open baskets. The steel uses the Metal 010 brush maps. The routed cupboard fronts follow [Polytec’s Sussex door profile](https://www.polytec.com.au/product-custom/sussex/), with satin metal pulls shaped and spaced from the [Kethy S609 drawing](https://app.moble.io/api/pdf/S609?file_name=Kethy&site_name=kethyau).
+
+- The island has broad oak veneer panels meeting curved returns. The construction references the [Laminex Fantales kitchen](https://www.laminex.com.au/collaborations/ysg/fantales-kitchen-fabrication). Its natural oak figure is derived from [Poly Haven Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01). Both kitchen slabs use the [ambientCG Marble 019](https://ambientcg.com/a/Marble019) colour, normal and roughness scans. The splashback uses the [Poly Haven Long White Tiles scan](https://polyhaven.com/a/long_white_tiles), sampled per face on warm chalk [Equipe La Riviera](https://www.equipeceramicas.com/en/portfolio-item/la-riviera/) tiles at 200 × 65 mm. All three source materials are CC0.
+- The four window lights and sash planes are based on the [AWS Vantage 504 section drawing](https://www.specifyaws.com.au/cdn/lBhe8qfaWrlP/504-productsheet.pdf). The ceiling-mounted drapery follows the 80 mm wave spacing in the [Silent Gliss curtain specification](https://www.silentgliss.com.au/fileadmin/redaktion/contentserv/Images/Web_Partner_Downloads/SGGB/Leaflets/SGGB_Bespoke_Curtains.pdf). The cloth uses a flax recolour of [Poly Haven Rough Linen](https://polyhaven.com/a/rough_linen), CC0.
+- The opal pendants are original lathed meshes, proportioned from the [Edison Light Globes 300 mm schoolhouse fitting](https://edisonlightglobes.com.au/shop/fittings/glass-shade-pendant/300mm-opal-glass-schoolhouse-shade-pendant/).
+- The lined walls use the [Corinthian half-splay](https://www.corinthian.com.au/mouldings/) and [Gyprock 55 mm cove](https://www.gyprock.com.au/products/cornice/standard/cove-cornice) profiles. The floor uses separate 180 mm boards based on the [HARO Plank 1-Strip 180 dimensions](https://haroflooring.com.au/product-oak-country-plank).
+- Exposed timber uses a lightened version of the Coated Pine colour map. The sheet lining uses recoloured [ambientCG Paper 005](https://ambientcg.com/a/Paper005). The cable openings are cut into the studs and plates. Polished surfaces reflect a linear HDR capture of this walkthrough, reprojected onto the room bounds. The floor, ceiling and painted walls use ambient visibility traced against the scene geometry in Blender.
+- Switch and socket modelling references the [Clipsal Classic C2000 twin outlet](https://www.clipsal.com/products/power-points-switches/classic-c2000-series/switched-socket-twin-double-pole-10a-shutter-c2025ds?itemno=C2025DS-WE) and [C2000 cooker switch](https://www.clipsal.com/products/power-points-switches/classic-c2000-series/switch-mechanism-250v-45a-horizontal-marked-cooker-c2031h45?itemno=C2031H45-WE).
 - Staggered hardwood and board-to-board colour variation from [Big River's Blackbutt flooring at Trojan House](https://www.bigrivergroup.com.au/project/trojan-house/).
-- Muted olive laminate, pale worktops and brushed brass from [Laminex and MJ Harris Group's Marden Street kitchen photographs](https://www.laminex.com.au/article/Project_Feature_Marden_St).
+- The original joinery layout was informed by [Laminex and MJ Harris Group's Marden Street kitchen photographs](https://www.laminex.com.au/article/Project_Feature_Marden_St).
 - Flush enclosure finish and hardware from the [Clipsal Resi MAX product photo](https://agmelectrical.com.au/clipsal-schneider-special-order-in-only-products/plastic-resi-max/product-4873.html).
 - Breaker dimensions, screw recesses, toggle profiles and terminal positions from the [Clipsal MAX9 slim RCBO product gallery](https://www.clipsal.com/products/circuit-protection/max9/residual-current-breaker-with-overcurrent-protection-rcbo-1pn-20a-30ma-c-curve-6000a-a-type-mx9r3120?itemno=MX9R3120) and [single-module instruction sheet](https://download.se.com/files?p_Doc_Ref=JYT3818100).
 - Insulated comb, end caps and internal conductor dressing from [Clipsal's open MAX9 switchboard photos](https://www.clipsal.com/max9).
 - Exposed framing and cable dressing from [Sydney residential electrical project photos](https://localelectricalsolutions.com.au/projects).
 
-The project photographs informed the models and finishes. The scatter cushions use
-original basket-weave colour maps. Other surfaces use the CC0 textures below.
+The project photographs informed the models and finishes. Other surfaces use the CC0 textures below.
+
+The tablet, electronics demonstration, publications shelf and curtains
+are original Blender models. The tablet shows the Smythy screenshot used by the portfolio.
+The electronics is an illustrative display of the source architecture.
+
+The fitted joinery also references the [Polytec Berrilee profile](https://www.polytec.com.au/product-custom/berrilee/) and the [Laminex Green Slate and Oiled Legno installation](https://www.laminex.co.nz/design-styles/mid-century-modern-kitchen-ideas). The existing oven clock segments and cooktop level follow their simulated supply. The unlit and active cooktop display maps are adaptations of Lutz Westerfeld’s attributed cooktop artwork above. The refrigerator and dishwasher steel grain is derived from ambientCG Metal 010 with the broad stains removed. The wool-and-jute rug references [Armadillo Drift](https://shop-au.armadillo-co.com/drift/).
+
+## Additional photographic references
+
+| Existing object | Reference and comparison |
+| --- | --- |
+| Dining corner and window reveal | The [Dulux interior gallery](https://www.dulux.com.au/colour/whites-and-neutrals/natural-white/) shows one warm white surface continuing behind the furniture. The kitchen and window walls meet at a square plaster corner with a returning skirting and cornice. |
+| Lounge upholstery and rug | [Arflex Marenco](https://www.arflex.it/intl/en/marenco) shows three independently filled, rounded back cushions. The oatmeal covers show the woven grain across those separate forms. The rug follows the quiet wool and jute surface of [Armadillo Drift](https://shop-au.armadillo-co.com/drift/). |
+| Dining table and runner | The [Ethnicraft Bok collection](https://inspiration.ethnicraft.com/en/bok-collection) shows a natural oak apron and legs. The [LinenMe Lara runner](https://www.linenme.com/us/table-linen/linen-runners/linen-runner-natural-lara/0115606) shows a matching hem and a soft turn over the table edge. |
+| Cabinetry, pulls, worktop and tiles | [Polytec's Glanfield Street installation](https://www.polytec.com.au/projects/glanfield-street/), [Kethy S609](https://www.kethy.com.au/product/s609), [Caesarstone Organic White](https://www.caesarstone.com.au/inspiration-gallery/4600-organic-white/) and [Equipe La Riviera Blanc](https://www.equipeceramicas.com/en/portfolio-item/la-riviera/) informed the sage and chalk fronts, satin hardware, fine mineral variation and individual glazed tiles. |
+| Oven, cooktop and hood | The [Gorenje oven](https://static.2014.gorenje.cc/files/default/markets/United-Arab-Emirates/catalogues/Gorenje_Gulf_FS-BI_GCC_2018.pdf#page=56), [Westinghouse induction top](https://www.westinghouse.com.au/cooking/cooktops/whi643be/) and [Bosch pyramid canopy](https://www.bosch-home.co.uk/en/product/cooking-baking/cooker-hoods/wall-mounted-cooker-hoods/DWP64BC50B) show the different appearances of black glass, printed ceramic and folded steel. |
+| Casserole, toaster, bread and roast | The [SCANPAN Impact](https://scanpan.com.au/products/impact-20cm-4-7l-universal-stockpot) has a spun body, riveted ears and glass cover. The [Smeg TSF01CRAU](https://www.smeg.com/au/products/TSF01CRAU) gives the enamel body, chrome band and slot direction. The two original food meshes use public-domain photographs by [Daniel Sone, sliced bread](https://commons.wikimedia.org/wiki/File:Slices_of_bread.jpg) and [Renee Comet, ham](https://commons.wikimedia.org/wiki/File:Ham_(4).jpg). |
+| Floor, window, curtains and wall lights | [HARO Oak Invisible Markant](https://haroflooring.com.au/product-oak-invisible-markant-plank), the [Vantage sliding window](https://awsaustralia.com.au/product/residential-sliding-window/), [Silent Gliss Wave](https://www.silentgliss.at/enat/fabrics/fabric-expertise/wave/) and the [Astro Mondrian](https://www.astrolighting.com/products/1374036-mondrian-400-led) show board colour, offset window tracks, continuous curtain folds and the lamp's slim, single-arm housing. |
+| Tablet, controller and display | The tablet proportions reference [Samsung Galaxy Tab S7](https://www.samsung.com/es/tablets/galaxy-tab-s7/buy/). The electronics use component and connector references from the [Raspberry Pi 4](https://www.raspberrypi.com/products/raspberry-pi-4-model-b/) and [Waveshare 3.2-inch display](https://www.waveshare.com/wiki/3.2inch_RPi_LCD_(B)). Screen content belongs to the portfolio. |
+| Coffee table and rug fibres | The black-walnut base and the two yarns of the rug use the [American Walnut Veneer](https://polyhaven.com/a/american_walnut_veneer) and [Hessian 380](https://polyhaven.com/a/hessian_380) physical material scans, both CC0. |
+| Media bench, television and power cable | [IKEA BYÅS](https://www.ikea.com/au/en/p/byas-tv-bench-high-gloss-white-90616616/) sets the white gloss case and moving drawers. The [Samsung television](https://www.samsung.com/us/video/tvs/UN65F6400AFXZA) shows the close-fitting dark screen surround and stand. |
+| Books and publications shelf | Bound spines and folded cloth cases borrow from an [Everyman's Library hardcover](https://www.penguinrandomhouse.com/books/88922/a-portrait-of-the-artist-as-a-young-man-by-james-joyce/hardcover/). The spine titles come from the portfolio. The cantilevered shelf receives a folded steel [shelf bracket](https://www.homedepot.com/p/338034913). |
+| Under-cupboard lighting and window lock | The narrow aluminium channel follows [Häfele Loox](https://hafelevn.com/Upload/files/1_Hafele_AC_Loox_Brochure_A4_2024_Print.pdf#page=46). The inset thumb lever and key cylinder follow the [Vantage ANDO window lock](https://awsaustralia.com.au/hardware/ando-sliding-window-lock/). |
+| Plant and outside view | The [reference plant](https://polyhaven.com/a/potted_plant_02) includes its leaf veins, terracotta rim and soil. The [garden panorama](https://polyhaven.com/a/suburban_garden) is photographed outdoors. Its daytime exposure is set for a viewer standing inside. |
+| Enclosure, breaker bodies, toggles and internal wiring | The [MAX9 open-board gallery](https://www.clipsal.com/max9) shows the device spacing, busbar and cable dressing. The plain folded door has a steel latch. The breaker noses, terminals and moving test buttons retain the proportions of the [single-module RCBO](https://download.se.com/files?p_Doc_Ref=PB123401&p_File_Type=rendition_369_jpg). |
+| Plinth, skirting and ceiling cove | The [Corinthian half-splay](https://www.corinthian.com.au/mouldings/) and [Gyprock Cove](https://www.gyprock.com.au/products/cornice/standard/cove-cornice) return around the three plaster walls. The recessed kitchen toe kicks follow the joinery, with an opening for the dishwasher. |
+| Switchboard wall | [Clipsal Essentials installation photograph, page 2](https://www.sparkydirect.com.au/assets/files/A0000143.pdf#page=2). Studs and noggins occlude light on the reverse face of the adjacent lining. The physical clips, wall boxes, white cables and exposed board remain visible. |
+
+The twin GPO, light rocker, cooker switch and rotary dimmer use the profiles of these Clipsal product photographs. The downlights have a plaster trim, recessed throat and frosted lens from the [Clipsal TPDL1C2](https://download.se.com/files?p_Doc_Ref=CLITPDL1C2_LED&p_File_Type=rendition_369_jpg). The moulded appliance leads reference the [Volex Australian cord set](https://www.volex.com/media/0dodxec5/volex-power-cords-catalogue-august-2025.pdf#page=8). [Twin socket](https://download.se.com/files?p_Doc_Ref=CLPIMG_A00021791&p_File_Type=rendition_369_jpg) · [Light switch](https://download.se.com/files?p_Doc_Ref=CLPIMG_A00029101&p_File_Type=rendition_369_jpg) · [Cooker rocker](https://download.se.com/files?p_Doc_Ref=ODA2031H45-WE&p_File_Type=rendition_369_jpg) · [Rotary dimmer](https://download.se.com/files?p_Doc_Ref=CLPIMG_I0000884&p_File_Type=rendition_369_jpg)
 
 ## Poly Haven and ambientCG (CC0)
 
-| File | Asset | License |
-|---|---|---|
-| `polyhaven/textures/herringbone/` | [Poly Wool Herringbone](https://polyhaven.com/a/poly_wool_herringbone) | CC0 |
-| `polyhaven/textures/oak-floor/` | [Wood Floor](https://polyhaven.com/a/wood_floor) | CC0 |
-| `polyhaven/modern_coffee_table_01/` | [Modern Coffee Table 01](https://polyhaven.com/a/modern_coffee_table_01) | CC0 |
-| `polyhaven/textures/tiles/long_white_tiles_*_2k.jpg` | [Long White Tiles](https://polyhaven.com/a/long_white_tiles) | CC0 |
-| `polyhaven/textures/marble/marble_01_*_1k.jpg` | [Marble 01](https://polyhaven.com/a/marble_01) | CC0 |
-| `polyhaven/textures/laminate/laminate_floor_02_*_1k.jpg` | [Laminate Floor 02](https://polyhaven.com/a/laminate_floor_02) | CC0 |
-| `polyhaven/textures/knitted-fleece/knitted_fleece_*_1k.jpg` | [Knitted Fleece](https://polyhaven.com/a/knitted_fleece) | CC0 |
-| `polyhaven/textures/oak-veneer/oak_veneer_01_*_1k.jpg` | [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01) | CC0 |
-| `polyhaven/textures/pine/coated_pine_*_1k.jpg` | [Coated Pine](https://polyhaven.com/a/coated_pine) | CC0 |
-| `ambientcg/marble-015/` | [Marble 015](https://ambientcg.com/a/Marble015) | CC0 |
-| `ambientcg/wood-048/` | [Wood 048](https://ambientcg.com/a/Wood048) | CC0 |
-| `ambientcg/foil-001/` | [Foil 001](https://ambientcg.com/a/Foil001) | CC0 |
+The satin-painted joinery, powder-coated enclosure and island drawer finishes use adapted
+normal or roughness maps from [ambientCG Plastic 010](https://ambientcg.com/a/Plastic010).
+The floor, veneer and stone use finish-specific roughness ranges derived from
+their credited source maps. The rolled paint retains the fine relief of White Plaster 02.
+
+| File                                                        | Asset                                                                    | License |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------ | ------- |
+| `polyhaven/textures/herringbone/`                           | [Poly Wool Herringbone](https://polyhaven.com/a/poly_wool_herringbone)   | CC0     |
+| `polyhaven/textures/wool-boucle/`                          | [Wool Boucle](https://polyhaven.com/a/wool_boucle)                       | CC0     |
+| `polyhaven/textures/oak-floor/`                             | [Wood Floor](https://polyhaven.com/a/wood_floor)                         | CC0     |
+| `polyhaven/modern_coffee_table_01/`                         | [Modern Coffee Table 01](https://polyhaven.com/a/modern_coffee_table_01) | CC0     |
+| `polyhaven/textures/tiles/long_white_tiles_*_2k.jpg`        | [Long White Tiles](https://polyhaven.com/a/long_white_tiles)             | CC0     |
+| `polyhaven/textures/marble/marble_01_*_1k.jpg`              | [Marble 01](https://polyhaven.com/a/marble_01)                           | CC0     |
+| `polyhaven/textures/laminate/laminate_floor_02_*_1k.jpg`    | [Laminate Floor 02](https://polyhaven.com/a/laminate_floor_02)           | CC0     |
+| `polyhaven/textures/knitted-fleece/knitted_fleece_*_1k.jpg` | [Knitted Fleece](https://polyhaven.com/a/knitted_fleece)                 | CC0     |
+| `polyhaven/textures/oak-veneer/oak_veneer_01_*_1k.jpg`      | [Oak Veneer 01](https://polyhaven.com/a/oak_veneer_01)                   | CC0     |
+| `polyhaven/textures/pine/coated_pine_*_1k.jpg`              | [Coated Pine](https://polyhaven.com/a/coated_pine)                       | CC0     |
+| `ambientcg/marble-015/`                                     | [Marble 015](https://ambientcg.com/a/Marble015)                          | CC0     |
+| `ambientcg/wood-048/`                                       | [Wood 048](https://ambientcg.com/a/Wood048)                              | CC0     |
+| `ambientcg/foil-001/`                                       | [Foil 001](https://ambientcg.com/a/Foil001)                              | CC0     |

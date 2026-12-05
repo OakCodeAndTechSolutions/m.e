@@ -12,10 +12,9 @@ type Props = {
 export function MobileControls({ visible }: Props) {
   const { coarse } = useCoarsePointer();
   const { mobileKeys: mobileKeysRef } = useGameInput();
-  const stickRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
   const pointerId = useRef<number | null>(null);
-  const origin = useRef({ x: 0, y: 0 });
+  const origin = useRef({ x: 0, y: 0, radius: 42 });
 
   useEffect(() => {
     const reset = () => {
@@ -63,12 +62,12 @@ export function MobileControls({ visible }: Props) {
   };
 
   const applyStick = (clientX: number, clientY: number) => {
-    const max = 42;
-    const analog = analogFromDelta(clientX - origin.current.x, clientY - origin.current.y, max);
+    const { x, y, radius } = origin.current;
+    const analog = analogFromDelta(clientX - x, clientY - y, radius);
     mobileKeysRef.current.stickX = analog.x;
     mobileKeysRef.current.stickY = analog.y;
     if (knobRef.current) {
-      knobRef.current.style.transform = `translate(calc(-50% + ${analog.x * max}px), calc(-50% + ${analog.y * max}px))`;
+      knobRef.current.style.transform = `translate(calc(-50% + ${analog.x * radius}px), calc(-50% + ${analog.y * radius}px))`;
     }
   };
 
@@ -78,7 +77,11 @@ export function MobileControls({ visible }: Props) {
     e.stopPropagation();
     pointerId.current = e.pointerId;
     const rect = e.currentTarget.getBoundingClientRect();
-    origin.current = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    origin.current = {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+      radius: rect.width / 2 - 2,
+    };
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -103,22 +106,24 @@ export function MobileControls({ visible }: Props) {
   };
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-40">
+    <div className="pointer-events-none absolute inset-0 z-40" aria-hidden="true">
       <div
-        ref={stickRef}
         data-room-stick
-        className="pointer-events-auto absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] h-[5.5rem] w-[5.5rem] touch-none"
+        className="pointer-events-auto absolute bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+1.5rem)] left-[max(0.75rem,env(safe-area-inset-left))] h-[5.5rem] w-[5.5rem] touch-none [@media(max-height:430px)]:size-[4.5rem]"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onLostPointerCapture={onPointerUp}
       >
-        <div className="absolute inset-0 rounded-full border border-white/25 bg-black/45" />
+        <div className="absolute inset-0 rounded-full border border-white/35 bg-black/55" />
         <div
           ref={knobRef}
-          className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/30 bg-white/25 shadow-md"
+          className="absolute left-1/2 top-1/2 size-9 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/35 bg-white/30 shadow-md [@media(max-height:430px)]:size-8"
         />
+        <span className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 rounded-full bg-black/75 px-2 py-0.5 text-xs font-medium leading-none text-white">
+          Move
+        </span>
       </div>
     </div>
   );

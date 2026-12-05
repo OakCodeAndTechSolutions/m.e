@@ -1,14 +1,20 @@
 'use client';
 
 import { useMemo } from 'react';
-import { MeshStandardMaterial } from 'three';
+import { useTexture } from '@react-three/drei';
+import { MeshStandardMaterial, Vector2 } from 'three';
 
 export function useSwitchboardMaterials() {
+  const [resinNormal, brushedRoughness] = useTexture([
+    '/models/learning-room/optimized/reference/finishes/resin-normal.jpg',
+    '/models/learning-room/optimized/reference/brushed-steel/roughness.jpg',
+  ]);
   return useMemo(() => {
     const enclosure = new MeshStandardMaterial({
       color: '#e8e6e1',
-      roughness: 0.62,
-      metalness: 0.04,
+      roughness: 0.46,
+      normalMap: resinNormal,
+      normalScale: new Vector2(0.12, 0.12),
     });
     const enclosureInner = new MeshStandardMaterial({
       color: '#d8d5cf',
@@ -45,18 +51,19 @@ export function useSwitchboardMaterials() {
       metalness: 0.92,
     });
     const dinRail = new MeshStandardMaterial({
-      color: '#9a9aa4',
-      roughness: 0.28,
-      metalness: 0.9,
+      color: '#c0c2bf',
+      roughness: 1,
+      roughnessMap: brushedRoughness,
+      metalness: 0.96,
     });
     const brass = new MeshStandardMaterial({
-      color: '#a16207',
-      roughness: 0.26,
+      color: '#cfb078',
+      roughness: 0.36,
       metalness: 0.95,
     });
     const brassChannel = new MeshStandardMaterial({
-      color: '#78350f',
-      roughness: 0.26,
+      color: '#be9962',
+      roughness: 0.38,
       metalness: 0.92,
     });
     const screw = new MeshStandardMaterial({
@@ -122,7 +129,7 @@ export function useSwitchboardMaterials() {
       labelGreen,
       highlight,
     };
-  }, []);
+  }, [resinNormal, brushedRoughness]);
 }
 
 export type SwitchboardMaterials = ReturnType<typeof useSwitchboardMaterials>;

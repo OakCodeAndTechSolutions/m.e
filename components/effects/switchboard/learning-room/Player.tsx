@@ -13,8 +13,16 @@ import {
 } from 'three';
 import { useCoarsePointer, useMediaQuery } from '@/lib/hooks';
 import { CIRCUITS } from '../circuit-data';
-import { BOARD_INSPECT, IDLE_CAMERA, PLAYER_SPAWN, nearBoard } from './room-layout';
+import {
+  BOARD_INSPECT,
+  IDLE_CAMERA,
+  PLAYER,
+  PLAYER_SPAWN,
+  nearBoard,
+  resolvePlayerPosition,
+} from './room-layout';
 import { useGameInput } from './GameInputContext';
+import { circuitView } from './circuit-installation';
 import { isLookDragActive, markInteract, wasRecentInteract } from '../interaction';
 import { useSwitchboard } from '../SwitchboardContext';
 import {
@@ -29,25 +37,29 @@ import {
 import { boardControlTarget, roomTargetAtPointer, roomTargetAtView } from './room-target';
 import type { RoomPlayState } from './room-play';
 import { emptyKeys, usePlayerInput, type Zoom } from './use-player-input';
+import { roomPortfolioPose, type RoomPortfolioControls } from './room-portfolio';
 
 type Props = {
   enabled: boolean;
   onExit: () => void;
   play: RoomPlayState;
-};
+} & Pick<RoomPortfolioControls, 'portfolioStop' | 'portfolioPaused'>;
 
 const FOV_DEFAULT = 64;
 const FOV_ZOOM = 28;
 const FOV_BOARD = BOARD_INSPECT.fov;
 const BOARD_DEVICES = ['main', ...CIRCUITS.map((circuit) => circuit.id)];
 
-export function Player({ enabled, onExit, play }: Props) {
-  const { gl, events, invalidate, scene, camera } = useThree();
+export function Player({ enabled, onExit, play, portfolioStop, portfolioPaused = false }: Props) {
+  const { gl, events, invalidate, scene, camera, size } = useThree();
+  const portrait = size.width / size.height < 0.72;
+  const entryTarget = portrait ? IDLE_CAMERA.portraitTarget : IDLE_CAMERA.target;
   const { coverOpen, escutcheonRemoved, coverPromptOpen, denyCoverOpen, closeCover, setHovered } =
     useSwitchboard();
   const {
     traceCircuit,
     traceDetail,
+    circuitVisit,
     setTraceDetail,
     mobileKeys,
     isStunned,
@@ -64,15 +76,18 @@ export function Player({ enabled, onExit, play }: Props) {
   const pose = useRef<PlayerPose>({
     x: PLAYER_SPAWN.x,
     z: PLAYER_SPAWN.z,
-    yaw: -2.35,
-    pitch: -0.1,
+    yaw: Math.atan2(entryTarget[0] - PLAYER_SPAWN.x, entryTarget[2] - PLAYER_SPAWN.z),
+    pitch: Math.atan2(
+      entryTarget[1] - PLAYER.height,
+      Math.hypot(entryTarget[0] - PLAYER_SPAWN.x, entryTarget[2] - PLAYER_SPAWN.z)
+    ),
     moving: false,
   });
   const dummyRef = useRef(new Group());
   const look = useRef({
-    x: IDLE_CAMERA.target[0],
-    y: IDLE_CAMERA.target[1],
-    z: IDLE_CAMERA.target[2],
+    x: entryTarget[0],
+    y: entryTarget[1],
+    z: entryTarget[2],
   });
   const promptRef = useRef<string | null>(null);
   const boardNearRef = useRef(false);
@@ -83,6 +98,9 @@ export function Player({ enabled, onExit, play }: Props) {
   const hoverRefresh = useRef(0);
   const promptRefresh = useRef(0);
   const cameraTransition = useRef(0);
+  const visitedStop = useRef<number | null>(null);
+  const visitedCircuit = useRef<number | null>(null);
+  const plugView = useRef<{ id: string; circuit: string } | null>(null);
   const lastPickPosition = useRef(new Vector3(Infinity, Infinity, Infinity));
   const lastPickRotation = useRef(new Quaternion());
 
@@ -95,6 +113,10 @@ export function Player({ enabled, onExit, play }: Props) {
   useEffect(() => {
     if (process.env.NODE_ENV === 'production') return;
     const w = window as unknown as Record<string, unknown>;
+    w.__roomBake = async () => {
+      const { captureRoomLight } = await import('./capture-room-light');
+      captureRoomLight(scene, gl);
+    };
     w.__roomCam = (p: [number, number, number], t: [number, number, number], fov = 64) => {
       devCam.current = { p, t, fov };
       invalidate();
@@ -108,7 +130,10 @@ export function Player({ enabled, onExit, play }: Props) {
       pose.current = { ...pose.current, x, z, yaw, pitch };
       cameraTransition.current = 0;
     };
-  }, [invalidate]);
+    return () => {
+      delete w.__roomBake;
+    };
+  }, [invalidate, gl, scene]);
 
   useEffect(() => {
     cameraTransition.current = 0.8;
@@ -118,7 +143,18 @@ export function Player({ enabled, onExit, play }: Props) {
       setHovered(null);
       setTraceDetail(false);
     }
-  }, [enabled, coverOpen, setHovered, setTraceDetail]);
+    invalidate();
+  }, [enabled, coverOpen, invalidate, setHovered, setTraceDetail]);
+
+  useEffect(() => {
+    invalidate();
+  }, [invalidate, portfolioStop, portfolioPaused, circuitVisit, traceCircuit]);
+
+  useEffect(() => {
+    if (!coverOpen || !CIRCUITS.some((circuit) => circuit.id === traceCircuit)) return;
+    keyboardDevice.current = traceCircuit;
+    setHovered(traceCircuit);
+  }, [coverOpen, traceCircuit, setHovered]);
 
   useEffect(() => {
     if (!enabled) {
@@ -147,8 +183,20 @@ export function Player({ enabled, onExit, play }: Props) {
     return () => window.removeEventListener('switchboard-shock', onShock);
   }, [setStunned]);
 
+  const targetAtPointer = (x: number, y: number, margin: number) => {
+    const rect = gl.domElement.getBoundingClientRect();
+    camera.updateMatrixWorld();
+    return roomTargetAtPointer(
+      scene,
+      camera,
+      aimRay.current,
+      new Vector2(((x - rect.left) / rect.width) * 2 - 1, 1 - ((y - rect.top) / rect.height) * 2),
+      new Vector2((margin / rect.width) * 2, (margin / rect.height) * 2)
+    );
+  };
+
   usePlayerInput({
-    enabled,
+    enabled: enabled && !portfolioPaused,
     gl,
     pose,
     keysRef,
@@ -171,19 +219,20 @@ export function Player({ enabled, onExit, play }: Props) {
     },
     onTap: (x, y, pointerType) => {
       if (isStunned()) return;
-      const rect = gl.domElement.getBoundingClientRect();
-      camera.updateMatrixWorld();
-      const margin = pointerType === 'touch' ? 8 : 0;
-      const target = roomTargetAtPointer(
-        scene,
-        camera,
-        aimRay.current,
-        new Vector2(((x - rect.left) / rect.width) * 2 - 1, 1 - ((y - rect.top) / rect.height) * 2),
-        new Vector2((margin / rect.width) * 2, (margin / rect.height) * 2)
-      );
+      const target = targetAtPointer(x, y, pointerType === 'touch' ? 10 : 0);
       if (!target) return;
       markInteract();
       target.activate();
+    },
+    onGrabHandle: (x, y) => {
+      if (coverOpen || isStunned()) return;
+      const target = targetAtPointer(x, y, 0);
+      if (!target?.pullable) return;
+      return () => {
+        if (isStunned()) return;
+        markInteract();
+        target.activate();
+      };
     },
     onBoardLook: (dx, dy) => {
       boardPan.current.x = MathUtils.clamp(boardPan.current.x - dx * 0.00065, -0.22, 0.22);
@@ -233,14 +282,66 @@ export function Player({ enabled, onExit, play }: Props) {
     // A tab resume or shader compilation must not fling the camera across the room.
     delta = Math.min(delta, 0.1);
     cameraTransition.current = Math.max(0, cameraTransition.current - delta);
+    const circuitJump =
+      enabled && circuitVisit && circuitVisit.sequence !== visitedCircuit.current
+        ? circuitVisit
+        : null;
+    const tourJump =
+      enabled && portfolioStop && portfolioStop.sequence !== visitedStop.current
+        ? portfolioStop
+        : null;
+    const jump = circuitJump ?? tourJump;
+    if (jump) {
+      plugView.current = null;
+      // Leave inspection first so the switchboard close-up can't override the tour camera.
+      if (coverPromptOpen) denyCoverOpen();
+      if (coverOpen) closeCover();
+      if (coverPromptOpen || coverOpen) {
+        invalidate();
+        return;
+      }
+      if (circuitJump) {
+        visitedCircuit.current = circuitJump.sequence;
+        const view = circuitView(circuitJump.id, (camera as PerspectiveCamera).aspect);
+        if (view.eye) plugView.current = { id: circuitJump.id, circuit: traceCircuit };
+        const { x, z } = resolvePlayerPosition(...view.stand);
+        const [tx, ty, tz] = view.target;
+        pose.current = {
+          x,
+          z,
+          yaw: Math.atan2(tx - x, tz - z),
+          pitch: Math.atan2(ty - PLAYER.height, Math.hypot(tx - x, tz - z)),
+          moving: false,
+        };
+      } else if (tourJump) {
+        visitedStop.current = tourJump.sequence;
+        pose.current = roomPortfolioPose(tourJump.id);
+      }
+      zoomRef.current = { hold: false, amount: 0 };
+      cameraTransition.current = 0;
+      shake.current = 0;
+    }
     const dummy = dummyRef.current;
     const persp = camera as PerspectiveCamera;
     const stunned = isStunned();
     const m = mobileKeys.current;
     const p = pose.current;
-    const inspecting = zoomRef.current.hold || m.inspect;
+    const inspecting = !portfolioPaused && !jump && (zoomRef.current.hold || m.inspect);
     const merged = mergeMoveKeys(keysRef.current, m);
     const aspect = persp.aspect > 0.2 ? persp.aspect : 16 / 9;
+    if (
+      !enabled ||
+      coverOpen ||
+      portfolioPaused ||
+      traceCircuit !== plugView.current?.circuit ||
+      moveIntent(merged) ||
+      merged.turnLeft ||
+      merged.turnRight ||
+      isLookDragActive()
+    ) {
+      plugView.current = null;
+    }
+    const inspection = plugView.current ? circuitView(plugView.current.id, aspect) : null;
 
     if (devCam.current) {
       const d = devCam.current;
@@ -253,7 +354,7 @@ export function Player({ enabled, onExit, play }: Props) {
       return;
     }
 
-    if (enabled) {
+    if (enabled && !portfolioPaused && !jump) {
       if (coverOpen && !coverPromptOpen && moveIntent(merged)) closeCover();
       const boardLocked = coverOpen || coverPromptOpen;
       const blocked = stunned || boardLocked;
@@ -262,7 +363,10 @@ export function Player({ enabled, onExit, play }: Props) {
         boardLocked ? { ...emptyKeys(), stickX: 0, stickY: 0 } : merged,
         Math.min(delta, 0.25),
         blocked,
-        { dishwasher: !!play.openById.dishwasher, fridge: play.fridgeOpen }
+        {
+          ...play.openById,
+          fridge: play.fridgeOpen,
+        }
       );
       pose.current = next;
       if (stunned && !reducedMotion) shake.current = Math.max(shake.current, 0.35);
@@ -280,38 +384,52 @@ export function Player({ enabled, onExit, play }: Props) {
     }
 
     const zoomT = enabled && !coverOpen ? Math.max(inspecting ? 1 : 0, zoomRef.current.amount) : 0;
+    const roomFov = portrait ? IDLE_CAMERA.portraitFov : enabled ? FOV_DEFAULT : IDLE_CAMERA.fov;
     const targetFov =
-      coverOpen && enabled ? FOV_BOARD : MathUtils.lerp(FOV_DEFAULT, FOV_ZOOM, zoomT);
+      inspection?.fov ??
+      (coverOpen && enabled ? FOV_BOARD : MathUtils.lerp(roomFov, FOV_ZOOM, zoomT));
     if (Math.abs(persp.fov - targetFov) > 0.05) {
-      persp.fov = MathUtils.damp(persp.fov, targetFov, coverOpen ? 7 : 10, delta);
+      persp.fov =
+        jump || reducedMotion
+          ? targetFov
+          : MathUtils.damp(persp.fov, targetFov, coverOpen ? 7 : 10, delta);
       persp.updateProjectionMatrix();
     }
 
     if (!enabled) {
       dummy.position.set(IDLE_CAMERA.position[0], IDLE_CAMERA.position[1], IDLE_CAMERA.position[2]);
       camera.position.lerp(dummy.position, 1 - Math.pow(0.04, delta));
-      look.current.x = MathUtils.damp(look.current.x, IDLE_CAMERA.target[0], 5, delta);
-      look.current.y = MathUtils.damp(look.current.y, IDLE_CAMERA.target[1], 5, delta);
-      look.current.z = MathUtils.damp(look.current.z, IDLE_CAMERA.target[2], 5, delta);
+      look.current.x = MathUtils.damp(look.current.x, entryTarget[0], 5, delta);
+      look.current.y = MathUtils.damp(look.current.y, entryTarget[1], 5, delta);
+      look.current.z = MathUtils.damp(look.current.z, entryTarget[2], 5, delta);
       camera.lookAt(look.current.x, look.current.y, look.current.z);
       if (
         camera.position.distanceToSquared(dummy.position) > 0.000001 ||
-        Math.abs(look.current.x - IDLE_CAMERA.target[0]) +
-          Math.abs(look.current.y - IDLE_CAMERA.target[1]) +
-          Math.abs(look.current.z - IDLE_CAMERA.target[2]) >
+        Math.abs(look.current.x - entryTarget[0]) +
+          Math.abs(look.current.y - entryTarget[1]) +
+          Math.abs(look.current.z - entryTarget[2]) >
           0.001
       )
         invalidate();
       return;
     }
 
-    const anchor = coverOpen
-      ? boardInspectCameraAnchor(
-          aspect,
-          escutcheonRemoved,
-          escutcheonRemoved && traceDetail ? traceCircuit : ''
-        )
-      : playingCameraAnchor(pose.current, zoomT);
+    const anchor = inspection?.eye
+      ? {
+          posX: inspection.eye[0],
+          posY: inspection.eye[1],
+          posZ: inspection.eye[2],
+          lookX: inspection.target[0],
+          lookY: inspection.target[1],
+          lookZ: inspection.target[2],
+        }
+      : coverOpen
+        ? boardInspectCameraAnchor(
+            aspect,
+            escutcheonRemoved,
+            escutcheonRemoved && traceDetail ? traceCircuit : ''
+          )
+        : playingCameraAnchor(pose.current, zoomT);
     if (coverOpen) {
       anchor.posZ += boardPan.current.x;
       anchor.lookZ += boardPan.current.x;
@@ -331,7 +449,11 @@ export function Player({ enabled, onExit, play }: Props) {
 
     const turning =
       keysRef.current.turnLeft || keysRef.current.turnRight || m.turnLeft || m.turnRight;
-    if (!coverOpen && (isLookDragActive() || cameraTransition.current === 0)) {
+    if (
+      jump ||
+      reducedMotion ||
+      (!coverOpen && (isLookDragActive() || cameraTransition.current === 0))
+    ) {
       camera.position.copy(dummy.position);
       look.current.x = anchor.lookX;
       look.current.y = anchor.lookY;
@@ -347,6 +469,7 @@ export function Player({ enabled, onExit, play }: Props) {
       look.current.z = MathUtils.damp(look.current.z, anchor.lookZ, lookLambda, delta);
     }
     camera.lookAt(look.current.x, look.current.y, look.current.z);
+    if (portfolioPaused) return;
     promptRefresh.current += delta;
     if (promptRefresh.current > 0.12 && !isLookDragActive()) {
       promptRefresh.current = 0;

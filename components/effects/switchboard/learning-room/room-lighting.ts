@@ -1,4 +1,5 @@
 export type RoomLightMode = 'preview' | 'lit' | 'board' | 'switches';
+export type RoomTimeOfDay = 'daylight' | 'dusk';
 
 export function resolveRoomLighting({
   exploring,

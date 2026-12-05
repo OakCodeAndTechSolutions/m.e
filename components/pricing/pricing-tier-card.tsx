@@ -1,64 +1,39 @@
-'use client';
-
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { Check } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { PricingTier } from '@/lib/pricing-data';
 
 interface PricingTierCardProps {
   tier: PricingTier;
-  delay?: number;
-  compact?: boolean;
+  quoteHref: string;
 }
 
-export function PricingTierCard({ tier, delay = 0, compact = false }: PricingTierCardProps) {
+export function PricingTierCard({ tier, quoteHref }: PricingTierCardProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6, delay }}
-      className={`relative surface-card rounded-2xl border border-border shadow-lg ${
-        compact ? 'p-6' : 'p-8'
-      } ${tier.highlighted ? 'border-2 border-primary shadow-xl md:scale-105 scale-100' : ''}`}
-    >
-      {tier.highlighted && (
-        <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-          <div className="bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-semibold">
-            Featured package
-          </div>
-        </div>
-      )}
-
-      <div className={`text-center ${compact ? 'mb-4' : 'mb-6'}`}>
-        <h3 className={`font-bold text-foreground mb-2 ${compact ? 'text-xl' : 'text-2xl'}`}>
-          {tier.name}
-        </h3>
-        <div className={`font-bold text-primary mb-2 ${compact ? 'text-2xl' : 'text-4xl'}`}>
-          {tier.price}
-        </div>
-        {!tier.priceNote && tier.subtitle && (
-          <p className="text-muted-foreground">{tier.subtitle}</p>
-        )}
-        {tier.priceNote && <p className="text-sm text-muted-foreground">{tier.priceNote}</p>}
-      </div>
-
-      <ul className={`space-y-3 ${compact ? 'mb-6 text-sm' : 'mb-8'}`}>
+    <article className="flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-4 sm:p-5 lg:p-6">
+      <h3 className="font-display text-xl font-semibold">{tier.name}</h3>
+      <p className="mt-3 flex items-baseline gap-2">
+        <span className="text-3xl font-semibold tracking-tight text-primary">{tier.price}</span>
+        {tier.priceNote && <span className="text-sm text-muted-foreground">{tier.priceNote}</span>}
+      </p>
+      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{tier.subtitle}</p>
+      <ul className="my-4 flex-1 space-y-2 border-t border-border pt-4">
         {tier.features.map((feature) => (
-          <li key={feature} className="flex items-center text-muted-foreground">
-            <Check className="w-5 h-5 text-green-500 mr-3 flex-shrink-0" />
+          <li key={feature} className="flex gap-2 text-sm leading-relaxed text-muted-foreground">
+            <Check size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden />
             {feature}
           </li>
         ))}
       </ul>
-
       <Button
-        className={`w-full bg-primary hover:bg-primary/90 text-primary-foreground ${compact ? 'text-sm' : ''}`}
         asChild
+        variant={tier.highlighted ? 'default' : 'outline'}
+        className="w-full justify-between"
       >
-        <Link href="/contact">Request a quote</Link>
+        <Link href={quoteHref} aria-label={`Request a quote for ${tier.name}`}>
+          Request a quote <ArrowUpRight aria-hidden />
+        </Link>
       </Button>
-    </motion.div>
+    </article>
   );
 }

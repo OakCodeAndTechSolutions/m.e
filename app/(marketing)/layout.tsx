@@ -1,6 +1,5 @@
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
-import { ScrollProgress } from '@/components/ui/scroll-progress';
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,7 +10,6 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       >
         Skip to content
       </a>
-      <ScrollProgress />
       <Header />
       <main id="main-content" tabIndex={-1} className="flex-1 overflow-x-clip">
         {children}

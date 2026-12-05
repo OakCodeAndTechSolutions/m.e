@@ -1,32 +1,34 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { Suspense } from 'react';
-import { PageHero } from '@/components/ui/page-hero';
-import { ProjectsGrid } from './ProjectsGrid';
-import { projects } from '@/lib/data';
 import { generateSeoMetadata } from '@/components/seo/Seo';
+import { Button } from '@/components/ui/button';
+import { featuredProjects } from '@/lib/portfolio-projects';
 import { BASE_URL } from '@/lib/site';
+import { FeaturedProjectCard } from './FeaturedProjectCard';
+import { ProjectArchive, ProjectsGrid } from './ProjectsGrid';
 
 export const metadata: Metadata = generateSeoMetadata({
   title: 'Projects & Portfolio | Websites, Apps & Hardware Melbourne',
   description:
-    'Browse websites, online shops, apps and hardware projects built by Ricky at OakCodeAndTechSolutions in Melbourne.',
+    'See Ricky Oakley’s projects, from an interactive wired home to trade software, client websites and embedded hardware.',
   canonical: `${BASE_URL}/projects`,
 });
 
 const projectsSchema = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
-  name: 'OakCodeAndTechSolutions Projects',
-  description: 'Portfolio of web development and technology projects',
+  name: 'Selected work by Ricky Oakley',
   url: `${BASE_URL}/projects`,
-  numberOfItems: projects.length,
-  itemListElement: projects.slice(0, 10).map((project, index) => ({
+  itemListElement: featuredProjects.map((project, index) => ({
     '@type': 'ListItem',
     position: index + 1,
     item: {
       '@type': 'CreativeWork',
       name: project.title,
-      description: project.description,
+      description: project.summary,
+      url: `${BASE_URL}/projects/${project.slug}`,
     },
   })),
 };
@@ -38,18 +40,45 @@ export default function ProjectsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(projectsSchema) }}
       />
-      <PageHero
-        badge="My Work"
-        title="Projects"
-        description="Websites for clients, tools I’ve built and independent projects I maintain. Browse the work to see what each project does and how it was built."
-      />
-      <section className="py-16 md:py-24">
+      <section className="container pb-12 pt-8 sm:pb-20 sm:pt-16" aria-labelledby="work-heading">
+        <div className="mb-6 flex flex-col gap-4 sm:mb-10 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <h1 id="work-heading" className="display-xl font-display font-bold">
+              Selected work
+            </h1>
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Electrical, web and hardware projects I’ve built, with the story behind each one.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 min-[390px]:gap-3 lg:shrink-0">
+            <Button asChild variant="outline" className="min-h-11 min-w-0 px-3 sm:px-4">
+              <Link href="#project-index">
+                Browse all work <ArrowDown aria-hidden className="ml-2 h-4 w-4 shrink-0" />
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" className="min-h-11 min-w-0 px-3 sm:px-4">
+              <Link href="/#explore">
+                Explore the house <ArrowUpRight aria-hidden className="ml-2 h-4 w-4 shrink-0" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
+          {featuredProjects.map((project, index) => (
+            <FeaturedProjectCard key={project.slug} project={project} lead={index === 0} />
+          ))}
+        </div>
+      </section>
+      <section
+        id="project-index"
+        aria-labelledby="project-index-heading"
+        className="border-t bg-surface-1 py-10 sm:py-16"
+      >
         <div className="container">
-          <Suspense
-            fallback={
-              <div className="text-center py-12 text-muted-foreground">Loading projects...</div>
-            }
-          >
+          <h2 id="project-index-heading" className="display-md mb-4 font-display font-bold">
+            All work
+          </h2>
+          <Suspense fallback={<ProjectArchive />}>
             <ProjectsGrid />
           </Suspense>
         </div>

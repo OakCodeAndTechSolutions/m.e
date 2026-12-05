@@ -22,24 +22,22 @@ const items = [
 
 export default function TrustStrip() {
   return (
-    <section
-      className="border-y border-border/50 bg-surface-2/30 py-12 sm:py-16"
-      aria-label="Credentials"
-    >
+    <section className="border-y border-border bg-surface-1 py-6 sm:py-9" aria-label="Credentials">
       <div className="container">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
+        <ul className="grid divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
           {items.map((item) => (
-            <div key={item.title} className="flex items-start gap-4">
-              <div className="shrink-0 rounded-lg bg-primary/10 p-2.5">
-                <item.icon className="h-5 w-5 text-primary" aria-hidden />
-              </div>
+            <li
+              key={item.title}
+              className="flex items-start gap-3 py-3 md:px-5 md:first:pl-0 md:last:pr-0"
+            >
+              <item.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
               <div>
-                <h3 className="font-display font-semibold text-foreground">{item.title}</h3>
+                <p className="font-semibold leading-tight text-foreground">{item.title}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

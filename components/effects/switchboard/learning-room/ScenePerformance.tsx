@@ -8,7 +8,13 @@ import { useGameInput } from './GameInputContext';
 import { createFrameBudget, sampleFrameBudget } from './frame-budget';
 
 /** Static shadows while walking; refresh when geometry arrives or a door moves. */
-export function ScenePerformance({ onDprChange }: { onDprChange: (dpr: number) => void }) {
+export function ScenePerformance({
+  daylight,
+  onDprChange,
+}: {
+  daylight: boolean;
+  onDprChange: (dpr: number) => void;
+}) {
   const { gl, invalidate } = useThree();
   const renderer = useRef(gl);
   const { play, traceCircuit } = useGameInput();
@@ -48,6 +54,7 @@ export function ScenePerformance({ onDprChange }: { onDprChange: (dpr: number) =
   }, [
     gl,
     invalidate,
+    daylight,
     play.fridgeOpen,
     play.openById,
     play.lightSwitchOn,

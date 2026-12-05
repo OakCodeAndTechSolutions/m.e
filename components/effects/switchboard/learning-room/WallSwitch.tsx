@@ -1,130 +1,53 @@
 'use client';
 
-import { useFrame } from '@react-three/fiber';
+import { createPortal, useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import {
-  CanvasTexture,
-  Group,
-  MathUtils,
-  Mesh,
-  MeshStandardMaterial,
-  Object3D,
-  SRGBColorSpace,
-} from 'three';
+import { MathUtils, type Object3D } from 'three';
 import { RoomHit } from './RoomHit';
 import { ROOM_GLB } from './room-assets';
 import { preloadKeptGltf, useKeptGltf } from './useKeptGltf';
-import { paintPlatesFromTypeI, useTypeIPlateMaterial } from './type-i-plastic';
+import { cloneWallFitting, useFittingLegend } from './type-i-plastic';
 
 type Props = {
   position: [number, number, number];
-  /** Board wall faces +X (Ry 90). Kitchen splash faces +Z. Lounge wall faces -Z. */
+  /** Board wall faces +X. Kitchen splash faces +Z. Lounge wall faces -Z. */
   wall: 'board' | 'kitchen' | 'lounge';
   on: boolean;
   onToggle: () => void;
-  /** Cooktop isolator uses a red rocker. */
   isolator?: boolean;
 };
 
-function cloneFitted(source: Object3D): Group {
-  const g = source.clone(true) as Group;
-  g.traverse((obj) => {
-    const mesh = obj as Mesh;
-    if (!mesh.isMesh) return;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    if (Array.isArray(mesh.material)) {
-      mesh.material = mesh.material.map((m) => m.clone());
-    } else if (mesh.material) {
-      mesh.material = (mesh.material as MeshStandardMaterial).clone();
-    }
-  });
-  return g;
-}
-
-function paintRocker(root: Object3D, color: string) {
-  let rocker: Object3D | null = null;
-  root.traverse((obj) => {
-    if (obj.name === 'Rocker') rocker = obj;
-  });
-  if (!rocker) return;
-  (rocker as Object3D).traverse((obj) => {
-    const mesh = obj as Mesh;
-    if (!mesh.isMesh) return;
-    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    for (const mat of mats) {
-      const m = mat as MeshStandardMaterial;
-      if (!m?.color) continue;
-      m.color.set(color);
-      m.roughness = 0.52;
-      m.metalness = 0.06;
-      m.needsUpdate = true;
-    }
-  });
-}
-
-function useCooktopLabel() {
-  return useMemo(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 64;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('2D context unavailable');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, 256, 64);
-    ctx.fillStyle = '#9b1c1c';
-    ctx.font = '700 26px "Segoe UI", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('COOKTOP', 128, 32);
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    texture.needsUpdate = true;
-    return texture;
-  }, []);
-}
-
-/** AU 76×116 C2000-ish plate — generated fitting, not a toy stack of boxes. */
+/** Screwless C2000 plates, with the cooker legend moving with its horizontal rocker. */
 export function WallSwitch({ position, wall, on, onToggle, isolator = false }: Props) {
   const { scene } = useKeptGltf(isolator ? ROOM_GLB.isolator : ROOM_GLB.switch);
-  const typeI = useTypeIPlateMaterial();
-  const label = useCooktopLabel();
-  const root = useMemo(() => {
-    const g = cloneFitted(scene);
-    paintPlatesFromTypeI(g, typeI);
-    if (isolator) paintRocker(g, '#9b1c1c');
-    return g;
-  }, [scene, isolator, typeI]);
-  const rocker = useRef<Object3D>(null);
-
+  const label = useFittingLegend('COOKER', '#3a3936', isolator);
+  const root = useMemo(() => cloneWallFitting(scene), [scene]);
+  const rocker = useMemo(() => root.getObjectByName('Rocker'), [root]);
+  const hinge = useRef<Object3D | undefined>(undefined);
   useLayoutEffect(() => {
-    let found: Object3D | null = null;
-    root.traverse((obj) => {
-      if (obj.name === 'Rocker') found = obj;
-    });
-    rocker.current = found;
-  }, [root]);
+    hinge.current = rocker;
+  }, [rocker]);
 
   useFrame((_, delta) => {
-    const r = rocker.current;
-    if (!r) return;
-    r.rotation.x = MathUtils.damp(r.rotation.x, on ? -0.28 : 0.28, 14, delta);
+    const moving = hinge.current;
+    if (moving) moving.rotation.x = MathUtils.damp(moving.rotation.x, on ? -0.22 : 0.22, 14, delta);
   });
 
   return (
     <group
       position={position}
-      rotation={
-        wall === 'board' ? [0, Math.PI / 2, 0] : wall === 'lounge' ? [0, Math.PI, 0] : [0, 0, 0]
-      }
+      rotation-y={wall === 'board' ? Math.PI / 2 : wall === 'lounge' ? Math.PI : 0}
     >
       <primitive object={root} />
-      {isolator && (
-        <mesh position={[0, -0.046, 0.0102]} receiveShadow>
-          <planeGeometry args={[0.048, 0.011]} />
-          <meshStandardMaterial map={label} roughness={0.55} metalness={0.02} />
-        </mesh>
-      )}
+      {label &&
+        rocker &&
+        createPortal(
+          <mesh position-z={0.00365}>
+            <planeGeometry args={[0.023, 0.009]} />
+            <meshStandardMaterial map={label} alphaTest={0.08} roughness={0.55} />
+          </mesh>,
+          rocker
+        )}
       <RoomHit
         hitId={isolator ? 'cookIsolator' : 'switch'}
         onToggle={onToggle}

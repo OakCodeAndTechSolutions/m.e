@@ -12,6 +12,36 @@ import {
 import { useHasMounted } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 
+const appearance = [
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+  { value: 'system', label: 'System', icon: Monitor },
+] as const;
+
+export function ThemeOptions() {
+  const { theme, setTheme } = useTheme();
+  const mounted = useHasMounted();
+
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-medium text-muted-foreground">Appearance</legend>
+      <div className="grid grid-cols-3 gap-2">
+        {appearance.map(({ value, label, icon: Icon }) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={mounted && theme === value}
+            onClick={() => setTheme(value)}
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-md border bg-card px-1.5 text-xs font-medium text-muted-foreground aria-pressed:border-primary/55 aria-pressed:bg-primary/10 aria-pressed:text-primary"
+          >
+            <Icon size={14} aria-hidden /> {label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const mounted = useHasMounted();
@@ -43,24 +73,15 @@ export function ThemeToggle() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="bg-popover text-popover-foreground border-border">
-        <DropdownMenuItem
-          onClick={() => setTheme('light')}
-          className={itemClass(theme === 'light')}
-        >
-          <Sun className="mr-2 h-4 w-4" />
-          Light
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme('dark')} className={itemClass(theme === 'dark')}>
-          <Moon className="mr-2 h-4 w-4" />
-          Dark
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => setTheme('system')}
-          className={itemClass(theme === 'system')}
-        >
-          <Monitor className="mr-2 h-4 w-4" />
-          System
-        </DropdownMenuItem>
+        {appearance.map(({ value, label, icon: Icon }) => (
+          <DropdownMenuItem
+            key={value}
+            onClick={() => setTheme(value)}
+            className={itemClass(theme === value)}
+          >
+            <Icon className="mr-2 h-4 w-4" aria-hidden /> {label}
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );

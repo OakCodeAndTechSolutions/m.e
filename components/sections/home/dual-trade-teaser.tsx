@@ -1,79 +1,62 @@
-'use client';
-
 import Link from 'next/link';
 import { ArrowRight, Code, Zap } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { DepthCard } from '@/components/ui/depth-card';
-import { fadeInUp, staggerContainer } from '@/lib/animations';
 
 const panels = [
   {
     href: '/services/electrician-melbourne',
     icon: Zap,
     title: 'Electrical',
-    description: 'Electrical installations, repairs and maintenance across Melbourne.',
-    jobs: [
-      'Residential, commercial, and industrial',
-      'Data cabling and smart home wiring',
-      'Switchboards, lighting, and fault finding',
-    ],
-    cta: 'Electrical services',
+    description:
+      'Installations, switchboards, lighting, repairs and fault finding across Melbourne.',
   },
   {
-    href: '/services',
+    href: '/services#websites',
     icon: Code,
     title: 'Websites & Technology',
-    description:
-      'Websites that explain your business, apps that support your team and devices that connect to the real world.',
-    jobs: [
-      'Websites, WordPress, and custom apps',
-      'IoT and connected hardware',
-      'Cybersecurity, SEO, and marketing',
-    ],
-    cta: 'Explore services',
+    description: 'Business websites, custom apps, WordPress and connected hardware.',
   },
 ];
 
 export default function DualTradeTeaser() {
   return (
-    <section className="relative py-16 sm:py-20 md:py-24">
-      <div className="absolute inset-0 retro-grid opacity-40" aria-hidden />
-      <div className="container relative">
-        <div className="mb-10 text-center sm:mb-12">
-          <h2 className="display-md font-display font-bold gradient-text">How I can help</h2>
+    <section className="py-9 sm:py-16 lg:py-20" aria-labelledby="home-services-title">
+      <div className="container">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 sm:mb-8">
+          <h2
+            id="home-services-title"
+            className="font-display text-[clamp(1.8rem,7vw,3rem)] font-semibold leading-none tracking-[-0.05em]"
+          >
+            How I can help
+          </h2>
+          <Link
+            href="/services"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            All services <ArrowRight size={17} aria-hidden />
+          </Link>
         </div>
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: '-80px' }}
-          className="grid gap-6 sm:gap-8 md:grid-cols-2"
-        >
-          {panels.map((panel) => (
-            <motion.div key={panel.href} variants={fadeInUp}>
-              <Link href={panel.href} className="group block h-full">
-                <DepthCard className="h-full p-6 sm:p-8">
-                  <div className="mb-5 inline-flex rounded-xl bg-primary/10 p-3">
-                    <panel.icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="font-display text-2xl font-bold transition-colors group-hover:text-primary">
-                    {panel.title}
-                  </h3>
-                  <p className="mt-2 text-muted-foreground">{panel.description}</p>
-                  <ul className="mt-5 list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
-                    {panel.jobs.map((job) => (
-                      <li key={job}>{job}</li>
-                    ))}
-                  </ul>
-                  <span className="mt-6 inline-flex items-center text-sm font-medium text-primary">
-                    {panel.cta}
-                    <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </DepthCard>
-              </Link>
-            </motion.div>
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-5">
+          {panels.map(({ href, icon: Icon, title, description }) => (
+            <Link
+              key={href}
+              href={href}
+              className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-primary/50 sm:gap-4 sm:p-6"
+            >
+              <span className="rounded-lg bg-primary/10 p-2 text-primary sm:p-2.5">
+                <Icon size={20} aria-hidden />
+              </span>
+              <div>
+                <h3 className="font-display text-xl font-semibold leading-tight tracking-tight group-hover:text-primary sm:text-2xl">
+                  {title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  {description}
+                </p>
+              </div>
+              <ArrowRight size={17} className="mt-2 text-primary" aria-hidden />
+            </Link>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

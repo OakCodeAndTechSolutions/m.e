@@ -13,7 +13,7 @@ export function DiningSet() {
             key={x + ':' + side}
             asset="dining-chair"
             at={[x, 0, side * 0.67]}
-            yaw={side === 1 ? 0 : Math.PI}
+            yaw={side === 1 ? Math.PI : 0}
           />
         ))
       )}

@@ -99,6 +99,9 @@ const nextConfig = {
     ];
   },
   async headers() {
+    // WebKit also applies upgrade-insecure-requests to assets on the HTTP dev server.
+    const upgradeInsecureRequests =
+      process.env.NODE_ENV === 'production' ? 'upgrade-insecure-requests; ' : '';
     return [
       {
         source: '/(.*)',
@@ -114,7 +117,8 @@ const nextConfig = {
           {
             key: 'Content-Security-Policy',
             value:
-              "upgrade-insecure-requests; default-src 'self' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; font-src 'self' data: https:; connect-src 'self' https: blob:; worker-src 'self' blob:;",
+              upgradeInsecureRequests +
+              "default-src 'self' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; font-src 'self' data: https:; connect-src 'self' https: blob:; worker-src 'self' blob:;",
           },
         ],
       },

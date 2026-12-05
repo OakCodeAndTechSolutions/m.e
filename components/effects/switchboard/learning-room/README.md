@@ -1,13 +1,15 @@
 # Interactive home
 
-Walk around and use the fittings directly. The switchboard wall stays open so the
-timber frame, TPS runs and switch boxes are visible. A short action hint appears
+Walk around and use the fittings directly. The switchboard wall is open from the bottom plate to the ceiling,
+showing the timber frame, TPS runs and both switch boxes. A short action hint appears
 when you point at a reachable fitting.
 
 Desktop supports WASD, arrow keys, drag to look, click fittings, F to use nearby
 objects, Shift/wheel to zoom and Escape to step back. Touch supports a movement
-stick, dragging and direct taps. Click the switchboard door to open or close it;
-walking leaves the inspection view, while dragging pans across the board. Device toggles and
+stick, dragging and direct taps. Click or tap a kitchen handle, drag from it,
+or aim at it and press F to open or close that door or drawer. The handle moves
+with the panel, including on the island and media drawers. Click the switchboard
+door to open or close it. Walking leaves the inspection view. Dragging pans across the board. Device toggles and
 T (test) buttons have separate, non-overlapping targets. Drags, secondary-button
 zooms and clicks beyond 2.4 m do not operate electrical fittings.
 
@@ -19,10 +21,18 @@ of appliance controls and circuit supply. Supply loss stops active appliances;
 restoration does not automatically restart them. Door and tap actions remain
 mechanical. Downlights, pendants and task lights in the kitchen follow the
 lighting switch. The lounge dimmer controls lounge fixtures. The walkthrough
-takes place at dusk. If no room lighting is available, a locator illuminates the
-switchboard. If a lighting circuit is available and its switch is off, a soft
-pool of light marks the switch. Use **Trace wiring** near the board to highlight a circuit and
-identify its destination. With the door open, choose **Remove inner cover** or
+starts in daylight. Use the lighting control or **Help** to switch to dusk
+without changing the simulated circuits. In dusk, a locator illuminates the
+switchboard if no room lighting is available, or marks an available switch.
+Use **Trace wiring** from anywhere in the room to select a circuit and see its
+supply state. The exposed cable highlights on the switchboard wall, and dashed
+lines show the route through concealed space. The solid line follows the appliance
+lead. **View appliance** and **View plug** show either end of the lead. The fridge
+plugs into the overhead cupboard and the dishwasher plugs into the base cupboard
+to its right. Tap a plug or choose **Switchboard** to return to its circuit at the
+board. Each fridge door and freezer drawer opens independently. The interior light
+requires a supplied socket and an open upper door.
+With the switchboard door open, choose **Remove inner cover** or
 tap the escutcheon to expose all connections. **Refit inner cover** restores the
 panel. Choose **Inspect this breaker** after selecting a circuit to read the
 face markings and use its toggle and test button in close-up.
@@ -85,11 +95,11 @@ library (also used by Next.js). Textures are capped at 1024px and unused GLB buf
 data is stripped. Geometry, names and hinge coordinates
 are preserved. Original assets and attribution stay in their existing locations.
 
-
-The idle preview is daylit. The walkthrough dims the outdoor fill and reflections
-to dusk, so the switched fittings visibly light their own areas. Reflections use a
-small Lightformer environment. Downlight pools are spotlights, and the lounge wall
-lights (`WallLight.tsx`) carry dimmable point lights.
+Daylight and dusk change the window fill, reflection intensity and the garden backdrop.
+Downlight and pendant beams originate at their lenses. Only one downlight per pair
+casts a shadow map. The lounge wall lights (`WallLight.tsx`) carry dimmable point lights.
+The curtains, frames and sashes have 3D geometry. The garden uses a full photographic
+panorama projected onto the exterior ground at the capture height.
 
 Desktop uses half-resolution ambient occlusion when the frame budget allows it.
 Touch devices start at 1× pixel density and render directly, as do desktop devices
@@ -97,9 +107,11 @@ after a sustained drop in frame rate. Both paths use Neutral tone mapping.
 
 ## Blender house kit
 
-The furniture, island, pendant shades, potted gum, switchboard door and breaker
-parts are original meshes built in Blender at room scale. Photo references are listed in
-`public/models/learning-room/CREDITS.md`. From the repository root, run Blender
+The island, switchboard door, breaker parts and portfolio exhibits are original
+meshes built in Blender at room scale. The current furniture and light fittings
+include licensed models fitted by `scripts/blender/build_reference_assets.py`.
+Photo references and licenses are in `public/models/learning-room/CREDITS.md`.
+From the repository root, run Blender
 5.2 to rebuild the runtime models and an editable, packed scene. Run
 `node scripts/fetch-room-materials.mjs` first to prepare the CC0 wool and flooring maps.
 
@@ -110,5 +122,21 @@ parts are original meshes built in Blender at room scale. Photo references are l
 The builder writes GLBs to `public/models/learning-room/optimized/house/` and an
 editable file to `.cache/learning-house/learning-house.blend`. The GLBs have meshes
 batched by material for the browser. In Blender, the parts stay separate for editing.
-After changing the room, recapture `public/images/room-poster.jpg` at 1905 × 840
-from the idle camera.
+To rebuild just the exhibits, pass `-- --asset portfolio-tablet --asset portfolio-hardware
+--asset publications-shelf`. The opening uses `window-joinery` and `window-curtain`, with profiled skirtings and cornices in `room-mouldings`.
+A partial run saves its editable scene as `learning-house-selected.blend`.
+The browser decodes Meshopt-compressed assets locally.
+`build_reference_assets.py` exports the fitted assets to `optimized/reference/`.
+Its `-- room-reflections` target white-balances the room panorama. After rebuilding
+the sofa or coffee table, `-- rug-contacts` bakes their contact shadows on the rug
+from the exported meshes for both renderers.
+It reads Poly Haven's 1K glTF downloads from `.cache/room-reference/`. The files
+are already exported for the site. Rebuild just the refrigerator with
+`blender --background --python-exit-code 1 --python scripts/blender/build_refrigerator.py`.
+The original sink, mixer and hinged dishwasher are included in the house builder. Rebuild those fittings with `-- --asset sink-mixer --asset dishwasher`.
+The editable file at `.cache/room-reference/fridge-rig.blend` contains the cabinet,
+both door assemblies and both complete drawers. The runtime GLB consolidates each
+section separately so its modelled hinge or slide origin remains available.
+After changing the room, recapture `public/images/room-poster.jpg` at 1905 × 840 and
+`public/images/room-poster-portrait.jpg` at 780 × 1688 using the idle camera and its
+corresponding landscape or portrait field of view.
