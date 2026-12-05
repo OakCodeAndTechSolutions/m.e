@@ -68,6 +68,10 @@ function LearningSceneInner({
     [powerLive, hobLive, loungePowerLive]
   );
 
+  // The primary room shares a Suspense boundary so every light and appliance is mounted
+  // before preparing its shader programs. A late light would invalidate every material.
+  useEffect(onReady, [onReady]);
+
   useEffect(() => {
     if (!powerLive) dispatch({ type: 'power-cut' });
   }, [powerLive, dispatch]);
@@ -107,54 +111,45 @@ function LearningSceneInner({
         rotation={[0, BOARD_MOUNT.rotY, 0]}
         scale={BOARD_MOUNT.scale}
       >
-        <Suspense fallback={null}>
-          <Switchboard />
-        </Suspense>
+        <Switchboard />
       </group>
       <ExposedWallWiring />
       <CeilingLights kitchenOn={light.kitchenOn} loungeLevel={light.loungeLevel} />
-      <Suspense fallback={null}>
-        <Fixtures lightSwitchOn={play.lightSwitchOn} onToggleSwitch={() => onInteract('switch')} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <KitchenIsland openById={play.openById} onToggle={toggleOpen} />
-        <KitchenRun
-          powerLive={powerLive}
-          dishwasherLive={powerLive && play.dishwasherSocketOn}
-          socketOn={play.kitchenSocketOn}
-          onToggleSocket={() => onInteract('gpoDouble')}
-          lightsOn={light.kitchenOn}
-          fridgeLive={fridgeLive}
-          ovenLive={ovenLive}
-          hobLive={hobLive}
-          isolatorOn={play.isolatorOn}
-          fridgeOpen={play.fridgeOpen}
-          toasterPop={play.toasterPop}
-          dishwasherRunning={play.dishwasherRunning}
-          sinkOn={play.sinkOn}
-          boiling={play.boiling}
-          openById={play.openById}
-          onToggle={toggleOpen}
-          onToggleToaster={() => onInteract('toaster')}
-          onToggleIsolator={() => onInteract('cookIsolator')}
-          onToggleSink={() => onInteract('sink')}
-          onToggleBoil={() => onInteract('cooktop')}
-        />
-      </Suspense>
-      <Suspense fallback={null}>
-        <LoungeRun
-          powerLive={loungePowerLive}
-          socketOn={play.loungeSocketOn}
-          onToggleSocket={() => onInteract('tvGpo')}
-          lightLive={loungeLightLive}
-          dimmer={play.loungeDimmer}
-          tvOn={play.tvOn}
-          onReady={onReady}
-          onCycleDimmer={() => onInteract('loungeDimmerA')}
-          onToggleTv={() => onInteract('tv')}
-          onToggleDrawer={onInteract}
-        />
-      </Suspense>
+      <Fixtures lightSwitchOn={play.lightSwitchOn} onToggleSwitch={() => onInteract('switch')} />
+      <KitchenIsland openById={play.openById} onToggle={toggleOpen} />
+      <KitchenRun
+        powerLive={powerLive}
+        dishwasherLive={powerLive && play.dishwasherSocketOn}
+        socketOn={play.kitchenSocketOn}
+        onToggleSocket={() => onInteract('gpoDouble')}
+        lightsOn={light.kitchenOn}
+        fridgeLive={fridgeLive}
+        ovenLive={ovenLive}
+        hobLive={hobLive}
+        isolatorOn={play.isolatorOn}
+        fridgeOpen={play.fridgeOpen}
+        toasterPop={play.toasterPop}
+        dishwasherRunning={play.dishwasherRunning}
+        sinkOn={play.sinkOn}
+        boiling={play.boiling}
+        openById={play.openById}
+        onToggle={toggleOpen}
+        onToggleToaster={() => onInteract('toaster')}
+        onToggleIsolator={() => onInteract('cookIsolator')}
+        onToggleSink={() => onInteract('sink')}
+        onToggleBoil={() => onInteract('cooktop')}
+      />
+      <LoungeRun
+        powerLive={loungePowerLive}
+        socketOn={play.loungeSocketOn}
+        onToggleSocket={() => onInteract('tvGpo')}
+        lightLive={loungeLightLive}
+        dimmer={play.loungeDimmer}
+        tvOn={play.tvOn}
+        onCycleDimmer={() => onInteract('loungeDimmerA')}
+        onToggleTv={() => onInteract('tv')}
+        onToggleDrawer={onInteract}
+      />
       <Suspense fallback={null}>
         <AboutPortraits />
       </Suspense>

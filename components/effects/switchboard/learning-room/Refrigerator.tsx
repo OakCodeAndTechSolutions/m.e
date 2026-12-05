@@ -166,15 +166,13 @@ export function Refrigerator({
           pullable
         />
       </primitive>
-      {lightOn && (
-        <pointLight
-          position={[0, 1.55, 0.43]}
-          intensity={0.29}
-          distance={0.93}
-          color="#edf7ff"
-          decay={2}
-        />
-      )}
+      <pointLight
+        position={[0, 1.55, 0.43]}
+        intensity={lightOn ? 0.29 : 0}
+        distance={0.93}
+        color="#edf7ff"
+        decay={2}
+      />
     </group>
   );
 }

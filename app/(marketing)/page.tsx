@@ -7,6 +7,7 @@ import TrustStrip from '@/components/sections/home/trust-strip';
 import ContactCta from '@/components/sections/home/contact-cta';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { BASE_URL } from '@/lib/site';
+import styles from '@/components/sections/home/room-panorama.module.css';
 
 export const metadata: Metadata = generateSeoMetadata({
   title: 'A-Grade Electrician & Web Developer Melbourne | OakCodeAndTechSolutions',
@@ -19,8 +20,12 @@ export const metadata: Metadata = generateSeoMetadata({
 export default function Home() {
   return (
     <>
-      <ImmersiveHero />
-      <SelectedWork />
+      <div className={styles.opening}>
+        <div className={styles.heroTrack}>
+          <ImmersiveHero />
+        </div>
+        <SelectedWork />
+      </div>
       <SwitchboardShowcase />
       <TrustStrip />
       <DualTradeTeaser />

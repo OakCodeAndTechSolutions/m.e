@@ -1,9 +1,8 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { projects, type Project } from '@/lib/data';
 import { operatedSites } from '@/lib/operated-sites';
-import { featuredProjects } from '@/lib/portfolio-projects';
+import { archiveProjects, featuredProjects, type ArchiveProject } from '@/lib/portfolio-projects';
 import { cn } from '@/lib/utils';
 
 export const categories = [
@@ -16,45 +15,45 @@ export const categories = [
 
 type Category = (typeof categories)[number]['key'];
 
-const curatedTitles = new Set([
-  'Electrician Management App',
-  'Perri Electrics',
-  'ZegaMame Pokedex',
-  ...operatedSites.map((site) => site.name),
-]);
-const additionalProjects = projects.filter((project) => !curatedTitles.has(project.title));
 const includesPublications = (category: Category) => category === 'all' || category === 'web';
-const matchesCategory = (category: Category, key: Project['category']) =>
-  category === 'all' || category === key;
-
 const archiveCard = 'flex h-full min-w-0 flex-col rounded-xl border bg-card p-4 sm:p-6';
 const archiveLink =
   'inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
-function ArchiveProject({ project }: { project: Project }) {
+function ArchiveCard({ project }: { project: ArchiveProject }) {
   return (
     <article className={archiveCard}>
       <h3 className="text-xl font-bold">{project.title}</h3>
-      <p className="mt-2 flex-1 text-sm text-muted-foreground">{project.description}</p>
-      <p className="my-4 text-xs text-muted-foreground">{project.technologies.join(' · ')}</p>
+      <p className="mt-2 flex-1 text-sm text-muted-foreground">{project.summary}</p>
+      <p className="my-4 text-xs text-muted-foreground">{project.technology.join(' · ')}</p>
       <div className="flex flex-wrap gap-x-5">
         {project.links.map((link) =>
-          link.url === '#' ? (
+          link.href === '#' ? (
             <span key={link.label} className="py-2 text-sm font-medium text-muted-foreground">
               {link.label}
             </span>
           ) : (
-            <a
-              key={link.url}
-              href={link.url}
-              target="_blank"
-              rel={link.nofollow ? 'noopener noreferrer nofollow' : 'noopener noreferrer'}
+            <Link
+              key={link.href}
+              href={link.href}
+              target={link.external ? '_blank' : undefined}
+              rel={
+                link.external
+                  ? link.nofollow
+                    ? 'noopener noreferrer nofollow'
+                    : 'noopener noreferrer'
+                  : undefined
+              }
               className={archiveLink}
             >
               {link.label}
-              <ArrowUpRight aria-hidden className="h-4 w-4" />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
+              {link.external && (
+                <>
+                  <ArrowUpRight aria-hidden className="h-4 w-4" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </>
+              )}
+            </Link>
           )
         )}
       </div>
@@ -85,8 +84,8 @@ export function ProjectFilters({ category = 'all' }: { category?: Category }) {
 }
 
 export function ProjectArchive({ category = 'all' }: { category?: Category }) {
-  const archive = additionalProjects.filter((project) =>
-    matchesCategory(category, project.category)
+  const archive = archiveProjects.filter(
+    (project) => category === 'all' || category === project.categoryKey
   );
   // On the unfiltered page these projects appear once in the featured grid above.
   const selected = featuredProjects.filter((project) => category === project.categoryKey);
@@ -129,7 +128,7 @@ export function ProjectArchive({ category = 'all' }: { category?: Category }) {
         </article>
       ))}
       {archive.map((project) => (
-        <ArchiveProject key={project.title} project={project} />
+        <ArchiveCard key={project.slug} project={project} />
       ))}
       {includesPublications(category) && (
         <article className={archiveCard}>

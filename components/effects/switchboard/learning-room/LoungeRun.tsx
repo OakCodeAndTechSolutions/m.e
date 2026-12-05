@@ -249,7 +249,6 @@ type Props = {
   lightLive: boolean;
   dimmer: number;
   tvOn: boolean;
-  onReady: () => void;
   onCycleDimmer: () => void;
   onToggleTv: () => void;
   onToggleDrawer: (id: MediaDrawerId) => void;
@@ -262,13 +261,10 @@ export function LoungeRun({
   lightLive,
   dimmer,
   tvOn,
-  onReady,
   onCycleDimmer,
   onToggleTv,
   onToggleDrawer,
 }: Props) {
-  // Hold the room poster until the lounge geometry has committed.
-  useEffect(onReady, [onReady]);
   const flex = useMemo(
     () => new MeshStandardMaterial({ color: '#1c1d20', roughness: 0.64, metalness: 0.06 }),
     []

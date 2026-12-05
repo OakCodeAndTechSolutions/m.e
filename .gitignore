@@ -38,5 +38,6 @@ pnpm-lock.yaml
 # Local agent configuration and browser verification output
 .codex/
 .playwright-mcp/
+/test-results/
 .claude/launch.json
 /.cache/

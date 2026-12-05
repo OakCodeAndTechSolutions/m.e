@@ -2,7 +2,8 @@
 
 import { Line } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type ComponentRef } from 'react';
+import { useMediaQuery } from '@/lib/hooks';
 import {
   Matrix4,
   MeshStandardMaterial,
@@ -74,6 +75,9 @@ function Part({
 export function ExposedWallWiring() {
   const { traceCircuit } = useGameInput();
   const highlights = useRef<Group>(null);
+  const lineRefs = useRef<Array<ComponentRef<typeof Line> | null>>([]);
+  const sweepStart = useRef<number | null>(null);
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const hiddenRun = useMemo(() => {
     const installation = installationFor(traceCircuit);
     if (!installation) return undefined;
@@ -99,7 +103,27 @@ export function ExposedWallWiring() {
       }),
     };
   }, [traceCircuit]);
+  useLayoutEffect(() => {
+    sweepStart.current = hiddenRun && !reducedMotion ? performance.now() : null;
+    for (const line of lineRefs.current) {
+      if (line) line.geometry.instanceCount = sweepStart.current === null ? Infinity : 0;
+    }
+  }, [hiddenRun, reducedMotion]);
+
   useFrame(({ camera }) => {
+    if (sweepStart.current !== null && hiddenRun) {
+      // Reveal the existing line segments in installation order, from the board to the load.
+      const progress = Math.min(1, (performance.now() - sweepStart.current) / 750);
+      const segments = hiddenRun.runs.reduce((sum, run) => sum + run.points.length - 1, 0);
+      let remaining = Math.ceil(segments * progress);
+      hiddenRun.runs.forEach((run, index) => {
+        const count = run.points.length - 1;
+        const line = lineRefs.current[index];
+        if (line) line.geometry.instanceCount = Math.min(count, Math.max(0, remaining));
+        remaining -= count;
+      });
+      if (progress === 1) sweepStart.current = null;
+    }
     if (highlights.current) {
       // Keep cabinet inspections and the appliance handle view clear of the x-ray overlay.
       const aisle = hiddenRun?.applianceView;
@@ -199,6 +223,9 @@ export function ExposedWallWiring() {
         {hiddenRun?.runs.map(({ points, flex, plug }, index) => (
           <Line
             key={index}
+            ref={(line) => {
+              lineRefs.current[index] = line;
+            }}
             points={points}
             color={flex || plug ? '#ffe2a9' : '#efae5d'}
             lineWidth={flex || plug ? 2.5 : 2}

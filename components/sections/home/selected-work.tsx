@@ -4,16 +4,19 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { featuredProjects } from '@/lib/portfolio-projects';
 import { ElectricalExperienceCard } from '@/components/sections/electrical-experience-card';
 import { cn } from '@/lib/utils';
+import styles from './room-panorama.module.css';
 
 export default function SelectedWork() {
   return (
     <section
       id="selected-work"
       aria-labelledby="selected-work-heading"
-      className="bg-background py-9 sm:py-16 lg:py-20"
+      className={`${styles.workSection} bg-background py-9 sm:py-16 lg:py-20`}
     >
       <div className="container">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 sm:mb-8">
+        <div
+          className={`${styles.workHeader} mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 sm:mb-8`}
+        >
           <h2
             id="selected-work-heading"
             className="font-display text-[clamp(1.8rem,7vw,3rem)] font-semibold leading-none tracking-[-0.05em]"
@@ -36,7 +39,7 @@ export default function SelectedWork() {
             </Link>
           </div>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:gap-6">
+        <div className={`${styles.workGrid} grid gap-5 sm:grid-cols-2 lg:gap-6`}>
           <ElectricalExperienceCard heading="h3" />
           {featuredProjects.map((project, index) => (
             <Link

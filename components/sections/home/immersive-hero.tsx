@@ -2,12 +2,13 @@ import Link from 'next/link';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { RoomLaunchLink } from '@/components/ui/room-launch-link';
 import { RoomPanorama } from './room-panorama';
+import styles from './room-panorama.module.css';
 
 export default function ImmersiveHero() {
   return (
     <section
       id="immersive-hero"
-      className="relative isolate overflow-hidden bg-background text-foreground"
+      className={`${styles.hero} relative isolate overflow-hidden bg-background text-foreground`}
       aria-labelledby="home-heading"
     >
       <RoomPanorama />

@@ -129,7 +129,7 @@ export function RoomLighting({
         target={sunTarget}
         intensity={daylight ? 2.25 : 0}
         color="#fff7ed"
-        castShadow={daylight}
+        castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-radius={4}
         shadow-camera-near={2}

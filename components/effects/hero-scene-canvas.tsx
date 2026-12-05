@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ContactShadows, useProgress } from '@react-three/drei';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame, type RootState } from '@react-three/fiber';
 import { NeutralToneMapping, PCFShadowMap } from 'three';
 import { SwitchboardProvider } from './switchboard/SwitchboardContext';
 import { CanvasPointerGate } from './switchboard/scene/CanvasPointerGate';
@@ -38,45 +38,34 @@ interface HeroSceneCanvasProps extends RoomPortfolioControls {
   onExit?: () => void;
 }
 
-/**
- * Holds the poster over the canvas until the scene has mounted and the loaders are idle,
- * then fades away once. Later loads (the wiring cutaway) never bring it back.
- * Subscribes to loader progress here so the Canvas tree does not re-render per asset.
- */
+/** Warm the real room's materials together, before its first visible frame. */
 function RoomLoadingOverlay({
   sceneReady,
   showStatus,
-  onStartRendering,
-  onReveal,
+  revealed,
+  prepare,
 }: {
   sceneReady: boolean;
-  /** The preview's poster already stands in; progress only matters once someone has entered. */
   showStatus: boolean;
-  onStartRendering: () => void;
-  onReveal: () => void;
+  revealed: boolean;
+  prepare: () => Promise<void>;
 }) {
   const { active, progress } = useProgress();
-  const [revealed, setRevealed] = useState(false);
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
-    if (revealed || !sceneReady || active) return;
-    // Loaders go briefly idle between files; wait for a quiet moment before revealing.
+    if (!sceneReady || active || revealed) return;
     const timer = window.setTimeout(() => {
-      onStartRendering();
-      setRevealed(true);
-    }, 350);
+      void prepare();
+    }, 100);
     return () => window.clearTimeout(timer);
-  }, [revealed, sceneReady, active, onStartRendering]);
+  }, [sceneReady, active, revealed, prepare]);
 
   useEffect(() => {
     if (!revealed) return;
-    const timer = window.setTimeout(() => {
-      setGone(true);
-      onReveal();
-    }, 600);
+    const timer = window.setTimeout(() => setGone(true), 450);
     return () => window.clearTimeout(timer);
-  }, [revealed, onReveal]);
+  }, [revealed]);
 
   if (gone) return null;
   const percent = Math.round(Math.min(progress, 99));
@@ -105,6 +94,22 @@ function RoomLoadingOverlay({
       )}
     </div>
   );
+}
+
+/** Defer the HUD and secondary furnishings until the renderer has submitted a room frame. */
+function FirstRoomFrame({ onDraw }: { onDraw: () => void }) {
+  const frame = useRef<number | null>(null);
+  useFrame(() => {
+    if (frame.current === null) frame.current = requestAnimationFrame(onDraw);
+  });
+  useEffect(
+    () => () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      frame.current = null;
+    },
+    []
+  );
+  return null;
 }
 
 function LearningCanvasScene({
@@ -178,7 +183,32 @@ export default function HeroSceneCanvas({
   const [compact] = useState(() => window.matchMedia(COARSE_POINTER_QUERY).matches);
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio, compact ? 1 : 1.25));
   const onReady = useCallback(() => setReady(true), []);
-  const onStartRendering = useCallback(() => setRendering(true), []);
+  const renderer = useRef<Pick<RootState, 'gl' | 'camera' | 'scene'> | null>(null);
+  const preparing = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const prepare = useCallback(async () => {
+    const context = renderer.current;
+    if (!context || preparing.current) return;
+    preparing.current = true;
+    try {
+      // Submitting all programs together lets the driver compile in parallel. Compiling during
+      // the first draw otherwise blocks input at every new material and light combination.
+      await context.gl.compileAsync(context.scene, context.camera);
+    } catch {
+      // The first ordinary draw also compiles its programs when a driver cannot prewarm them.
+    }
+    if (mounted.current && renderer.current === context) {
+      // The room updates shadows on demand. Give every shader a valid depth map on its first draw.
+      context.gl.shadowMap.needsUpdate = true;
+      setRendering(true);
+    }
+  }, []);
   const onReveal = useCallback(() => setRevealed(true), []);
   useEffect(() => {
     if (revealed) diningModelPaths.forEach(preloadKeptGltf);
@@ -217,7 +247,8 @@ export default function HeroSceneCanvas({
             alpha: false,
             powerPreference: compact ? 'default' : 'high-performance',
           }}
-          onCreated={({ gl, camera }) => {
+          onCreated={({ gl, camera, scene }) => {
+            renderer.current = { gl, camera, scene };
             gl.setClearColor(0xb8b8be, 1);
             gl.shadowMap.type = PCFShadowMap;
             // The direct renderer uses the same tone-mapping family as the desktop effects.
@@ -232,6 +263,7 @@ export default function HeroSceneCanvas({
           }}
         >
           <Suspense fallback={null}>
+            {rendering && !revealed && <FirstRoomFrame onDraw={onReveal} />}
             <LearningCanvasScene
               controlsEnabled={controlsEnabled}
               onExit={onExit ?? (() => undefined)}
@@ -249,8 +281,8 @@ export default function HeroSceneCanvas({
         <RoomLoadingOverlay
           sceneReady={ready}
           showStatus={controlsEnabled}
-          onStartRendering={onStartRendering}
-          onReveal={onReveal}
+          revealed={revealed}
+          prepare={prepare}
         />
         {controlsEnabled && revealed && onPortfolioStop && (
           <RoomPortfolioMarkers

@@ -1,4 +1,4 @@
-import type { ProjectCategory } from './data';
+export type ProjectCategory = 'electrical' | 'software' | 'web' | 'iot';
 
 interface ProjectImage {
   src: string;
@@ -8,25 +8,29 @@ interface ProjectImage {
   caption: string;
 }
 
-export interface FeaturedProject {
-  slug: string;
+interface ProjectDetails {
   title: string;
   summary: string;
-  category: string;
   categoryKey: ProjectCategory;
+  technology: string[];
+  links: Array<{ label: string; href: string; external?: boolean; nofollow?: boolean }>;
+}
+
+interface CaseStudy extends ProjectDetails {
+  category: string;
   image: ProjectImage;
   challenge: string;
   approach: string;
   outcome: string;
-  technology: string[];
-  links: Array<{ label: string; href: string; external?: boolean; nofollow?: boolean }>;
   steps?: Array<{ title: string; description: string }>;
   walkthroughImage?: ProjectImage;
 }
 
-export const featuredProjects: FeaturedProject[] = [
-  {
-    slug: 'electrician-management-app',
+export type FeaturedProject = CaseStudy & { slug: string };
+export type ArchiveProject = ProjectDetails & { slug: string };
+
+const catalogue: Record<string, CaseStudy | ProjectDetails> = {
+  'electrician-management-app': {
     title: 'Electrician Management App',
     summary:
       'I built an app for quotes, job tracking and site calculations. The public site now opens Smythy’s electrical calculators.',
@@ -86,8 +90,7 @@ export const featuredProjects: FeaturedProject[] = [
       caption: 'The voltage drop calculator opened from the public worked example.',
     },
   },
-  {
-    slug: 'perri-electrics',
+  'perri-electrics': {
     title: 'Perri Electrics',
     summary:
       'A WordPress website for a Melbourne electrician. Customers can find appliance installations, rental safety audits and the areas Perri services.',
@@ -112,11 +115,9 @@ export const featuredProjects: FeaturedProject[] = [
       { label: 'Read the build notes', href: '/blog/perri-electrics-website-tradie-developer' },
     ],
   },
-  {
-    slug: 'zegamame-pokedex',
+  'zegamame-pokedex': {
     title: 'ZegaMame Pokédex',
-    summary:
-      'A Pokédex interface built around a Raspberry Pi, physical controls and a Python app.',
+    summary: 'A Pokédex interface built around a Raspberry Pi, physical controls and a Python app.',
     category: 'Embedded hardware',
     categoryKey: 'iot',
     image: {
@@ -142,4 +143,77 @@ export const featuredProjects: FeaturedProject[] = [
       { label: 'IoT and hardware services', href: '/services/iot-solutions-melbourne' },
     ],
   },
-];
+  'reaching-out-inner-west': {
+    title: 'Reaching Out In The Inner West',
+    summary:
+      'A WordPress site for a Footscray food relief charity. Visitors can find meal service times, donate food or funds and volunteer.',
+    links: [
+      {
+        external: true,
+        label: 'Visit Site',
+        href: 'https://reachingoutintheinnerwestofmelbourne.com.au',
+      },
+    ],
+    technology: ['WordPress', 'Elementor'],
+    categoryKey: 'web',
+  },
+  'glazey-jewellery': {
+    title: 'GlazeyJewellery.com',
+    summary:
+      'A Shopify store for a jewellery brand, with product browsing and checkout designed for mobile and desktop.',
+    links: [{ external: true, label: 'Visit Site', href: 'https://glazeyjewellery.com' }],
+    technology: ['Shopify'],
+    categoryKey: 'web',
+  },
+  'electrovision-australia': {
+    title: 'Electrovision Australia',
+    summary:
+      'I built this WordPress site for an electrical contractor to describe its services and collect quote requests.',
+    links: [],
+    technology: ['WordPress'],
+    categoryKey: 'web',
+  },
+  'wedding-rsvp': {
+    title: 'Wedding & RSVP Website',
+    summary:
+      'A private wedding website where guests can view event details and RSVP, and the organisers can track attendance.',
+    links: [{ label: 'Private Project', href: '#' }],
+    technology: ['WordPress'],
+    categoryKey: 'web',
+  },
+  'max-trans-portable-homes': {
+    title: 'Max Trans Portable Homes',
+    summary:
+      'A WordPress website for MaxTrans. Visitors can compare granny flat kits, view their specifications and enquire about a build.',
+    links: [
+      { external: true, label: 'Visit Site', href: 'https://maxtrans.com.au', nofollow: true },
+    ],
+    technology: ['WordPress', 'Elementor'],
+    categoryKey: 'web',
+  },
+  'perfect-circle': {
+    title: 'Perfect Circle',
+    summary:
+      'A browser game that scores how closely a hand-drawn shape matches a circle, with feedback as you play.',
+    links: [
+      { external: true, label: 'Visit Site', href: 'https://sleuth420.github.io/perfect-circle/' },
+    ],
+    technology: ['JavaScript', 'Canvas', 'HTML/CSS'],
+    categoryKey: 'software',
+  },
+  'grow-y': {
+    title: 'Grow-y',
+    summary:
+      'A browser game where a garden grows in real time. Choose a seed, water and feed the plant, then harvest it when it’s ready.',
+    links: [{ external: true, label: 'Play Grow-y', href: 'https://www.growy.xyz/' }],
+    technology: ['Next.js', 'React'],
+    categoryKey: 'software',
+  },
+};
+
+const projects = Object.entries(catalogue).map(([slug, details]) => ({ slug, ...details }));
+
+export const featuredProjects = projects.filter(
+  (project): project is FeaturedProject => 'challenge' in project
+);
+export const archiveProjects = projects.filter((project) => !('challenge' in project));

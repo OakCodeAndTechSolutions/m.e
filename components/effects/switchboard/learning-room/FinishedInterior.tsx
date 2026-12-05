@@ -220,7 +220,7 @@ function FixturePool({
         distance={7}
         intensity={level * intensity}
         color="#ffe2bd"
-        castShadow={shadow && level > 0}
+        castShadow={shadow}
         shadow-mapSize={coarse ? [512, 512] : [1024, 1024]}
         shadow-camera-near={0.08}
         shadow-camera-far={7}

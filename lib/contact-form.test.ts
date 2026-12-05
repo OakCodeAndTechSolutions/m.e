@@ -82,10 +82,27 @@ describe('pricing enquiries', () => {
     expect(contactMessage({ ...data, offerId: 'some unknown price' })).toBe(contactMessage(data));
   });
 
+  it('detects missing email settings before requesting a reCAPTCHA token', async () => {
+    vi.stubEnv('NEXT_PUBLIC_RECAPTCHA_SITE_KEY', 'test');
+    vi.stubEnv('NEXT_PUBLIC_EMAILJS_SERVICE_ID', 'service');
+    vi.stubEnv('NEXT_PUBLIC_EMAILJS_TEMPLATE_ID', 'template');
+    vi.stubEnv('NEXT_PUBLIC_EMAILJS_PUBLIC_KEY', '');
+    try {
+      await expect(submitContactForm(emptyContactFormData)).rejects.toThrow(
+        'Email service is not configured'
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('includes the selected rate and its service in the existing email template', async () => {
     const send = vi.fn().mockResolvedValue({});
     vi.doMock('@emailjs/browser', () => ({ send }));
     vi.stubEnv('NEXT_PUBLIC_RECAPTCHA_SITE_KEY', 'test');
+    vi.stubEnv('NEXT_PUBLIC_EMAILJS_SERVICE_ID', 'service');
+    vi.stubEnv('NEXT_PUBLIC_EMAILJS_TEMPLATE_ID', 'template');
+    vi.stubEnv('NEXT_PUBLIC_EMAILJS_PUBLIC_KEY', 'key');
     vi.stubGlobal('window', {
       grecaptcha: { ready: (cb: () => void) => cb(), execute: async () => 'test' },
     });

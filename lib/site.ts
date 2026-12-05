@@ -6,5 +6,3 @@ export const ELECTRICAL_REGISTRATION = { contractor: '29212', electrician: 'A612
 export const ELECTRICAL_CREDENTIALS = `REC ${ELECTRICAL_REGISTRATION.contractor} · A-Grade licence ${ELECTRICAL_REGISTRATION.electrician} · Fully insured`;
 
 export const DEFAULT_OG_IMAGE = `${BASE_URL}/og-image.svg`;
-
-export const PROJECT_IMAGE_PLACEHOLDER = '/placeholder.jpg';

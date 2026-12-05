@@ -1,0 +1,89 @@
+.sequence,
+.chapter {
+  display: grid;
+  gap: 1rem;
+}
+
+.sequence {
+  gap: 2rem;
+}
+
+.frame {
+  min-width: 0;
+  background: hsl(var(--background));
+}
+
+@media (min-width: 64rem) {
+  .chapter {
+    grid-template-columns: minmax(0, 2.2fr) minmax(15rem, 1fr);
+    align-items: center;
+    column-gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .frame {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .steps {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* Let the second set of instructions reveal its screenshot in the same frame. */
+@supports (timeline-scope: --calculator-result) and (animation-range: entry 50% entry 90%) {
+  @media (min-width: 64rem) and (min-height: 44rem) and (prefers-reduced-motion: no-preference) {
+    .sequence {
+      grid-template-columns: minmax(0, 2.2fr) minmax(15rem, 1fr);
+      grid-template-rows: auto auto;
+      gap: 0 clamp(2rem, 4vw, 4rem);
+      timeline-scope: --calculator-result;
+    }
+
+    .chapter {
+      display: contents;
+    }
+
+    .frame {
+      position: sticky;
+      top: 5.5rem;
+      grid-row: 1 / 3;
+      align-self: start;
+    }
+
+    .frame img {
+      max-height: 62svh;
+      object-fit: contain;
+    }
+
+    .steps {
+      display: flex;
+      min-height: 56svh;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .chapter:last-child .steps {
+      grid-row: 2;
+      view-timeline: --calculator-result block;
+    }
+
+    .chapter:last-child .frame {
+      animation: reveal-result linear both;
+      animation-timeline: --calculator-result;
+      animation-range: entry 48% entry 96%;
+    }
+  }
+}
+
+@keyframes reveal-result {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

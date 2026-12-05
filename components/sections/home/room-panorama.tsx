@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import Image from 'next/image';
 import { ArrowUpRight, ChevronLeft, ChevronRight, MoveHorizontal } from 'lucide-react';
 import { RoomLaunchLink } from '@/components/ui/room-launch-link';
@@ -16,30 +16,39 @@ const faces = [
   ['up', 'rotateX(-90deg)'],
   ['down', 'rotateX(90deg)'],
 ];
-const corners: ReadonlyArray<{ name: string; stop?: PortfolioStopId }> = [
-  { name: 'Kitchen' },
-  { name: 'Dining table', stop: 'electrician-management-app' },
-  { name: 'Lounge', stop: 'gallery' },
-  { name: 'Switchboard', stop: 'wired-home' },
+const corners: ReadonlyArray<{ name: string; yaw: number; stop?: PortfolioStopId }> = [
+  { name: 'Switchboard', yaw: -54, stop: 'wired-home' },
+  { name: 'Kitchen', yaw: 20 },
+  { name: 'Dining table', yaw: 59, stop: 'electrician-management-app' },
+  { name: 'Lounge', yaw: 115, stop: 'gallery' },
+  { name: 'Lounge portrait', yaw: 155, stop: 'intro' },
 ];
+const openingYaw = corners[0].yaw;
+const clockwise = (angle: number) => ((angle % 360) + 360) % 360;
 const control =
   'inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white';
 
 export function RoomPanorama() {
   const camera = useRef<HTMLDivElement>(null);
-  const yaw = useRef(-20);
+  const yaw = useRef(openingYaw);
   const drag = useRef<{ id: number; x: number; yaw: number } | null>(null);
-  const [direction, setDirection] = useState(0);
-  const corner = corners[direction];
+  const [corner, setCorner] = useState<(typeof corners)[number] | undefined>(corners[0]);
 
-  function look(degrees: number) {
+  function look(degrees: number, snap = false) {
     yaw.current = degrees;
-    camera.current?.style.setProperty('--yaw', `${degrees}deg`);
-    setDirection(((Math.round(degrees / 90) % 4) + 4) % 4);
+    const element = camera.current;
+    if (!element) return;
+    element.dataset.snap = String(snap);
+    element.style.setProperty('--yaw', `${degrees}deg`);
+    const distance = (angle: number) => Math.abs(clockwise(angle - degrees + 180) - 180);
+    const nearest = corners.reduce((a, b) => (distance(a.yaw) <= distance(b.yaw) ? a : b));
+    setCorner(distance(nearest.yaw) < 34 ? nearest : undefined);
   }
 
   function turn(step: number) {
-    look((Math.round(yaw.current / 90) + step) * 90);
+    const distances = corners.map((item) => clockwise(step * (item.yaw - yaw.current)));
+    const next = Math.min(...distances.filter((distance) => distance > 0.5));
+    look(yaw.current + step * next, true);
   }
 
   return (
@@ -68,22 +77,29 @@ export function RoomPanorama() {
           drag.current = null;
         }}
       >
-        <div ref={camera} className={styles.camera} aria-hidden>
-          {faces.map(([face, rotation]) => (
-            <Image
-              key={face}
-              src={`/images/room-panorama/${face}.webp`}
-              alt=""
-              width={1024}
-              height={1024}
-              unoptimized
-              loading="eager"
-              fetchPriority={face === 'north' ? 'high' : 'low'}
-              draggable={false}
-              className={styles.face}
-              style={{ transform: `${rotation} translateZ(-512px)` }}
-            />
-          ))}
+        <div
+          ref={camera}
+          className={styles.camera}
+          style={{ '--yaw': `${openingYaw}deg` } as CSSProperties}
+          aria-hidden
+        >
+          <div className={styles.scrollTurn}>
+            {faces.map(([face, rotation]) => (
+              <Image
+                key={face}
+                src={`/images/room-panorama/${face}.webp`}
+                alt=""
+                width={1152}
+                height={1152}
+                unoptimized
+                loading="eager"
+                fetchPriority={face === 'west' || face === 'north' ? 'high' : 'low'}
+                draggable={false}
+                className={styles.face}
+                style={{ transform: `${rotation} translateZ(-512px)` }}
+              />
+            ))}
+          </div>
         </div>
       </div>
       <div
@@ -99,7 +115,7 @@ export function RoomPanorama() {
             <MoveHorizontal size={13} aria-hidden /> Drag to look
           </span>
           <span aria-live="polite" className="block text-sm font-semibold">
-            {corner.stop ? (
+            {corner?.stop ? (
               <RoomLaunchLink
                 stop={corner.stop}
                 aria-label={`Visit the ${corner.name.toLowerCase()} in the walkthrough`}
@@ -109,7 +125,7 @@ export function RoomPanorama() {
                 <ArrowUpRight size={13} aria-hidden />
               </RoomLaunchLink>
             ) : (
-              corner.name
+              (corner?.name ?? 'Room view')
             )}
           </span>
         </div>

@@ -7,6 +7,7 @@ import { generateSeoMetadata } from '@/components/seo/Seo';
 import { Button } from '@/components/ui/button';
 import { featuredProjects, type FeaturedProject } from '@/lib/portfolio-projects';
 import { BASE_URL } from '@/lib/site';
+import styles from './calculator-walkthrough.module.css';
 
 type ProjectPageProps = { params: Promise<{ slug: string }> };
 
@@ -52,15 +53,27 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   };
 }
 
-function ProjectFigure({ image, preload }: { image: FeaturedProject['image']; preload?: boolean }) {
+function ProjectFigure({
+  image,
+  preload,
+  walkthrough = false,
+}: {
+  image: FeaturedProject['image'];
+  preload?: boolean;
+  walkthrough?: boolean;
+}) {
   return (
-    <figure className="min-w-0">
+    <figure className={walkthrough ? styles.frame : 'min-w-0'}>
       <Image
         src={image.src}
         alt={image.alt}
         width={image.width}
         height={image.height}
-        sizes="(min-width: 1280px) 1100px, 94vw"
+        sizes={
+          walkthrough
+            ? '(min-width: 1024px) min(68vw, 770px), 94vw'
+            : '(min-width: 1280px) 1100px, 94vw'
+        }
         preload={preload}
         className="mx-auto h-auto w-full rounded-2xl border bg-surface-2"
       />
@@ -68,6 +81,49 @@ function ProjectFigure({ image, preload }: { image: FeaturedProject['image']; pr
         {image.caption}
       </figcaption>
     </figure>
+  );
+}
+
+function CalculatorWalkthrough({
+  example,
+  result,
+  steps,
+}: {
+  example: FeaturedProject['image'];
+  result: FeaturedProject['image'];
+  steps: NonNullable<FeaturedProject['steps']>;
+}) {
+  const chapters = [
+    { image: example, steps: steps.slice(0, 1), start: 1 },
+    { image: result, steps: steps.slice(1), start: 2 },
+  ];
+
+  return (
+    <section aria-labelledby="calculator-heading" className="border-t pt-4 sm:pt-6">
+      <h2 id="calculator-heading" className="mb-4 font-display text-2xl font-bold sm:mb-6">
+        A calculator walkthrough
+      </h2>
+      <div className={styles.sequence}>
+        {chapters.map((chapter) => (
+          <div key={chapter.image.src} className={styles.chapter}>
+            <ol
+              start={chapter.start}
+              className={`${styles.steps} list-decimal space-y-5 pl-5 marker:font-bold marker:text-primary`}
+            >
+              {chapter.steps.map((step) => (
+                <li key={step.title} className="pl-1">
+                  <h3 className="font-display font-bold">{step.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    {step.description}
+                  </p>
+                </li>
+              ))}
+            </ol>
+            <ProjectFigure image={chapter.image} preload={chapter.start === 1} walkthrough />
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -133,7 +189,15 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </div>
         )}
       </header>
-      <ProjectFigure image={project.image} preload />
+      {project.steps && project.walkthroughImage ? (
+        <CalculatorWalkthrough
+          example={project.image}
+          result={project.walkthroughImage}
+          steps={project.steps}
+        />
+      ) : (
+        <ProjectFigure image={project.image} preload />
+      )}
       <div className="mt-8 grid gap-8 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)] lg:gap-12">
         <div className="min-w-0 space-y-7 sm:space-y-9">
           {story.map(({ title, body }) => (
@@ -142,22 +206,6 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               <p className="max-w-[64ch] leading-relaxed text-muted-foreground">{body}</p>
             </section>
           ))}
-          {project.steps && (
-            <section className="min-w-0 rounded-2xl border bg-surface-1 p-4 sm:p-6">
-              <h2 className="display-md font-bold">A calculator walkthrough</h2>
-              <ol className="my-5 list-decimal space-y-4 pl-5 marker:font-bold marker:text-primary">
-                {project.steps.map(({ title, description }) => (
-                  <li key={title} className="pl-1">
-                    <h3 className="font-bold">{title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      {description}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-              {project.walkthroughImage && <ProjectFigure image={project.walkthroughImage} />}
-            </section>
-          )}
         </div>
         <aside
           aria-label="Project details"

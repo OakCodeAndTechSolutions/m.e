@@ -1,13 +1,16 @@
 import { useTexture } from '@react-three/drei';
 import { useMemo } from 'react';
-import type { MeshStandardMaterial } from 'three';
+import { Vector3, type MeshStandardMaterial } from 'three';
 
+const acrossX = new Vector3(1 / 8.4, 0, 0);
+const acrossZ = new Vector3(0, 0, 1 / 7);
+const upY = new Vector3(0, 1 / 2.7, 0);
 const projections = {
-  floor: [0, 'p.xz / vec2(8.4, 7.0)'],
-  ceiling: [1, 'p.xz / vec2(8.4, 7.0)'],
-  kitchen: [2, 'p.xy / vec2(8.4, 2.7)'],
-  gallery: [3, 'p.xy / vec2(8.4, 2.7)'],
-  window: [4, 'p.zy / vec2(7.0, 2.7)'],
+  floor: [0, acrossX, acrossZ],
+  ceiling: [1, acrossX, acrossZ],
+  kitchen: [2, acrossX, upY],
+  gallery: [3, acrossX, upY],
+  window: [4, acrossZ, upY],
 } as const;
 export type RoomSurface = keyof typeof projections;
 
@@ -16,18 +19,30 @@ export type RoomSurface = keyof typeof projections;
 export function useSurfaceOcclusion(surface: RoomSurface) {
   const atlas = useTexture('/models/learning-room/optimized/reference/room-occlusion.png');
   return useMemo(() => {
-    const [band, coords] = projections[surface];
+    const [band, uAxis, vAxis] = projections[surface];
     const project: MeshStandardMaterial['onBeforeCompile'] = (shader) => {
-      shader.vertexShader = shader.vertexShader.replace(
-        '#include <project_vertex>',
-        `
+      shader.uniforms.roomUAxis = { value: uAxis };
+      shader.uniforms.roomVAxis = { value: vAxis };
+      shader.uniforms.roomAtlasBand = { value: band };
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          '#include <common>\nuniform vec3 roomUAxis;\nuniform vec3 roomVAxis;\nuniform float roomAtlasBand;'
+        )
+        .replace(
+          '#include <project_vertex>',
+          `
         #include <project_vertex>
         vec3 p = (modelMatrix * vec4(transformed, 1.0)).xyz;
-        vec2 roomUV = clamp(${coords}, vec2(.0017, .0032), vec2(.9983, .9968));
-        vAoMapUv = vec2(roomUV.x, (${band}.0 + roomUV.y) / 5.0);
+        vec2 roomUV = clamp(vec2(dot(p, roomUAxis), dot(p, roomVAxis)), vec2(.0017, .0032), vec2(.9983, .9968));
+        vAoMapUv = vec2(roomUV.x, (roomAtlasBand + roomUV.y) / 5.0);
       `
-      );
+        );
     };
-    return { aoMap: atlas, onBeforeCompile: project, customProgramCacheKey: () => surface };
+    return {
+      aoMap: atlas,
+      onBeforeCompile: project,
+      customProgramCacheKey: () => 'room-surface-ao',
+    };
   }, [atlas, surface]);
 }
