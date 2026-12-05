@@ -32,6 +32,8 @@ export function RoomPortfolioPanel({
   visited,
   timeOfDay,
   onTimeOfDay,
+  movementButtons,
+  onMovementButtons,
   onClose,
   onExploreFreely,
   onPanel,
@@ -42,6 +44,8 @@ export function RoomPortfolioPanel({
   visited: ReadonlySet<PortfolioStopId>;
   timeOfDay: RoomTimeOfDay;
   onTimeOfDay: (value: RoomTimeOfDay) => void;
+  movementButtons: boolean;
+  onMovementButtons: (value: boolean) => void;
   onClose: () => void;
   onExploreFreely: () => void;
   onPanel: (panel: RoomPanel) => void;
@@ -321,6 +325,15 @@ export function RoomPortfolioPanel({
 
         {panel.view === 'help' && (
           <>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
+              <input
+                type="checkbox"
+                checked={movementButtons}
+                onChange={(event) => onMovementButtons(event.target.checked)}
+                className="size-5 accent-amber-200"
+              />
+              Show step and turn buttons
+            </label>
             <fieldset className="rounded-xl border border-white/20 px-3 pb-3">
               <legend className="px-1 text-sm font-semibold">Room lighting</legend>
               <div className="grid grid-cols-2 gap-2">

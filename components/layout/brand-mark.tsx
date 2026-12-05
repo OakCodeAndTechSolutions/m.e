@@ -13,7 +13,7 @@ export function BrandMark({
       href="/"
       className={cn(
         'group inline-flex min-h-11 min-w-11 items-center gap-2.5 rounded-md',
-        compact && 'justify-center lg:justify-start',
+        compact && 'justify-center [@media(min-width:64em)]:justify-start',
         className
       )}
       aria-label="Oak Code And Tech Solutions home"
@@ -23,7 +23,7 @@ export function BrandMark({
       <span
         className={cn(
           'font-display text-sm font-semibold leading-tight tracking-tight text-foreground',
-          compact && 'hidden lg:inline'
+          compact && 'hidden [@media(min-width:64em)]:inline'
         )}
       >
         Oak Code And Tech Solutions

@@ -29,7 +29,7 @@ export const featuredProjects: FeaturedProject[] = [
     slug: 'electrician-management-app',
     title: 'Electrician Management App',
     summary:
-      'Trade software for Australian electricians, with a public calculation workspace called Smythy.',
+      'I built an app for quotes, job tracking and site calculations. The public site now opens Smythy’s electrical calculators.',
     category: 'Web app for electricians',
     categoryKey: 'software',
     image: {
@@ -37,25 +37,25 @@ export const featuredProjects: FeaturedProject[] = [
       alt: 'The Smythy website introduces Australian electrical calculators and a worked shed-supply example',
       width: 1280,
       height: 800,
-      caption: 'The public Smythy workspace at electricianapp.com.au.',
+      caption: 'An earlier version of Smythy’s homepage, showing a worked shed supply example.',
     },
     challenge:
-      'Electrical work involves calculations and records that are easy to split across notes, spreadsheets and single-purpose tools. I wanted to build software around how the work is actually done.',
+      'A quote, a task list and a calculation can all belong to the same electrical job. I wanted to keep those records together.',
     approach:
-      'I built the original management app with Vue, Nuxt and a Django backend. The public product at the same address now focuses on electrical calculators. Its worked examples follow a single job through several related calculations.',
+      'I built the original management app with Vue, Nuxt and a Django backend. Its former web address now takes you to Smythy, where you can use the calculators and follow a worked example.',
     outcome:
-      'Visitors can work through a shed supply example, open a calculator with its example inputs already entered, and see the assumptions and working alongside the result.',
+      'The live example runs from a switchboard to a workshop. Change the route length, current or conductor size to see the voltage at the load, then open the full calculator with those inputs.',
     technology: ['Vue', 'Nuxt', 'Django', 'Python', 'PostgreSQL'],
     links: [
       {
-        label: 'Visit Smythy',
-        href: 'https://electricianapp.com.au',
+        label: 'Try the electrical calculators',
+        href: 'https://smythy.app/',
         external: true,
         nofollow: true,
       },
       {
         label: 'Try the worked example',
-        href: 'https://electricianapp.com.au/#voltage-example',
+        href: 'https://smythy.app/#voltage-example',
         external: true,
         nofollow: true,
       },
@@ -65,7 +65,7 @@ export const featuredProjects: FeaturedProject[] = [
       {
         title: 'Open the worked example',
         description:
-          'The public homepage gives a shed supply a real context and shows where voltage drop fits into the workflow.',
+          'On Smythy’s homepage, the workshop diagram shows the run from the board to the load. The calculator sits beside it.',
       },
       {
         title: 'Carry the inputs into the tool',
@@ -90,7 +90,7 @@ export const featuredProjects: FeaturedProject[] = [
     slug: 'perri-electrics',
     title: 'Perri Electrics',
     summary:
-      'A WordPress site that helps customers understand an electrician’s services and make an enquiry.',
+      'A WordPress website for a Melbourne electrician. Customers can find appliance installations, rental safety audits and the areas Perri services.',
     category: 'Client website',
     categoryKey: 'web',
     image: {
@@ -101,11 +101,11 @@ export const featuredProjects: FeaturedProject[] = [
       caption: 'The live Perri Electrics website.',
     },
     challenge:
-      'A visitor to a trades website wants to know whether the business can do the job, serves their area and can be reached for a quote. Those answers needed to be easy to find on a phone.',
+      'Someone replacing an oven needs to know whether Perri installs that appliance, works in their suburb and can quote for the job. Those answers had to be easy to find on a phone.',
     approach:
       'I used my trade experience to group the service information around work people actually ask for. I built the site in WordPress and Elementor so routine copy and photo updates can be made after handover.',
     outcome:
-      'Customers can browse services and find an enquiry route. The owner can keep the site current with familiar editing tools.',
+      'The homepage groups appliance installations, residential work and rental safety audits. Customers can go straight to the contact page, and the owner can edit service details in WordPress.',
     technology: ['WordPress', 'Elementor'],
     links: [
       { label: 'Visit Perri Electrics', href: 'https://perrielectrics.com', external: true },

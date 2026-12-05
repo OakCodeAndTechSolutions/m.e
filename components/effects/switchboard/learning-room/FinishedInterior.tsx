@@ -113,11 +113,16 @@ export function FinishedInterior({ daylight }: { daylight: boolean }) {
         <GardenBackdrop daylight={daylight} />
         <HouseModel asset="room-mouldings" at={[0, 0, 0]} />
       </Suspense>
-      <Suspense fallback={null}>
-        <DiningSet />
-        <HouseModel asset="potted-plant" at={[GUM.x, 0, GUM.z]} scale={1.6} />
-      </Suspense>
     </group>
+  );
+}
+
+export function DiningFurnishings() {
+  return (
+    <>
+      <DiningSet />
+      <HouseModel asset="potted-plant" at={[GUM.x, 0, GUM.z]} scale={1.6} />
+    </>
   );
 }
 

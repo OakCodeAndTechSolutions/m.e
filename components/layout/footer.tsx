@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Coffee, Github } from 'lucide-react';
 import { BrandMark } from '@/components/layout/brand-mark';
+import { RoomLaunchLink } from '@/components/ui/room-launch-link';
 import {
   companyLinks,
   featuredElectricalLinks,
@@ -48,9 +49,15 @@ export default function Footer() {
                 >
                   {links.map(({ href, label }) => (
                     <li key={href}>
-                      <Link href={href} className={footerLink} prefetch={false}>
-                        {label}
-                      </Link>
+                      {href === '/#explore' ? (
+                        <RoomLaunchLink className={footerLink} prefetch={false}>
+                          {label}
+                        </RoomLaunchLink>
+                      ) : (
+                        <Link href={href} className={footerLink} prefetch={false}>
+                          {label}
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>

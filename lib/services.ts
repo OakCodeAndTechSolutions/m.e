@@ -23,10 +23,9 @@ export interface ServicePageData {
   content: {
     heading: string;
     intro: string;
-    paragraphs?: string[];
-    commonJobs?: string[];
-    features: string[];
-    benefits: string[];
+    overviewHeading: string;
+    paragraphs: string[];
+    commonJobs: string[];
     faqs?: ServiceFaq[];
     proofHeading?: string;
     proofItems?: ServiceProofItem[];

@@ -15,10 +15,13 @@ import {
   type ContactFormData,
   type ProjectType,
 } from '@/lib/contact-form';
+import { getPricingOffer, offerPrice } from '@/lib/pricing-data';
+import { ELECTRICAL_CREDENTIALS } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 interface ContactFormProps {
   initialService?: ProjectType;
+  initialOfferId?: string;
   onSuccess?: () => void;
   onError?: (error: string) => void;
 }
@@ -27,20 +30,35 @@ type Field = keyof ContactFormData;
 type FormIssue = { message: string; field?: Field };
 
 const inputClass =
-  'w-full min-h-12 scroll-mt-24 rounded-lg border border-border bg-background px-3 py-2.5 text-base text-foreground focus-visible:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary aria-[invalid=true]:border-destructive';
+  'w-full min-h-12 scroll-mt-24 rounded-lg border border-muted-foreground bg-background px-3 py-2.5 text-base text-foreground focus-visible:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary aria-[invalid=true]:border-destructive';
 
 export function ContactEnquiryForm() {
-  const service = useSearchParams().get('service');
+  const query = useSearchParams();
+  const service = query.get('service');
   const initialService = PROJECT_TYPES.find(({ value }) => value === service)?.value;
-  return <ContactForm key={initialService} initialService={initialService} />;
+  const offer = getPricingOffer(query.get('offer'), initialService ?? '');
+  return (
+    <ContactForm
+      key={`${initialService}/${offer?.id}`}
+      initialService={initialService}
+      initialOfferId={offer?.id}
+    />
+  );
 }
 
-export function ContactForm({ initialService, onSuccess, onError }: ContactFormProps) {
+export function ContactForm({
+  initialService,
+  initialOfferId,
+  onSuccess,
+  onError,
+}: ContactFormProps) {
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState<ContactFormData>(() => ({
     ...emptyContactFormData,
     project_type: initialService ?? '',
+    offerId: initialOfferId,
   }));
+  const offer = getPricingOffer(formData.offerId, formData.project_type);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [issue, setIssue] = useState<FormIssue | null>(null);
@@ -75,6 +93,7 @@ export function ContactForm({ initialService, onSuccess, onError }: ContactFormP
     setFormData((previous) => ({
       ...previous,
       [name]: value,
+      ...(name === 'project_type' && { offerId: getPricingOffer(previous.offerId, value)?.id }),
       ...(name === 'project_type' && value !== 'electrical' && previous.urgency === 'emergency'
         ? { urgency: 'normal' }
         : {}),
@@ -213,9 +232,31 @@ export function ContactForm({ initialService, onSuccess, onError }: ContactFormP
       </h2>
 
       <fieldset disabled={isSubmitting} className="min-w-0" aria-labelledby={id}>
+        {formData.project_type === 'electrical' && (
+          <p className="mb-3 text-sm text-muted-foreground">{ELECTRICAL_CREDENTIALS}</p>
+        )}
+        {offer && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 rounded-lg border bg-surface-1 px-3 py-2">
+            <p className="text-sm">
+              <span className="block text-muted-foreground">Selected offer</span>
+              <strong>{offer.name}</strong> · {offerPrice(offer)}
+            </p>
+            <button
+              type="button"
+              aria-label="Remove selected offer"
+              className="min-h-11 text-sm font-medium text-primary underline underline-offset-4"
+              onClick={() => {
+                setFormData((previous) => ({ ...previous, offerId: undefined }));
+                headingRef.current?.focus();
+              }}
+            >
+              Remove
+            </button>
+          </div>
+        )}
         {step === 0 && (
           <>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2">
               {PROJECT_TYPES.map((type) => (
                 <label
                   key={type.value}
@@ -223,7 +264,7 @@ export function ContactForm({ initialService, onSuccess, onError }: ContactFormP
                     'flex min-h-12 min-w-0 cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-sm leading-snug transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary sm:px-3',
                     formData.project_type === type.value
                       ? 'border-primary bg-primary/10 font-semibold'
-                      : 'border-border bg-background hover:border-primary/55'
+                      : 'border-muted-foreground bg-background hover:border-primary'
                   )}
                 >
                   <input

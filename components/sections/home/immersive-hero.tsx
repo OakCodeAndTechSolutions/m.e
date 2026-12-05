@@ -28,21 +28,28 @@ export default function ImmersiveHero() {
             <span className="block text-primary">Web &amp; IoT developer.</span>
           </h1>
           <p className="mt-3 max-w-[31rem] text-pretty text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
-            I carry out{' '}
+            My{' '}
             <Link
-              href="/services/electrician-melbourne"
+              href="/projects/filter/electrical"
               className="text-foreground underline decoration-primary/65 underline-offset-4 hover:text-primary"
             >
-              electrical installations and repairs
+              electrical work
             </Link>{' '}
-            across Melbourne, and build{' '}
+            spans homes, commercial fit-outs and industrial sites across Melbourne. I also build{' '}
             <Link
               href="/services/web-developer-melbourne"
               className="text-foreground underline decoration-primary/65 underline-offset-4 hover:text-primary"
             >
-              websites and apps
+              websites
             </Link>{' '}
-            for businesses.
+            and{' '}
+            <Link
+              href="/services/app-development-melbourne"
+              className="text-foreground underline decoration-primary/65 underline-offset-4 hover:text-primary"
+            >
+              custom web apps
+            </Link>
+            .
           </p>
           <div className="mt-5 flex flex-wrap gap-2 sm:mt-7 sm:gap-3">
             <RoomLaunchLink

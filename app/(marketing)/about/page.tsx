@@ -16,51 +16,44 @@ export const metadata: Metadata = generateSeoMetadata({
 
 const timeline = [
   {
-    year: 'Trade Foundation',
-    title: 'A-Grade Licensed Electrician',
+    title: 'On the tools',
     description:
-      'My background is in electrical work for homes, commercial fit-outs and industrial sites across Melbourne.',
+      'I hold a Victorian A-Grade electrician’s licence and electrical contractor registration. I’ve worked in Melbourne homes, on commercial fit-outs and on industrial sites.',
   },
   {
-    year: 'Business Experience',
-    title: 'Past Business Owner',
+    title: 'Software for electricians',
     description:
-      'Running a trade business gave me firsthand experience with quoting, scheduling, customer enquiries and the work that happens between jobs.',
+      'Preparing quotes, scheduling work and keeping job notes gave me the idea for my electrician management app. I built it with Vue, Nuxt and Django.',
   },
   {
-    year: 'Today',
-    title: 'Full-Stack Developer & Electrician',
+    title: 'Websites and hardware',
     description:
-      'I now work across electrical installations, websites, web apps and connected hardware, using both backgrounds to solve practical problems.',
+      'I built the Perri Electrics website in WordPress. One of my personal builds is a Raspberry Pi Pokédex that you navigate with physical buttons.',
   },
 ];
 
 const cards: {
   icon: LucideIcon;
   title: string;
-  subtitle: string;
   description: string;
 }[] = [
   {
     icon: Zap,
-    title: 'Trade and technical experience',
-    subtitle: 'A-Grade Electrician & Full-Stack Developer',
+    title: 'Before an electrical visit',
     description:
-      'I bring an A-Grade electrical licence and hands-on development experience to projects that involve buildings, software or both.',
+      'I ask what needs fixing or installing, where the property is and how I can access it. That helps me work out whether I need to see it before quoting.',
   },
   {
     icon: Building,
-    title: 'An understanding of small business',
-    subtitle: 'Past Business Owner',
+    title: 'Planning a website',
     description:
-      'A website or app needs to fit the way you work. I ask about your customers and day-to-day tasks before recommending features.',
+      'I start with what your customers come to do. For Perri Electrics, that meant finding an installation service and contacting the electrician about it.',
   },
   {
     icon: Heart,
-    title: 'Clear communication',
-    subtitle: 'Scope, progress and handover',
+    title: 'Scoping a web app',
     description:
-      'I explain the options, agree on the scope and keep you involved as the work progresses. You know what is being done and what comes next.',
+      'I ask you to walk me through one task, from the first input to the finished job. We use that example to agree on what the first version needs to do.',
   },
 ];
 
@@ -113,12 +106,11 @@ export default function AboutPage() {
           </h2>
           <ol className="relative min-w-0 space-y-5 border-l pl-5 sm:space-y-7 sm:pl-7">
             {timeline.map((item) => (
-              <li key={item.year} className="relative">
+              <li key={item.title} className="relative">
                 <span
                   aria-hidden
                   className="absolute -left-[1.55rem] top-1.5 size-2 rounded-full bg-primary ring-4 ring-surface-1 sm:-left-[2.05rem]"
                 />
-                <span className="text-sm font-semibold text-primary">{item.year}</span>
                 <h3 className="font-display font-semibold text-lg mt-1">{item.title}</h3>
                 <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
                   {item.description}
@@ -144,7 +136,6 @@ export default function AboutPage() {
                 >
                   <Icon aria-hidden className="mt-0.5 h-5 w-5 text-primary" />
                   <h3 className="font-display text-lg font-semibold leading-tight">{card.title}</h3>
-                  <p className="col-start-2 text-sm font-medium text-primary">{card.subtitle}</p>
                   <p className="col-start-2 text-sm leading-relaxed text-muted-foreground">
                     {card.description}
                   </p>

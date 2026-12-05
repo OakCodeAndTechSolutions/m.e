@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Cable, ZoomOut } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Cable, X, ZoomOut } from 'lucide-react';
 import { useCoarsePointer } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 import { OPEN_SWITCHBOARD_PROMPT } from '../interaction';
@@ -19,7 +19,7 @@ const TOUCH_HINT =
   'bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+7.25rem)] [@media(max-height:430px)]:bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+1rem)]';
 
 export function LearningHud({ visible }: { visible: boolean }) {
-  const { traceCircuit, setTraceCircuit, traceDetail, setTraceDetail, visitCircuit } =
+  const { traceCircuit, setTraceCircuit, traceDetail, setTraceDetail, circuitVisit, visitCircuit } =
     useGameInput();
   const { coverOpen, escutcheonRemoved, toggleEscutcheon, requestCoverOpen, closeCover, liveById } =
     useSwitchboard();
@@ -34,10 +34,20 @@ export function LearningHud({ visible }: { visible: boolean }) {
       : traceCircuit === ROOM_LOADS.power
         ? 'dishwasher'
         : null;
+  const stops =
+    trace && trace.id !== 'submain'
+      ? [
+          { id: 'submain', label: 'Switchboard' },
+          ...(appliance ? [{ id: `${appliance}-plug`, label: `${appliance} plug` }] : []),
+          { id: trace.id, label: appliance ?? 'circuit end' },
+        ]
+      : [];
+  const currentIndex = stops.findIndex((stop) => stop.id === circuitVisit?.id);
+  const nextStop = stops[currentIndex + 1] ?? stops[0];
   const visit = (destination: string) => {
     visitCircuit(destination);
     setPanelOpen(false);
-    traceButton.current?.focus();
+    if (panelOpen) traceButton.current?.focus();
   };
   const showTrace = panelOpen;
   const hint = pointerHint || actionPrompt;
@@ -64,13 +74,19 @@ export function LearningHud({ visible }: { visible: boolean }) {
           ref={traceButton}
           type="button"
           aria-expanded={showTrace}
+          aria-label={trace && !showTrace ? `Trace wiring, ${trace.name}` : undefined}
           aria-controls={showTrace ? 'room-circuit-trace' : undefined}
           onClick={() => setPanelOpen(!showTrace)}
           className={BUTTON}
         >
           <Cable size={16} className={trace ? 'text-amber-300' : undefined} aria-hidden />
-          Trace wiring
+          {trace && !showTrace ? trace.name : 'Trace wiring'}
         </TouchButton>
+        {nextStop && !showTrace && !traceDetail && (
+          <TouchButton type="button" className={BUTTON} onClick={() => visit(nextStop.id)}>
+            Next · {nextStop.label} <ArrowRight aria-hidden size={14} />
+          </TouchButton>
+        )}
         {trace && coverOpen && traceDetail && !showTrace && (
           <TouchButton
             type="button"
@@ -89,9 +105,11 @@ export function LearningHud({ visible }: { visible: boolean }) {
               setTraceCircuit('');
               traceButton.current?.focus();
             }}
-            className={BUTTON}
+            aria-label="Hide route"
+            title="Hide route"
+            className={cn(BUTTON, 'min-w-11 justify-center')}
           >
-            Hide route
+            <X size={16} aria-hidden />
           </TouchButton>
         )}
       </div>
@@ -131,7 +149,7 @@ export function LearningHud({ visible }: { visible: boolean }) {
               <p>{trace.route}</p>
               <p className="text-white/70">
                 {appliance
-                  ? 'The solid line follows the appliance lead. Dashes follow the concealed cable.'
+                  ? 'Dashes show the cable inside the wall. The overlay clears for a close look at the appliance or its plug.'
                   : 'Dashed lines show wiring inside the walls and ceiling.'}
               </p>
               {appliance && (

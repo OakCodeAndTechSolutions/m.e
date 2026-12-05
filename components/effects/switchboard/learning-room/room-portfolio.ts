@@ -25,6 +25,7 @@ export type RoomPortfolioControls = {
   onPortfolioStop?: (id: PortfolioStopId) => void;
   portfolioPaused?: boolean;
   timeOfDay?: RoomTimeOfDay;
+  movementButtons?: boolean;
 };
 
 export const APP_TABLET: Point = [DINING.x - 0.34, 0.745, DINING.z];

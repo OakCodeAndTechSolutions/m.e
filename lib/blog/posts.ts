@@ -16,43 +16,35 @@ export const blogPosts: BlogPost[] = [
     date: '2025-05-15',
     author: 'Ricky',
     excerpt:
-      'How service information, mobile layouts and straightforward editing shaped the WordPress website I built for a Melbourne electrician.',
+      'How I organised appliance installations, rental safety audits and quote enquiries on a Melbourne electrician’s WordPress website.',
     tags: ['wordpress developer melbourne', 'electrician website', 'trade websites'],
     published: true,
     content: `
 <div class="blog-content">
   <p class="lead">
-    A trade business website needs to answer a few questions quickly: what work do you do,
-    where do you work and how can someone request a quote? Those questions shaped the
-    <a href="https://perrielectrics.com">Perri Electrics website</a> I built with WordPress and Elementor.
+    Someone replacing an oven and someone arranging a rental safety audit need different
+    information from the same electrician. When I built the
+    <a href="https://perrielectrics.com">Perri Electrics website</a>, I used those jobs to
+    organise the service pages.
   </p>
 
-  <h2>Start with the information customers need</h2>
+  <h2>From a specific job to an enquiry</h2>
   <p>
-    The site brings together service descriptions, service areas and a way to enquire.
-    My electrical background helped me organise those details around the jobs a customer
-    is likely to ask about. Clear descriptions give visitors a better starting point for a quote.
+    The homepage groups appliance installations, residential electrical work and rental
+    safety audits. A customer can find ovens and cooktops under installation, check the
+    Melbourne service areas and use the contact page to ask about their particular job.
   </p>
 
   <h2>Make everyday editing manageable</h2>
   <p>
-    WordPress and Elementor let the owner update text and images without editing code.
-    That matters for a business website: service details and photos change, and routine
-    updates should be manageable after the site is handed over.
+    I used WordPress and Elementor so Perri can change a service description, swap a photo
+    or update the suburbs listed on the site. Those are changes the owner can make after handover.
   </p>
 
-  <h2>Keep the mobile experience straightforward</h2>
+  <h2>Finding the contact page on a phone</h2>
   <p>
-    On a phone, visitors need readable text, clear navigation and an easy route to the
-    contact form. Those basics take priority over extra effects that add weight or get
-    between a visitor and the information they came for.
-  </p>
-
-  <h2>Plan for life after launch</h2>
-  <p>
-    A WordPress site needs updates, backups and attention to account access. It also needs
-    content that stays accurate as the business changes. These are useful handover topics
-    for any small business website.
+    The opening section links to both Services and Contact. Someone who already knows what
+    needs installing can go straight to the enquiry. Someone comparing services can read on first.
   </p>
 
   <h2>Planning a trade website?</h2>
@@ -130,15 +122,14 @@ export const blogPosts: BlogPost[] = [
     date: '2024-01-20',
     author: 'Ricky',
     excerpt:
-      'How my electrical background and experience running a trade business inform the websites, apps and connected devices I build.',
+      'How quoting jobs, working on site and answering customer enquiries influenced the websites and software I built.',
     tags: ['electrician melbourne', 'web developer melbourne', 'dual trade', 'career'],
     published: true,
     content: `
 <div class="blog-content">
   <p class="lead">
-    I’m an A-Grade electrician and a web developer in Melbourne. Through
-    OakCodeAndTechSolutions, I work on electrical jobs and build websites, software and
-    connected devices. The projects vary, but they share a need for careful problem solving.
+    I’m an A-Grade electrician and a web developer in Melbourne. Preparing a quote or
+    writing up a job gave me plenty of ideas about what software could do for someone on site.
   </p>
 
   <h2>What electrical work taught me</h2>
@@ -149,20 +140,20 @@ export const blogPosts: BlogPost[] = [
     Those habits carry into development work.
   </p>
 
-  <h2>Understanding the business behind a website</h2>
+  <h2>What goes into an enquiry</h2>
   <p>
-    Running a trade business gave me experience with quoting, scheduling and customer
-    enquiries. When I build a website for a tradie, I can use that experience to ask better
-    questions about services and the details needed for a quote.
-    <a href="https://perrielectrics.com">Perri Electrics</a> is one example of that work.
+    When someone asks about an installation, the appliance, the property and the suburb
+    all affect the quote. That experience shapes how I organise trade websites. On the
+    <a href="/projects/perri-electrics">Perri Electrics website</a>, a customer can find
+    appliance installations, check the service area and contact the electrician.
   </p>
 
   <h2>Building tools for everyday work</h2>
   <p>
-    Apps can help with the tasks that sit around a job: preparing quotes, tracking progress
-    and keeping information together. My <a href="https://electricianapp.com.au">electrician
-    management app</a> brings quotes, tasks and site calculations into one tool.
-    Working in the trade gives me a practical starting point for those features.
+    I built an <a href="/projects/electrician-management-app">electrician management app</a>
+    to bring quotes, job tasks and site calculations together. Quoting a job gave me a concrete
+    question to design around: which details did I already have, and which would I need again
+    once I was on site?
   </p>
 
   <h2>Where hardware and software meet</h2>

@@ -1,7 +1,13 @@
-export interface PricingTier {
+import type { ProjectType } from './contact-form';
+
+interface PricingOffer {
+  id: string;
   name: string;
   price: string;
   priceNote?: string;
+}
+
+export interface PricingTier extends PricingOffer {
   subtitle: string;
   features: string[];
   highlighted?: boolean;
@@ -9,13 +15,12 @@ export interface PricingTier {
 
 export interface PricingPackageSection {
   id: string;
+  services: ProjectType[];
   badge: string;
   title: string;
   description: string;
   tiers: PricingTier[];
-  callout?: {
-    title: string;
-    description: string;
+  callout?: PricingOffer & {
     ctaLabel: string;
   };
   infoCards?: Array<{ title: string; items: string[] }>;
@@ -26,11 +31,9 @@ export interface ElectricalRate {
   rate: string;
 }
 
-export interface OtherServiceOffering {
-  name: string;
-  price: string;
+export interface OtherServiceOffering extends PricingOffer {
+  service: ProjectType;
   priceNote: string;
-  icon: 'camera' | 'palette' | 'shield' | 'database' | 'microchip';
   features: string[];
 }
 
@@ -44,12 +47,14 @@ export const pricingNavItems = [
 export const packageSections: PricingPackageSection[] = [
   {
     id: 'wordpress',
+    services: ['website'],
     badge: 'WordPress Development',
     title: 'WordPress Packages',
     description:
       'Packages for a single-page website, a growing business or a larger site with more features.',
     tiers: [
       {
+        id: 'wordpress-single-page',
         name: 'Single-page Website',
         price: '$1,200',
         subtitle: 'A simple online presence for your business',
@@ -63,6 +68,7 @@ export const packageSections: PricingPackageSection[] = [
         ],
       },
       {
+        id: 'wordpress-business',
         name: 'Business Website',
         price: '$2,800',
         subtitle: 'More pages, content and online selling',
@@ -78,36 +84,36 @@ export const packageSections: PricingPackageSection[] = [
         ],
       },
       {
+        id: 'wordpress-larger',
         name: 'Larger Website',
         price: '$5,500',
         subtitle: 'More content and custom functionality',
         features: [
           '10+ page WordPress site',
           'Fully custom theme',
-          'Advanced functionality',
           'E-commerce integration',
-          'Advanced security features',
-          'Performance improvements',
           '4-6 weeks delivery',
           '90 days support',
         ],
       },
     ],
     callout: {
-      title: 'Custom Solutions',
-      description:
-        'Need something beyond these packages? Custom WordPress solutions starting from $8,000 AUD.',
-      ctaLabel: 'Request Custom Quote',
+      id: 'wordpress-custom',
+      name: 'Custom WordPress build',
+      price: 'From $8,000',
+      ctaLabel: 'Request a custom quote',
     },
   },
   {
     id: 'custom-development',
+    services: ['custom_app', 'website'],
     badge: 'Custom Development',
     title: 'Custom Development Rates',
     description:
       'Hourly rates for fixes, new features and application development. The rate depends on the complexity and responsibilities of the project.',
     tiers: [
       {
+        id: 'development-small',
         name: 'Small Project',
         price: '$120',
         priceNote: 'per hour',
@@ -121,6 +127,7 @@ export const packageSections: PricingPackageSection[] = [
         ],
       },
       {
+        id: 'development-medium',
         name: 'Medium Project',
         price: '$140',
         priceNote: 'per hour',
@@ -135,6 +142,7 @@ export const packageSections: PricingPackageSection[] = [
         ],
       },
       {
+        id: 'development-large',
         name: 'Large Project',
         price: '$160',
         priceNote: 'per hour',
@@ -187,10 +195,11 @@ export const electricalServicesList = [
 
 export const otherServiceOfferings: OtherServiceOffering[] = [
   {
+    id: 'digital-marketing',
+    service: 'marketing',
     name: 'Digital Marketing',
     price: 'From $800',
     priceNote: 'per month',
-    icon: 'camera',
     features: [
       'Content planning',
       'Website copy',
@@ -199,10 +208,11 @@ export const otherServiceOfferings: OtherServiceOffering[] = [
     ],
   },
   {
+    id: 'cad-design',
+    service: 'design',
     name: '3D Design & CAD',
     price: 'From $90',
     priceNote: 'per hour',
-    icon: 'palette',
     features: [
       'Technical drawings',
       '3D modelling in Blender',
@@ -211,10 +221,11 @@ export const otherServiceOfferings: OtherServiceOffering[] = [
     ],
   },
   {
+    id: 'cybersecurity',
+    service: 'security',
     name: 'Cybersecurity',
     price: 'From $150',
     priceNote: 'per hour',
-    icon: 'shield',
     features: [
       'Website security reviews',
       'Scoped vulnerability testing',
@@ -223,17 +234,19 @@ export const otherServiceOfferings: OtherServiceOffering[] = [
     ],
   },
   {
+    id: 'it-setup',
+    service: 'it_setup',
     name: 'IT & Business Setup',
     price: 'From $120',
     priceNote: 'per hour',
-    icon: 'database',
     features: ['Email setup', 'Domain management', 'Server configuration', 'Business systems'],
   },
   {
+    id: 'embedded-systems',
+    service: 'embedded',
     name: 'Embedded Systems',
     price: 'From $100',
     priceNote: 'per hour',
-    icon: 'microchip',
     features: [
       'IoT solutions',
       'Raspberry Pi projects',
@@ -242,3 +255,32 @@ export const otherServiceOfferings: OtherServiceOffering[] = [
     ],
   },
 ];
+
+const pricingOffers = [
+  ...packageSections.flatMap(({ tiers, callout, services }) =>
+    [...tiers, ...(callout ? [callout] : [])].map((offer) => ({ offer, services }))
+  ),
+  ...otherServiceOfferings.map((offer) => ({ offer, services: [offer.service] })),
+];
+
+export function getPricingOffer(
+  id: string | null | undefined,
+  service: string
+): PricingOffer | undefined {
+  return pricingOffers.find(
+    ({ offer, services }) => offer.id === id && services.some((value) => value === service)
+  )?.offer;
+}
+
+export function offerPrice(offer: PricingOffer) {
+  return [offer.price, 'AUD', offer.priceNote].filter(Boolean).join(' ');
+}
+
+export function servicePricingHref(service: ProjectType, slug: string) {
+  if (service === 'electrical') return '/pricing#electrical';
+  if (slug === 'wordpress-developer-melbourne') return '/pricing#wordpress';
+  if (service === 'website') return '/pricing?service=website#custom-development';
+  if (service === 'custom_app') return '/pricing#custom-development';
+  const offering = otherServiceOfferings.find((offer) => offer.service === service);
+  return `/pricing#${offering?.id ?? 'other-services'}`;
+}

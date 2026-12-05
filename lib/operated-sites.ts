@@ -71,14 +71,6 @@ export const operatedSites: OperatedSite[] = [
     publicationDescription:
       'An Australian guide to granny flat costs, planning considerations and builder listings.',
   },
-  {
-    name: 'Modern Home Tech',
-    url: 'https://modernhome.cloud',
-    stack: 'WordPress, PHP',
-    portfolioDescription: 'Curated smart home product guides with reviews and comparison tools.',
-    publicationDescription:
-      'Smart home guides focused on compatibility, privacy, and total cost of ownership in Australia.',
-  },
 ];
 
 export const operatedPublications: Publication[] = operatedSites.map((site) => ({

@@ -21,7 +21,7 @@ export const portfolioStops = [
     id: 'electrician-management-app',
     location: 'Dining table',
     title: 'See software for the trade',
-    description: 'Discover the app I built for electricians to manage work on site.',
+    description: 'Read about my original job-management app and try the electrical calculators on Smythy.',
   },
   {
     id: 'zegamame-pokedex',

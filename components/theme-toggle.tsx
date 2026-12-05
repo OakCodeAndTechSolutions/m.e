@@ -25,7 +25,7 @@ export function ThemeOptions() {
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-medium text-muted-foreground">Appearance</legend>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 gap-2 [@media(min-width:17em)]:grid-cols-3">
         {appearance.map(({ value, label, icon: Icon }) => (
           <button
             key={value}

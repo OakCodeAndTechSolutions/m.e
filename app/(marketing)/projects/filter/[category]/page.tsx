@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import { generateSeoMetadata } from '@/components/seo/Seo';
-import { BASE_URL } from '@/lib/site';
+import { BASE_URL, ELECTRICAL_CREDENTIALS } from '@/lib/site';
 import { categories, ProjectArchive, ProjectFilters } from '../../ProjectsGrid';
 
 const filters = categories.filter(({ key }) => key !== 'all');
@@ -21,7 +21,15 @@ async function currentFilter(params: PageProps['params']) {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { label } = await currentFilter(params);
+  const { key, label } = await currentFilter(params);
+  if (key === 'electrical') {
+    return generateSeoMetadata({
+      title: 'Electrical Trade Experience in Melbourne | Ricky Oakley',
+      description:
+        'Ricky Oakley’s experience as an A-Grade electrician across Melbourne homes, commercial fit-outs and industrial sites, from appliance circuits to three-phase power.',
+      canonical: `${BASE_URL}/projects/filter/electrical`,
+    });
+  }
   return generateSeoMetadata({
     title: `${label} | Ricky Oakley’s Portfolio`,
     description: `Explore ${label.toLowerCase()} in Ricky Oakley’s Melbourne portfolio.`,
@@ -57,9 +65,10 @@ export default async function WorkCategoryPage({ params }: PageProps) {
         <div className="mt-8 max-w-3xl sm:mt-12">
           <h2 className="font-display text-2xl font-semibold sm:text-3xl">My trade experience</h2>
           <p className="mt-3 text-muted-foreground">
-            I’m Ricky Oakley. I’ve worked as an A-Grade electrician in Melbourne homes, on
-            commercial fit-outs and on industrial sites.
+            I’m Ricky Oakley, an A-Grade electrician and registered electrical contractor.
+            I’ve worked in Melbourne homes, on commercial fit-outs and on industrial sites.
           </p>
+          <p className="mt-2 text-sm font-medium">{ELECTRICAL_CREDENTIALS}</p>
           <dl className="my-6 divide-y border-y">
             {tradeExperience.map(([title, description]) => (
               <div key={title} className="py-5 sm:grid sm:grid-cols-[12rem_1fr] sm:gap-6">

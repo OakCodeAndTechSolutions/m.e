@@ -80,6 +80,7 @@ export function ExposedWallWiring() {
     const connection = installation.appliance && APPLIANCE_CONNECTIONS[installation.appliance];
     return {
       outlet: connection ? new Vector3(...connection.outlet) : null,
+      applianceView: connection ? installation.view.stand : null,
       // Appliance endpoints already have a physical plate and gland. A marker would enclose the plug.
       endpoints: installation.endpoints.filter(
         (p) =>
@@ -100,11 +101,14 @@ export function ExposedWallWiring() {
   }, [traceCircuit]);
   useFrame(({ camera }) => {
     if (highlights.current) {
-      // Inside a cupboard the real connector and cord fill the frame; a line over the face
-      // looks like a second wire. Restore the through-wall overlay as soon as we leave.
+      // Keep cabinet inspections and the appliance handle view clear of the x-ray overlay.
+      const aisle = hiddenRun?.applianceView;
+      const inspectingAppliance =
+        aisle && Math.hypot(camera.position.x - aisle[0], camera.position.z - aisle[1]) < 0.75;
       highlights.current.visible =
-        !hiddenRun?.outlet ||
-        camera.position.distanceToSquared(hiddenRun.outlet) > CABINET_INSPECTION_DISTANCE ** 2;
+        !inspectingAppliance &&
+        (!hiddenRun?.outlet ||
+          camera.position.distanceToSquared(hiddenRun.outlet) > CABINET_INSPECTION_DISTANCE ** 2);
     }
   });
   const materials = useCableMaterials();
@@ -201,7 +205,7 @@ export function ExposedWallWiring() {
             dashed={!flex && !plug}
             dashSize={0.085}
             gapSize={0.039}
-            depthTest={false}
+            depthTest={flex || plug}
             depthWrite={false}
             renderOrder={25}
             transparent

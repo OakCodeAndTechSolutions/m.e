@@ -46,8 +46,16 @@ export const HOUSE_GLB = {
   'window-joinery': house('window-joinery', 4),
 } as const;
 
+export const diningModelPaths: string[] = [
+  HOUSE_GLB['potted-plant'],
+  HOUSE_GLB['dining-table'],
+  HOUSE_GLB['dining-chair'],
+];
+
 export function preloadRoomModelPaths(): string[] {
-  return [...Object.values(ROOM_GLB), ...Object.values(HOUSE_GLB)];
+  return [...Object.values(ROOM_GLB), ...Object.values(HOUSE_GLB)].filter(
+    (path) => !diningModelPaths.includes(path)
+  );
 }
 
 /** Poly Haven and ambientCG CC0 materials. */

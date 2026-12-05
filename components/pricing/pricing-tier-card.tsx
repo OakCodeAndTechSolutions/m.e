@@ -1,14 +1,15 @@
-import Link from 'next/link';
+import type { ProjectType } from '@/lib/contact-form';
+import { TierQuoteLink } from './tier-quote-link';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { PricingTier } from '@/lib/pricing-data';
 
 interface PricingTierCardProps {
   tier: PricingTier;
-  quoteHref: string;
+  services: ProjectType[];
 }
 
-export function PricingTierCard({ tier, quoteHref }: PricingTierCardProps) {
+export function PricingTierCard({ tier, services }: PricingTierCardProps) {
   return (
     <article className="flex h-full min-w-0 flex-col rounded-2xl border border-border bg-card p-4 sm:p-5 lg:p-6">
       <h3 className="font-display text-xl font-semibold">{tier.name}</h3>
@@ -30,9 +31,13 @@ export function PricingTierCard({ tier, quoteHref }: PricingTierCardProps) {
         variant={tier.highlighted ? 'default' : 'outline'}
         className="w-full justify-between"
       >
-        <Link href={quoteHref} aria-label={`Request a quote for ${tier.name}`}>
+        <TierQuoteLink
+          services={services}
+          offerId={tier.id}
+          aria-label={`Request a quote for ${tier.name}`}
+        >
           Request a quote <ArrowUpRight aria-hidden />
-        </Link>
+        </TierQuoteLink>
       </Button>
     </article>
   );

@@ -1,17 +1,27 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, RotateCcw, RotateCw } from 'lucide-react';
 import { useCoarsePointer } from '@/lib/hooks';
 import { analogFromDelta } from './player-motion';
-import { useGameInput } from './GameInputContext';
+import { useGameInput, type MovementStep } from './GameInputContext';
 
 type Props = {
   visible: boolean;
+  movementButtons: boolean;
 };
 
-export function MobileControls({ visible }: Props) {
+const steps = [
+  { step: 'turnLeft', label: 'Turn left', Icon: RotateCcw },
+  { step: 'forward', label: 'Step forward', Icon: ArrowUp },
+  { step: 'back', label: 'Step back', Icon: ArrowDown },
+  { step: 'turnRight', label: 'Turn right', Icon: RotateCw },
+] as const satisfies ReadonlyArray<{ step: MovementStep; label: string; Icon: typeof ArrowUp }>;
+
+export function MobileControls({ visible, movementButtons }: Props) {
   const { coarse } = useCoarsePointer();
-  const { mobileKeys: mobileKeysRef } = useGameInput();
+  const { mobileKeys: mobileKeysRef, takeStep } = useGameInput();
+  const [position, setPosition] = useState('');
   const knobRef = useRef<HTMLDivElement>(null);
   const pointerId = useRef<number | null>(null);
   const origin = useRef({ x: 0, y: 0, radius: 42 });
@@ -45,7 +55,33 @@ export function MobileControls({ visible }: Props) {
     };
   }, [visible, mobileKeysRef]);
 
-  if (!visible || !coarse) return null;
+  if (!visible) return null;
+  if (movementButtons) {
+    return (
+      <div
+        role="group"
+        aria-label="Movement controls"
+        className="absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-[max(0.5rem,env(safe-area-inset-left))] z-40 flex max-w-[calc(100%-1rem)] flex-wrap gap-1 rounded-lg bg-black/80 p-1 text-white"
+      >
+        {steps.map(({ step, label, Icon }) => (
+          <button
+            type="button"
+            key={step}
+            aria-label={label}
+            title={label}
+            className="flex size-11 touch-manipulation items-center justify-center rounded-md border border-white/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            onClick={() => setPosition(takeStep(step))}
+          >
+            <Icon size={18} aria-hidden />
+          </button>
+        ))}
+        <span className="sr-only" role="status">
+          {position}
+        </span>
+      </div>
+    );
+  }
+  if (!coarse) return null;
 
   const resetKnob = () => {
     if (knobRef.current) {

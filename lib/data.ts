@@ -25,13 +25,13 @@ export const projects: Project[] = [
   {
     title: 'Electrician Management App',
     description:
-      'A job management app for electricians with quotes, tasks and site calculations. Built with Vue, Nuxt and a Django backend.',
+      'I built the original job-management app with Vue, Nuxt and Django. Its public site now opens Smythy’s electrical calculators.',
     image: PROJECT_IMAGE_PLACEHOLDER,
     links: [
       {
         type: 'external',
-        label: 'Visit Site',
-        url: 'https://electricianapp.com.au',
+        label: 'Try the electrical calculators',
+        url: 'https://smythy.app/',
         nofollow: true,
       },
     ],
@@ -55,7 +55,7 @@ export const projects: Project[] = [
   {
     title: 'Reaching Out In The Inner West',
     description:
-      'A WordPress website for a Melbourne non-profit, bringing together donation information, event schedules and ways to volunteer.',
+      'A WordPress site for a Footscray food relief charity. Visitors can find meal service times, donate food or funds and volunteer.',
     image: PROJECT_IMAGE_PLACEHOLDER,
     links: [
       {
@@ -79,11 +79,9 @@ export const projects: Project[] = [
   {
     title: 'Electrovision Australia',
     description:
-      'A WordPress website for an electrical contractor, with service information and forms for quote requests.',
+      'I built this WordPress site for an electrical contractor to describe its services and collect quote requests.',
     image: PROJECT_IMAGE_PLACEHOLDER,
-    links: [
-      { type: 'external', label: 'Visit Site', url: 'https://electrovisionaustralia.com.au' },
-    ],
+    links: [],
     technologies: ['WordPress'],
     category: 'web',
   },
@@ -108,7 +106,7 @@ export const projects: Project[] = [
   {
     title: 'Max Trans Portable Homes',
     description:
-      'A WordPress website for a portable homes business, with product specifications, a gallery and enquiry forms.',
+      'A WordPress website for MaxTrans. Visitors can compare granny flat kits, view their specifications and enquire about a build.',
     image: PROJECT_IMAGE_PLACEHOLDER,
     links: [
       { type: 'external', label: 'Visit Site', url: 'https://maxtrans.com.au', nofollow: true },
@@ -141,10 +139,10 @@ export const projects: Project[] = [
   {
     title: 'Grow-y',
     description:
-      'A gardening app in development for tracking plants, organising care reminders and following growth over time.',
+      'A browser game where a garden grows in real time. Choose a seed, water and feed the plant, then harvest it when it’s ready.',
     image: PROJECT_IMAGE_PLACEHOLDER,
-    links: [{ type: 'external', label: 'In Progress', url: 'https://growy.xyz' }],
-    technologies: ['React', 'Tailwind CSS', 'JavaScript', 'Vercel'],
+    links: [{ type: 'external', label: 'Play Grow-y', url: 'https://www.growy.xyz/' }],
+    technologies: ['Next.js', 'React'],
     category: 'software',
   },
   ...operatedSiteProjects(),

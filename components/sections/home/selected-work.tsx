@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { featuredProjects } from '@/lib/portfolio-projects';
+import { ElectricalExperienceCard } from '@/components/sections/electrical-experience-card';
 import { cn } from '@/lib/utils';
 
 export default function SelectedWork() {
@@ -21,12 +22,6 @@ export default function SelectedWork() {
           </h2>
           <div className="flex flex-wrap items-center gap-x-5">
             <Link
-              href="/projects/filter/electrical"
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
-            >
-              Electrical work
-            </Link>
-            <Link
               href="/projects/filter/software"
               className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
             >
@@ -41,7 +36,8 @@ export default function SelectedWork() {
             </Link>
           </div>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <div className="grid gap-5 sm:grid-cols-2 lg:gap-6">
+          <ElectricalExperienceCard heading="h3" />
           {featuredProjects.map((project, index) => (
             <Link
               href={`/projects/${project.slug}`}
@@ -61,7 +57,7 @@ export default function SelectedWork() {
                   src={project.image.src}
                   alt=""
                   fill
-                  sizes={`(min-width: 1024px) 32vw, (min-width: 640px) 48vw, ${index === 0 ? '92vw' : '26vw'}`}
+                  sizes={`(min-width: 1280px) 610px, (min-width: 640px) 48vw, ${index === 0 ? '92vw' : '26vw'}`}
                   className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.035]"
                 />
               </div>

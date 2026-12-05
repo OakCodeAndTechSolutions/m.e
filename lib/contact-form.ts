@@ -1,9 +1,12 @@
+import { getPricingOffer, offerPrice } from './pricing-data';
+
 export interface ContactFormData {
   name: string;
   email: string;
   message: string;
   project_type: string;
   urgency: string;
+  offerId?: string;
 }
 
 export const CONTACT_FORM_STEPS = ['Service', 'Your details', 'The job'] as const;
@@ -22,8 +25,10 @@ export const PROJECT_TYPES = [
 
 export type ProjectType = (typeof PROJECT_TYPES)[number]['value'];
 
-export function contactHref(service: ProjectType) {
-  return `/contact?service=${service}`;
+export function contactHref(service: ProjectType, offerId?: string) {
+  const query = new URLSearchParams({ service });
+  if (offerId) query.set('offer', offerId);
+  return `/contact?${query.toString()}`;
 }
 
 export const RATE_LIMIT_MS = 5 * 60 * 1000;
@@ -115,12 +120,19 @@ export async function submitContactForm(data: ContactFormData): Promise<void> {
       name: data.name.trim(),
       email: data.email.trim(),
       project_type: data.project_type,
-      message: `[Urgency: ${data.urgency}]\n\n${data.message}`,
+      message: contactMessage(data),
       time: new Date().toLocaleString(),
       recaptcha_token: token,
     },
     process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!
   );
+}
+
+export function contactMessage(data: ContactFormData): string {
+  const offer = getPricingOffer(data.offerId, data.project_type);
+  const details = [`[Urgency: ${data.urgency}]`];
+  if (offer) details.push(`[Selected offer: ${offer.name} · ${offerPrice(offer)}]`);
+  return `${details.join('\n')}\n\n${data.message}`;
 }
 
 export const emptyContactFormData: ContactFormData = {

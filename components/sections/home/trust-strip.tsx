@@ -1,10 +1,11 @@
 import { Shield, MapPin, Award } from 'lucide-react';
+import { ELECTRICAL_CREDENTIALS } from '@/lib/site';
 
 const items = [
   {
     icon: Award,
-    title: 'A-Grade licensed',
-    description: 'Licensed electrician for residential, commercial and industrial work.',
+    title: 'Electrical credentials',
+    description: ELECTRICAL_CREDENTIALS,
   },
   {
     icon: MapPin,

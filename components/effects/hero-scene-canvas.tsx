@@ -12,7 +12,8 @@ import { LearningHud } from './switchboard/learning-room/LearningHud';
 import { LearningScene } from './switchboard/learning-room/LearningScene';
 import { MobileControls } from './switchboard/learning-room/MobileControls';
 import { ShockOverlay } from './switchboard/learning-room/ShockOverlay';
-import { preloadRoomModelPaths } from './switchboard/learning-room/room-assets';
+import { diningModelPaths, preloadRoomModelPaths } from './switchboard/learning-room/room-assets';
+import { DiningFurnishings } from './switchboard/learning-room/FinishedInterior';
 import { preloadKeptGltf } from './switchboard/learning-room/useKeptGltf';
 import { IDLE_CAMERA, ROOM } from './switchboard/learning-room/room-layout';
 import { RoomPostFx } from './switchboard/learning-room/RoomPostFx';
@@ -45,11 +46,13 @@ interface HeroSceneCanvasProps extends RoomPortfolioControls {
 function RoomLoadingOverlay({
   sceneReady,
   showStatus,
+  onStartRendering,
   onReveal,
 }: {
   sceneReady: boolean;
   /** The preview's poster already stands in; progress only matters once someone has entered. */
   showStatus: boolean;
+  onStartRendering: () => void;
   onReveal: () => void;
 }) {
   const { active, progress } = useProgress();
@@ -59,9 +62,12 @@ function RoomLoadingOverlay({
   useEffect(() => {
     if (revealed || !sceneReady || active) return;
     // Loaders go briefly idle between files; wait for a quiet moment before revealing.
-    const timer = window.setTimeout(() => setRevealed(true), 350);
+    const timer = window.setTimeout(() => {
+      onStartRendering();
+      setRevealed(true);
+    }, 350);
     return () => window.clearTimeout(timer);
-  }, [revealed, sceneReady, active]);
+  }, [revealed, sceneReady, active, onStartRendering]);
 
   useEffect(() => {
     if (!revealed) return;
@@ -107,7 +113,7 @@ function LearningCanvasScene({
   onReady,
   onDprChange,
   enhancedEffects,
-  contactReady,
+  revealed,
   portfolioStop,
   portfolioPaused,
   timeOfDay,
@@ -118,7 +124,7 @@ function LearningCanvasScene({
   onReady: () => void;
   onDprChange: (dpr: number) => void;
   enhancedEffects: boolean;
-  contactReady: boolean;
+  revealed: boolean;
   markerElements?: PortfolioMarkerRefs;
 } & Pick<RoomPortfolioControls, 'portfolioStop' | 'portfolioPaused' | 'timeOfDay'>) {
   return (
@@ -134,18 +140,21 @@ function LearningCanvasScene({
         timeOfDay={timeOfDay}
         markerElements={markerElements}
       />
-      {contactReady && (
-        <ContactShadows
-          position={CONTACT_CENTRE}
-          scale={CONTACT_AREA}
-          opacity={0.43}
-          color="#2b251e"
-          far={0.72}
-          resolution={512}
-          blur={1.9}
-          frames={1}
-          smooth={false}
-        />
+      {revealed && (
+        <Suspense fallback={null}>
+          <DiningFurnishings />
+          <ContactShadows
+            position={CONTACT_CENTRE}
+            scale={CONTACT_AREA}
+            opacity={0.43}
+            color="#2b251e"
+            far={0.72}
+            resolution={512}
+            blur={1.9}
+            frames={1}
+            smooth={false}
+          />
+        </Suspense>
       )}
       {enhancedEffects && <RoomPostFx />}
     </>
@@ -159,15 +168,21 @@ export default function HeroSceneCanvas({
   portfolioPaused = false,
   portfolioStop,
   onPortfolioStop,
+  movementButtons = false,
   timeOfDay,
 }: HeroSceneCanvasProps) {
   const [ready, setReady] = useState(false);
+  const [rendering, setRendering] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const markerElements: PortfolioMarkerRefs = useRef({});
   const [compact] = useState(() => window.matchMedia(COARSE_POINTER_QUERY).matches);
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio, compact ? 1 : 1.25));
   const onReady = useCallback(() => setReady(true), []);
+  const onStartRendering = useCallback(() => setRendering(true), []);
   const onReveal = useCallback(() => setRevealed(true), []);
+  useEffect(() => {
+    if (revealed) diningModelPaths.forEach(preloadKeptGltf);
+  }, [revealed]);
   const inputEnabled = controlsEnabled && !portfolioPaused;
   return (
     <SwitchboardProvider>
@@ -181,7 +196,7 @@ export default function HeroSceneCanvas({
           }}
           dpr={dpr}
           frameloop={
-            !active
+            !active || !rendering
               ? 'never'
               : controlsEnabled && (!portfolioPaused || !revealed)
                 ? 'always'
@@ -223,7 +238,7 @@ export default function HeroSceneCanvas({
               onReady={onReady}
               onDprChange={setDpr}
               enhancedEffects={!compact && dpr >= 1}
-              contactReady={revealed}
+              revealed={revealed}
               portfolioStop={portfolioStop}
               portfolioPaused={portfolioPaused}
               timeOfDay={timeOfDay}
@@ -231,7 +246,12 @@ export default function HeroSceneCanvas({
             />
           </Suspense>
         </Canvas>
-        <RoomLoadingOverlay sceneReady={ready} showStatus={controlsEnabled} onReveal={onReveal} />
+        <RoomLoadingOverlay
+          sceneReady={ready}
+          showStatus={controlsEnabled}
+          onStartRendering={onStartRendering}
+          onReveal={onReveal}
+        />
         {controlsEnabled && revealed && onPortfolioStop && (
           <RoomPortfolioMarkers
             active={!portfolioPaused}
@@ -240,7 +260,7 @@ export default function HeroSceneCanvas({
           />
         )}
         <LearningHud visible={inputEnabled && revealed} />
-        <MobileControls visible={inputEnabled && revealed} />
+        <MobileControls visible={inputEnabled && revealed} movementButtons={movementButtons} />
         <CoverLicensePrompt />
         <ShockOverlay />
       </GameInputProvider>

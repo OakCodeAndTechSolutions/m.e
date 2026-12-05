@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { projects, type Project } from '@/lib/data';
 import { operatedSites } from '@/lib/operated-sites';
 import { featuredProjects } from '@/lib/portfolio-projects';
@@ -87,34 +88,44 @@ export function ProjectArchive({ category = 'all' }: { category?: Category }) {
   const archive = additionalProjects.filter((project) =>
     matchesCategory(category, project.category)
   );
-  const selected = featuredProjects.filter((project) =>
-    matchesCategory(category, project.categoryKey)
-  );
+  // On the unfiltered page these projects appear once in the featured grid above.
+  const selected = featuredProjects.filter((project) => category === project.categoryKey);
   return (
     <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-      {category === 'all' && (
-        <article className={archiveCard}>
-          <h3 className="text-xl font-bold">Electrical work</h3>
-          <p className="mt-2 flex-1 text-sm text-muted-foreground">
-            My work as an A-Grade electrician in Melbourne homes, commercial fit-outs and industrial
-            premises.
-          </p>
-          <Link href="/projects/filter/electrical" className={`mt-3 ${archiveLink}`}>
-            View electrical work <ArrowRight aria-hidden className="h-4 w-4" />
-          </Link>
-        </article>
-      )}
       {selected.map((project) => (
         <article key={project.slug} className={archiveCard}>
+          <Image
+            src={project.image.src}
+            alt={project.image.alt}
+            width={project.image.width}
+            height={project.image.height}
+            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+            className="mb-4 aspect-video w-full rounded-lg border object-cover object-top"
+          />
           <h3 className="text-xl font-bold">{project.title}</h3>
           <p className="mt-2 flex-1 text-sm text-muted-foreground">{project.summary}</p>
-          <Link
-            href={`/projects/${project.slug}`}
-            aria-label={`Read the project story for ${project.title}`}
-            className={`mt-3 ${archiveLink}`}
-          >
-            Read the project story <ArrowRight aria-hidden className="h-4 w-4" />
-          </Link>
+          <div className="mt-3 flex flex-wrap gap-x-5">
+            <Link
+              href={`/projects/${project.slug}`}
+              aria-label={`Read the build for ${project.title}`}
+              className={archiveLink}
+            >
+              Read the build <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
+            {project.links[0]?.external && (
+              <a
+                href={project.links[0].href}
+                className={archiveLink}
+                target="_blank"
+                rel={
+                  project.links[0].nofollow ? 'noopener noreferrer nofollow' : 'noopener noreferrer'
+                }
+              >
+                {project.links[0].label} <ArrowUpRight aria-hidden className="h-4 w-4" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+          </div>
         </article>
       ))}
       {archive.map((project) => (

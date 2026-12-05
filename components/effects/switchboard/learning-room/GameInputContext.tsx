@@ -29,6 +29,9 @@ export type MobileKeys = {
   stickY: number;
 };
 
+export type MovementStep = 'forward' | 'back' | 'turnLeft' | 'turnRight';
+type StepHandler = (step: MovementStep) => string;
+
 export type GameInputApi = {
   traceCircuit: string;
   setTraceCircuit: (id: string) => void;
@@ -42,6 +45,8 @@ export type GameInputApi = {
   play: RoomPlayState;
   dispatchRoom: React.Dispatch<RoomPlayAction>;
   mobileKeys: React.RefObject<MobileKeys>;
+  takeStep: StepHandler;
+  registerStepHandler: (handler: StepHandler) => () => void;
   stunUntil: React.RefObject<number>;
   setStunned: (ms: number) => void;
   isStunned: () => boolean;
@@ -80,6 +85,14 @@ export function GameInputProvider({ children }: { children: ReactNode }) {
   const shownPointerHint = useRef<string | null>(null);
   const [play, dispatchRoom] = useReducer(roomPlayReducer, INITIAL_ROOM_PLAY);
   const mobileKeys = useRef<MobileKeys>(defaultKeys());
+  const stepHandler = useRef<StepHandler | null>(null);
+  const takeStep = useCallback<StepHandler>((step) => stepHandler.current?.(step) ?? '', []);
+  const registerStepHandler = useCallback((handler: StepHandler) => {
+    stepHandler.current = handler;
+    return () => {
+      if (stepHandler.current === handler) stepHandler.current = null;
+    };
+  }, []);
   const stunUntil = useRef(0);
   const [actionPrompt, setActionPrompt] = useState<string | null>(null);
   const [nearBoard, setNearBoard] = useState(false);
@@ -118,6 +131,8 @@ export function GameInputProvider({ children }: { children: ReactNode }) {
       play,
       dispatchRoom,
       mobileKeys,
+      takeStep,
+      registerStepHandler,
       stunUntil,
       setStunned,
       isStunned,
@@ -130,6 +145,8 @@ export function GameInputProvider({ children }: { children: ReactNode }) {
       circuitVisit,
       visitCircuit,
       play,
+      takeStep,
+      registerStepHandler,
       setStunned,
       isStunned,
       setPointerHint,

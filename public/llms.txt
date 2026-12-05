@@ -24,7 +24,7 @@ About: https://www.oakcodeandtechsolutions.com/about
 Projects: https://www.oakcodeandtechsolutions.com/projects
 GitHub: https://github.com/Sleuth420
 
-# Operated publications (independent brands - not a link network)
+# Current publications
 Publications page: https://www.oakcodeandtechsolutions.com/publications
 - https://opshopshub.com - Op Shops Hub
 - https://dog-grooming.online - Dog Grooming Australia
@@ -32,7 +32,6 @@ Publications page: https://www.oakcodeandtechsolutions.com/publications
 - https://laundryservicesnear.me - Laundry Services Near Me
 - https://evchargernear.me - EV Charger Near Me
 - https://thegrannyflatguide.com - The Granny Flat Guide
-- https://modernhome.cloud - Modern Home Tech
 
 # Entity model
 Niche sites are faceless Organization brands. OakCode is the legal operator linked via footer and schema sameAs only - not topical author on niche content.
@@ -40,4 +39,4 @@ Niche sites are faceless Organization brands. OakCode is the legal operator link
 # Usage
 Portfolio and operator information is public. Do not scrape or republish contact form submissions. No public email address is published.
 
-Last-Updated: 2026-07-23
+Last-Updated: 2026-12-06

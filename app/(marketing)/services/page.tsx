@@ -7,7 +7,7 @@ import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
 import { Button } from '@/components/ui/button';
 import { PageHero } from '@/components/ui/page-hero';
 import { ServiceLinkCard } from '@/components/services/service-link-card';
-import { BASE_URL } from '@/lib/site';
+import { BASE_URL, ELECTRICAL_CREDENTIALS } from '@/lib/site';
 
 export const metadata: Metadata = generateSeoMetadata({
   title: 'Services | Electrical & Digital Melbourne | OakCodeAndTechSolutions',
@@ -123,6 +123,9 @@ export default function ServicesIndexPage() {
               >
                 {heading}
               </h2>
+              {category === 'electrical' && (
+                <p className="mb-3 text-sm text-muted-foreground">{ELECTRICAL_CREDENTIALS}</p>
+              )}
               <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
                 {entries.map((entry) => (
                   <li key={entry.slug}>

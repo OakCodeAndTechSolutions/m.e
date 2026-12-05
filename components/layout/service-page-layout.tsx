@@ -4,7 +4,9 @@ import { Button } from '@/components/ui/button';
 import { PageHero } from '@/components/ui/page-hero';
 import { ServiceLinkCard } from '@/components/services/service-link-card';
 import { contactHref, type ProjectType } from '@/lib/contact-form';
+import { servicePricingHref } from '@/lib/pricing-data';
 import type { ServicePageData } from '@/lib/services';
+import { ELECTRICAL_CREDENTIALS } from '@/lib/site';
 
 interface ServicePageLayoutProps {
   serviceData: ServicePageData;
@@ -46,20 +48,15 @@ function CheckList({ items }: { items: string[] }) {
 
 export function ServicePageLayout({ serviceData, relatedServices }: ServicePageLayoutProps) {
   const { content, location, category, slug } = serviceData;
-  const paragraphs = content.paragraphs ?? [];
-  const commonJobs = content.commonJobs ?? [];
+  const paragraphs = content.paragraphs;
+  const commonJobs = content.commonJobs;
   const faqs = content.faqs ?? [];
   const proofItems = content.proofItems ?? [];
-  const quoteHref = contactHref(additionalTypes[slug] ?? includedTypes[category]);
-  const pricingSection =
-    category === 'electrical'
-      ? 'electrical'
-      : slug === 'wordpress-developer-melbourne'
-        ? 'wordpress'
-        : category === 'web-dev' || category === 'app-dev'
-          ? 'custom-development'
-          : 'other-services';
-  const pricingHref = `/pricing#${pricingSection}`;
+  const proofHeading = content.proofHeading ?? 'Related work';
+  const jobsHeading = category === 'electrical' ? 'Common electrical jobs' : 'Project scope';
+  const service = additionalTypes[slug] ?? includedTypes[category];
+  const quoteHref = contactHref(service);
+  const pricingHref = servicePricingHref(service, slug);
 
   return (
     <>
@@ -67,6 +64,9 @@ export function ServicePageLayout({ serviceData, relatedServices }: ServicePageL
         title={location ? `${content.heading} in ${location}` : content.heading}
         description={content.intro}
       >
+        {category === 'electrical' && (
+          <p className="mt-3 text-sm font-medium">{ELECTRICAL_CREDENTIALS}</p>
+        )}
         <div className="mt-5 flex flex-wrap gap-2 sm:mt-7">
           <Button asChild className="flex-1 sm:flex-none">
             <Link href={quoteHref}>
@@ -84,26 +84,18 @@ export function ServicePageLayout({ serviceData, relatedServices }: ServicePageL
           aria-label="On this page"
           className="flex flex-wrap items-center gap-x-4 border-b border-border py-2 text-sm"
         >
-          {commonJobs.length > 0 && (
-            <a
-              className="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
-              href="#common-jobs"
-            >
-              Common jobs
-            </a>
-          )}
           <a
             className="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
-            href="#what-i-offer"
+            href="#common-jobs"
           >
-            What I offer
+            {jobsHeading}
           </a>
           {proofItems.length > 0 && (
             <a
               className="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
               href="#examples"
             >
-              Examples and advice
+              {proofHeading}
             </a>
           )}
           {faqs.length > 0 && (
@@ -116,61 +108,40 @@ export function ServicePageLayout({ serviceData, relatedServices }: ServicePageL
           )}
         </nav>
 
-        {(commonJobs.length > 0 || paragraphs.length > 0 || content.proofLink) && (
-          <div className="grid gap-6 border-b border-border py-7 sm:py-10 md:grid-cols-2 md:gap-8">
-            {(paragraphs.length > 0 || content.proofLink) && (
-              <section
-                aria-labelledby="service-overview"
-                className={commonJobs.length === 0 ? 'md:col-span-2' : ''}
-              >
-                <h2 id="service-overview" className={sectionTitle}>
-                  About this service
-                </h2>
-                <div className="max-w-prose space-y-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  {paragraphs.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
-                </div>
-                {content.proofLink && (
-                  <Link
-                    href={content.proofLink.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-                  >
-                    {content.proofLink.label} <ArrowUpRight size={16} aria-hidden />
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </Link>
-                )}
-              </section>
-            )}
-            {commonJobs.length > 0 && (
-              <section
-                id="common-jobs"
-                aria-labelledby="common-jobs-title"
-                className="rounded-2xl border border-border bg-surface-1 p-4 sm:p-5"
-              >
-                <h2 id="common-jobs-title" className={sectionTitle}>
-                  Common jobs
-                </h2>
-                <CheckList items={commonJobs} />
-              </section>
-            )}
-          </div>
-        )}
-
-        <div className="grid gap-6 border-b border-border py-7 sm:py-10 md:grid-cols-2 md:gap-8">
-          <section id="what-i-offer" aria-labelledby="what-i-offer-title">
-            <h2 id="what-i-offer-title" className={sectionTitle}>
-              What I offer
+        <div
+          id="what-i-offer"
+          className="grid gap-6 border-b border-border py-7 sm:py-10 md:grid-cols-2 md:gap-8"
+        >
+          <section aria-labelledby="service-overview">
+            <h2 id="service-overview" className={sectionTitle}>
+              {content.overviewHeading}
             </h2>
-            <CheckList items={content.features} />
+            <div className="max-w-prose space-y-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+            {content.proofLink && (
+              <Link
+                href={content.proofLink.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+              >
+                {content.proofLink.label} <ArrowUpRight size={16} aria-hidden />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </Link>
+            )}
           </section>
-          <section aria-labelledby="why-work-with-me">
-            <h2 id="why-work-with-me" className={sectionTitle}>
-              Why work with me
+          <section
+            id="common-jobs"
+            aria-labelledby="common-jobs-title"
+            className="rounded-2xl border border-border bg-surface-1 p-4 sm:p-5"
+          >
+            <h2 id="common-jobs-title" className={sectionTitle}>
+              {jobsHeading}
             </h2>
-            <CheckList items={content.benefits} />
+            <CheckList items={commonJobs} />
           </section>
         </div>
 
@@ -181,7 +152,7 @@ export function ServicePageLayout({ serviceData, relatedServices }: ServicePageL
             className="border-b border-border py-7 sm:py-10"
           >
             <h2 id="service-examples-title" className={sectionTitle}>
-              {content.proofHeading ?? 'Examples and advice'}
+              {proofHeading}
             </h2>
             <ul className="grid gap-2.5 sm:grid-cols-2">
               {proofItems.map((item) => {

@@ -9,7 +9,7 @@ import { BASE_URL } from '@/lib/site';
 export const metadata: Metadata = generateSeoMetadata({
   title: 'Publications | Independent Australian directories & guides | OakCodeAndTechSolutions',
   description:
-    'Australian directories and guides built and maintained by OakCodeAndTechSolutions, covering local services, shopping, housing and home technology.',
+    'Australian directories and guides built by Ricky Oakley, covering op shops, local services, EV charging and granny flats.',
   type: 'website',
   canonical: `${BASE_URL}/publications`,
 });
@@ -47,8 +47,8 @@ export default function PublicationsPage() {
             Publications
           </h1>
           <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Australian directories and guides I build and maintain. Find local services and research
-            housing, charging and home technology.
+            I build directories for finding local services, from op shops to public EV chargers.
+            I also publish The Granny Flat Guide for people comparing costs and suppliers.
           </p>
         </header>
         <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">
@@ -75,6 +75,9 @@ export default function PublicationsPage() {
             </li>
           ))}
         </ul>
+        <p className="mt-6 max-w-prose text-sm leading-relaxed text-muted-foreground">
+          An earlier publication, Modern Home Tech, covered smart home compatibility, privacy and running costs.
+        </p>
         <div className="mt-7 flex flex-wrap items-center gap-3 border-t pt-5 sm:mt-10 sm:pt-6">
           <Button asChild className="min-h-11 w-full whitespace-normal sm:w-fit">
             <Link href="/contact">

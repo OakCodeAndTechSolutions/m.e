@@ -25,6 +25,7 @@ export default function SwitchboardShowcase() {
   const [panel, setPanel] = useState<RoomPanel | null>(null);
   const [stop, setStop] = useState<{ id: PortfolioStopId; sequence: number }>();
   const [guiding, setGuiding] = useState(false);
+  const [movementButtons, setMovementButtons] = useState(false);
   const [timeOfDay, setTimeOfDay] = useState<RoomTimeOfDay>('daylight');
   const [visited, setVisited] = useState<ReadonlySet<PortfolioStopId>>(() => new Set());
   const roomRef = useRef<HTMLDivElement>(null);
@@ -139,9 +140,13 @@ export default function SwitchboardShowcase() {
       if (shell) shell.inert = previousInert;
       window.removeEventListener('keydown', onWindowKey);
       const opener = openerRef.current;
+      const menuId = opener?.closest<HTMLElement>('[hidden][id]')?.id;
+      const menuToggle =
+        menuId && document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(menuId)}"]`);
       const target = opener?.getClientRects().length
         ? opener
-        : Array.from(document.querySelectorAll<HTMLElement>('[data-room-launch]')).find(
+        : menuToggle ||
+          Array.from(document.querySelectorAll<HTMLElement>('[data-room-launch]')).find(
             (link) => link.getClientRects().length > 0
           );
       (target ?? document.getElementById('explore'))?.focus({ preventScroll: true });
@@ -217,6 +222,7 @@ export default function SwitchboardShowcase() {
           onPortfolioStop={openHotspot}
           portfolioPaused={panel !== null}
           timeOfDay={timeOfDay}
+          movementButtons={movementButtons}
           className="!relative h-full max-w-full min-h-0"
         />
       </div>
@@ -329,6 +335,8 @@ export default function SwitchboardShowcase() {
               visited={visited}
               timeOfDay={timeOfDay}
               onTimeOfDay={setTimeOfDay}
+              movementButtons={movementButtons}
+              onMovementButtons={setMovementButtons}
               onClose={closePanel}
               onExploreFreely={() => {
                 setGuiding(false);

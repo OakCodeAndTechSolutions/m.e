@@ -7,6 +7,7 @@ import { featuredProjects } from '@/lib/portfolio-projects';
 import { BASE_URL } from '@/lib/site';
 import { FeaturedProjectCard } from './FeaturedProjectCard';
 import { ProjectArchive, ProjectFilters } from './ProjectsGrid';
+import { ElectricalExperienceCard } from '@/components/sections/electrical-experience-card';
 
 export const metadata: Metadata = generateSeoMetadata({
   title: 'Portfolio | Electrical Work, Software, Websites & Hardware',
@@ -20,16 +21,24 @@ const projectsSchema = {
   '@type': 'ItemList',
   name: 'Selected work by Ricky Oakley',
   url: `${BASE_URL}/projects`,
-  itemListElement: featuredProjects.map((project, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    item: {
-      '@type': 'CreativeWork',
-      name: project.title,
-      description: project.summary,
-      url: `${BASE_URL}/projects/${project.slug}`,
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'My electrical work',
+      url: `${BASE_URL}/projects/filter/electrical`,
     },
-  })),
+    ...featuredProjects.map((project, index) => ({
+      '@type': 'ListItem',
+      position: index + 2,
+      item: {
+        '@type': 'CreativeWork',
+        name: project.title,
+        description: project.summary,
+        url: `${BASE_URL}/projects/${project.slug}`,
+      },
+    })),
+  ],
 };
 
 export default function ProjectsPage() {
@@ -52,15 +61,16 @@ export default function ProjectsPage() {
           <div className="flex flex-wrap items-center gap-2 min-[390px]:gap-3 lg:shrink-0">
             <Button asChild variant="outline" className="min-h-11 min-w-0 px-3 sm:px-4">
               <Link href="#project-index">
-                Browse all work <ArrowDown aria-hidden className="ml-2 h-4 w-4 shrink-0" />
+                More projects <ArrowDown aria-hidden className="ml-2 h-4 w-4 shrink-0" />
               </Link>
             </Button>
           </div>
         </div>
         <ProjectFilters />
         <div className="mt-6 grid gap-4 md:grid-cols-2 lg:gap-6">
-          {featuredProjects.map((project, index) => (
-            <FeaturedProjectCard key={project.slug} project={project} lead={index === 0} />
+          <ElectricalExperienceCard heading="h2" />
+          {featuredProjects.map((project) => (
+            <FeaturedProjectCard key={project.slug} project={project} />
           ))}
         </div>
       </section>
@@ -71,7 +81,7 @@ export default function ProjectsPage() {
       >
         <div className="container">
           <h2 id="project-index-heading" className="display-md mb-4 font-display font-bold">
-            All work
+            More projects
           </h2>
           <ProjectArchive />
         </div>

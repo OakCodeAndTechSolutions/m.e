@@ -47,6 +47,17 @@ type Props = {
 
 const FOV_DEFAULT = 64;
 const FOV_ZOOM = 28;
+// Ordered by increasing camera yaw, with positive Z towards the lounge.
+const wallDirections = [
+  'the lounge wall',
+  'the lounge and window corner',
+  'the window wall',
+  'the kitchen and window corner',
+  'the kitchen wall',
+  'the kitchen and switchboard corner',
+  'the switchboard wall',
+  'the switchboard and lounge corner',
+];
 const FOV_BOARD = BOARD_INSPECT.fov;
 const BOARD_DEVICES = ['main', ...CIRCUITS.map((circuit) => circuit.id)];
 
@@ -62,6 +73,7 @@ export function Player({ enabled, onExit, play, portfolioStop, portfolioPaused =
     circuitVisit,
     setTraceDetail,
     mobileKeys,
+    registerStepHandler,
     isStunned,
     setStunned,
     setActionPrompt,
@@ -277,6 +289,45 @@ export function Player({ enabled, onExit, play, portfolioStop, portfolioPaused =
     denyCoverOpen,
     closeCover,
   });
+
+  useEffect(() => {
+    if (!enabled || portfolioPaused) return;
+    return registerStepHandler((step) => {
+      if (coverOpen || coverPromptOpen) return 'Close the switchboard to move around.';
+      if (isStunned()) return 'Movement is paused.';
+      const previous = pose.current;
+      const turning = step === 'turnLeft' || step === 'turnRight';
+      const duration = turning ? Math.PI / 4 / PLAYER.turnSpeed : 0.45 / PLAYER.speed;
+      const next = stepPlayerPoseBudget(
+        previous,
+        { ...emptyKeys(), [step]: true },
+        duration,
+        false,
+        {
+          ...play.openById,
+          fridge: play.fridgeOpen,
+        }
+      );
+      pose.current = next;
+      plugView.current = null;
+      invalidate();
+      const bearing = MathUtils.euclideanModulo(Math.round(next.yaw / (Math.PI / 4)), 8);
+      const facing = `Facing ${wallDirections[bearing]}.`;
+      const distance = Math.hypot(next.x - previous.x, next.z - previous.z);
+      if (!turning && distance < 0.02) return `Path blocked. ${facing}`;
+      return `${facing} ${next.x.toFixed(1)} metres from the switchboard wall, ${next.z.toFixed(1)} from the kitchen wall.`;
+    });
+  }, [
+    enabled,
+    portfolioPaused,
+    registerStepHandler,
+    coverOpen,
+    coverPromptOpen,
+    isStunned,
+    play.openById,
+    play.fridgeOpen,
+    invalidate,
+  ]);
 
   useFrame(({ camera, clock }, delta) => {
     // A tab resume or shader compilation must not fling the camera across the room.

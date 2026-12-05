@@ -41,7 +41,7 @@ export default function Header() {
       (mobileOpen ? mobileToggleRef : moreToggleRef).current?.focus();
       closeMenus();
     };
-    const breakpoint = window.matchMedia('(min-width: 1024px)');
+    const breakpoint = window.matchMedia('(min-width: 64em)');
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
     window.addEventListener('popstate', closeMenus);
@@ -82,7 +82,7 @@ export default function Header() {
       ),
     };
     return href === '/#explore' ? (
-      <RoomLaunchLink key={href} launchesDialog={pathname === '/'} {...props}>
+      <RoomLaunchLink key={href} {...props}>
         {label}
       </RoomLaunchLink>
     ) : (
@@ -109,7 +109,7 @@ export default function Header() {
       <div className="container flex h-14 items-center justify-between gap-1 sm:h-16 sm:gap-3">
         <BrandMark compact className="shrink-0" />
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-1 [@media(min-width:64em)]:flex" aria-label="Main navigation">
           {mainNav.map((item) => primaryLink(item))}
           <div
             className="relative"
@@ -154,10 +154,12 @@ export default function Header() {
         </nav>
 
         <nav
-          className="ml-auto flex items-center gap-0.5 sm:gap-2 lg:hidden"
+          className="ml-auto flex items-center gap-0.5 sm:gap-2 [@media(min-width:64em)]:hidden"
           aria-label="Main navigation"
         >
-          {mobileLinks.map((item) => primaryLink(item, true))}
+          <div className="hidden items-center gap-0.5 [@media(min-width:19em)]:flex sm:gap-2">
+            {mobileLinks.map((item) => primaryLink(item, true))}
+          </div>
           <button
             ref={mobileToggleRef}
             type="button"
@@ -175,10 +177,13 @@ export default function Header() {
       <div
         id="mobile-navigation"
         hidden={!mobileOpen}
-        className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain border-b border-border bg-background shadow-xl sm:max-h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] lg:hidden"
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain border-b border-border bg-background shadow-xl sm:max-h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] [@media(min-width:64em)]:hidden"
       >
         <div className="container space-y-4 py-4">
-          <nav className="grid grid-cols-2 gap-2" aria-label="More pages">
+          <nav className="grid grid-cols-1 gap-2 [@media(min-width:17em)]:grid-cols-2" aria-label="More pages">
+            <div className="contents [@media(min-width:19em)]:hidden">
+              {mobileLinks.map((item) => primaryLink(item))}
+            </div>
             {mobileMoreLinks.map((item) => (
               <Link
                 key={item.href}

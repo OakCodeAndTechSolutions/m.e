@@ -11,7 +11,8 @@ export const servicePagesContent = {
     content: {
       heading: 'Electrical Services in Melbourne',
       intro:
-        'I’m Ricky, an A-Grade electrician working across Melbourne. I help homeowners and businesses with electrical repairs, new installations, switchboard upgrades and ongoing maintenance.',
+        'I’m Ricky, a Victorian A-Grade electrician and registered electrical contractor. I install, repair and maintain electrical systems for homes, businesses and industrial sites across Melbourne.',
+      overviewHeading: 'Planning electrical work',
       paragraphs: [
         'Whether you need extra power points at home, lighting for a shop fit-out or power for workshop equipment, I start by understanding the job and checking what the existing installation can support.',
         'Tell me your suburb, the type of property and what you need done. I’ll confirm availability and whether a site visit is needed, then provide a written quote before work starts.',
@@ -25,20 +26,7 @@ export const servicePagesContent = {
         'Three-phase power for workshops and equipment',
         'Data cabling and smart home wiring',
         'Electrical safety checks and repairs',
-      ],
-      features: [
-        'Installation and upgrades',
-        'Repairs and fault finding',
-        'Scheduled maintenance',
-        'Residential electrical work',
-        'Commercial fit-outs',
-        'Industrial electrical work',
-      ],
-      benefits: [
-        'Work carried out by an A-Grade electrician',
-        'Scope and pricing agreed before work starts',
-        'Clear explanations of the work your property needs',
-        'Direct contact with the person doing the job',
+        'Scheduled maintenance for commercial and industrial sites',
       ],
       faqs: [
         {
@@ -99,8 +87,9 @@ export const servicePagesContent = {
       heading: 'Electrical Services',
       intro:
         'Electrical repairs and installations for Melbourne CBD apartments, offices and shops. I plan the work around building access, permitted hours and any approvals needed from your building manager.',
+      overviewHeading: 'Access in a CBD building',
       paragraphs: [
-        'City properties often need a little more planning. Lift bookings, shared switchboard access, parking and shutdown windows can all affect when work can happen. We confirm these details before booking the visit.',
+        'Lift bookings, shared switchboard access, parking and shutdown windows can all affect when work can happen. I confirm these details with you before booking the visit.',
         'I handle apartment lighting and power, tripping circuits, switchboard upgrades and small commercial fit-outs. Include your building type and any access requirements when you enquire.',
       ],
       commonJobs: [
@@ -110,20 +99,6 @@ export const servicePagesContent = {
         'Lighting for shops and commercial tenancies',
         'Fault finding for tripping circuits',
         'Repairs identified in electrical safety reports',
-      ],
-      features: [
-        'Apartment electrical repairs',
-        'Office and retail installations',
-        'Lighting and power upgrades',
-        'Switchboard work',
-        'Coordination with building management',
-        'After-hours appointments when available',
-      ],
-      benefits: [
-        'A-Grade electrician based in Melbourne',
-        'Access requirements discussed before the visit',
-        'Written quotes with the scope clearly set out',
-        'Work scheduled around your building’s requirements',
       ],
       faqs: [
         {
@@ -175,31 +150,19 @@ export const servicePagesContent = {
       heading: 'WordPress Development in Melbourne',
       intro:
         'I build WordPress websites that make your services easy to understand and your content easy to update. From a small business site to an online shop, the design starts with what your customers need to do.',
+      overviewHeading: 'Editing your site after handover',
       paragraphs: [
-        'My WordPress work includes sites for Perri Electrics, Electrovision Australia, Reaching Out in the Inner West of Melbourne and Max Trans. Each has a different purpose, from explaining trade services to sharing community information and displaying products.',
-        'I can build a new site, improve an existing one or add features such as product listings and online payments. We agree on the pages, functionality and content before the build, with a handover so you can manage everyday updates.',
+        'A charity needs to update meal service times. An electrician needs to change the services and suburbs on the site. I built WordPress sites for Reaching Out in the Inner West and Perri Electrics with those different editing jobs in mind.',
+        'We agree on which pages you’ll update yourself. At handover I show you how to edit their content, manage account access and check your backups. Ongoing maintenance can be arranged separately.',
       ],
       commonJobs: [
         'New small business websites',
         'Redesigns of existing WordPress sites',
         'WooCommerce shops and payment setup',
         'Custom themes and plugins',
+        'Contact forms and newsletter signups',
         'Business directories and product listings',
         'Hosting moves, maintenance and speed improvements',
-      ],
-      features: [
-        'Layouts for phones, tablets and desktops',
-        'Content editing with WordPress or Elementor',
-        'Contact forms and enquiry paths',
-        'Search-friendly page structure',
-        'Site updates, backups and access settings',
-        'Training and site handover',
-      ],
-      benefits: [
-        'Direct contact with your developer',
-        'Experience building sites for trade businesses',
-        'Scope and milestones agreed upfront',
-        'Support available after launch',
       ],
       faqs: [
         {
@@ -227,13 +190,6 @@ export const servicePagesContent = {
           href: '/projects/perri-electrics',
         },
         {
-          title: 'Electrovision Australia',
-          detail:
-            'A WordPress website presenting an electrical contractor’s services and giving visitors a way to request a quote.',
-          href: 'https://electrovisionaustralia.com.au',
-          external: true,
-        },
-        {
           title: 'Building the Perri Electrics website',
           detail:
             'A closer look at the content, layout and editing choices behind a trade business website.',
@@ -257,10 +213,11 @@ export const servicePagesContent = {
     content: {
       heading: 'Custom Web Development in Melbourne',
       intro:
-        'I build custom websites for businesses that need a tailored design or functionality. The focus is on clear content, straightforward navigation and a good experience on phones and desktops.',
+        'I build and rebuild business websites in React and Next.js, including landing pages, enquiry forms and interfaces that connect to other tools.',
+      overviewHeading: 'What goes into a custom website',
       paragraphs: [
-        'A custom website gives you control over the layout, interactions and connections to other tools. I use React and Next.js for these builds and choose the approach around your requirements and how you plan to maintain the site.',
-        'We start with your audience, the pages they need and the actions you want them to take. You review working pages during the build, and we agree on changes as they come up. Hosting, analytics and handover are included in the project plan.',
+        'I start with what a visitor needs to do. If the goal is an enquiry, for example, we work out what they need to know before filling in the form and where their message should go.',
+        'You review working pages on a phone and a computer before launch. We agree on hosting, the analytics you want and who will maintain the site after handover.',
       ],
       commonJobs: [
         'Business and marketing websites',
@@ -269,20 +226,6 @@ export const servicePagesContent = {
         'Website rebuilds and migrations',
         'Performance and accessibility improvements',
         'Contact forms and third-party integrations',
-      ],
-      features: [
-        'Responsive page layouts',
-        'Custom design and interactions',
-        'React, Next.js and TypeScript development',
-        'Page titles, sitemaps and structured data',
-        'Hosting and deployment setup',
-        'Analytics setup and project handover',
-      ],
-      benefits: [
-        'Work directly with the developer building your site',
-        'An approach chosen around your content and features',
-        'Working pages to review before launch',
-        'Clear milestones and an agreed scope',
       ],
       faqs: [
         {
@@ -303,6 +246,12 @@ export const servicePagesContent = {
       ],
       proofHeading: 'Explore my web work',
       proofItems: [
+        {
+          title: 'Perri Electrics website',
+          detail:
+            'See how I organised appliance installations, rental safety audits and service areas on a Melbourne electrician’s website.',
+          href: '/projects/perri-electrics',
+        },
         {
           title: 'Client websites',
           detail:
@@ -331,9 +280,10 @@ export const servicePagesContent = {
       heading: 'Web App Development in Melbourne',
       intro:
         'I build web applications that help businesses manage work, serve customers and reduce repetitive tasks. Projects include quoting tools, dashboards, customer portals and subscription products.',
+      overviewHeading: 'From a daily task to a first release',
       paragraphs: [
         'If your team relies on scattered spreadsheets, repeated data entry or tools that don’t work together, a custom app may help. We start by mapping the task and identifying the smallest useful version to build.',
-        'I develop the interface, server and database, with account permissions and integrations scoped around your workflow. You can try the app as it develops, then use that feedback to decide what comes next.',
+        'I build the interface, server and database. You try the working app with your own example before release. We agree in writing which integrations, deployment checks and ongoing support the first release needs.',
       ],
       commonJobs: [
         'Job tracking and quoting tools',
@@ -342,20 +292,6 @@ export const servicePagesContent = {
         'Subscription billing and payments',
         'Connections to accounting, email and SMS services',
         'First versions of new software products',
-      ],
-      features: [
-        'Interfaces for desktop and mobile browsers',
-        'User accounts and access permissions',
-        'Database and server development',
-        'Payment and API integrations',
-        'Deployment and monitoring setup',
-        'Further development and support by agreement',
-      ],
-      benefits: [
-        'One developer across the interface and backend',
-        'Firsthand knowledge of trade business workflows',
-        'A focused first release you can put to use',
-        'Written milestones and deliverables',
       ],
       faqs: [
         {
@@ -371,7 +307,7 @@ export const servicePagesContent = {
         {
           question: 'Do you build software for electricians?',
           answer:
-            'Yes. My electrician management app includes job tracking, quotes, tasks and site calculations. My trade background helps me understand how these tools are used on site.',
+            'Yes. I built an electrician management app for tracking jobs, preparing quotes and keeping site calculations. Today its public web address opens Smythy’s electrical calculators.',
         },
         {
           question: 'Can you work on an existing app?',
@@ -384,14 +320,14 @@ export const servicePagesContent = {
         {
           title: 'Electrician Management App',
           detail:
-            'A job management tool for electricians with quotes, tasks and site calculations, built with Vue, Nuxt and Django.',
+            'Read about the original job-management software and try a worked voltage drop calculation on Smythy.',
           href: '/projects/electrician-management-app',
         },
         {
-          title: 'Grow-y — in development',
+          title: 'Play Grow-y',
           detail:
-            'A React gardening app for tracking plants and organising care reminders. Development is ongoing.',
-          href: 'https://growy.xyz',
+            'A real-time gardening game for the browser. Sow seeds, care for plants and harvest what you grow.',
+          href: 'https://www.growy.xyz/',
           external: true,
         },
       ],
@@ -414,9 +350,10 @@ export const servicePagesContent = {
       heading: 'Connected Hardware & IoT in Melbourne',
       intro:
         'I build connected devices that measure, monitor or control something in the physical world. That can mean a temperature sensor, an equipment monitor or a Raspberry Pi display with a custom interface.',
+      overviewHeading: 'Choosing a sensor and controller',
       paragraphs: [
-        'The hardware and software need to work together. I help choose the sensors and controller, write the code and build a way to view readings or receive alerts. My electrical background is useful when a project also needs installation work.',
-        'Projects start with what you need to measure or control, where the device will be used and how it will connect. Power, connectivity, access settings and future updates are part of that plan. I focus on prototypes and small runs.',
+        'I start with what you need to measure, where the device will sit and how it will get power. That determines the sensor, enclosure and controller. The build might use an Arduino, a Raspberry Pi or another embedded Linux device.',
+        'I write the device software and the dashboard or alert that uses the readings. For prototypes and small runs, I document the connections and how to update the device after handover.',
       ],
       commonJobs: [
         'Temperature and humidity monitoring',
@@ -425,20 +362,6 @@ export const servicePagesContent = {
         'Sensor data collection and dashboards',
         'Email or SMS alerts',
         'Custom controllers and hardware prototypes',
-      ],
-      features: [
-        'Sensor and controller selection',
-        'Raspberry Pi, Arduino and embedded Linux',
-        'Device software and hardware integration',
-        'Dashboards and alert setup',
-        'Power and enclosure planning',
-        'Documentation and handover',
-      ],
-      benefits: [
-        'Electrical and software experience on the same project',
-        'Hardware chosen for the operating environment',
-        'Prototypes you can test before expanding',
-        'Clear documentation for future maintenance',
       ],
       faqs: [
         {
@@ -491,8 +414,9 @@ export const servicePagesContent = {
       heading: 'Digital Marketing in Melbourne',
       intro:
         'I help small businesses explain their services online and understand how people find their website. My focus is content planning, useful landing pages and analytics that support practical decisions.',
+      overviewHeading: 'Planning pages around customer enquiries',
       paragraphs: [
-        'Good content answers the questions customers ask before they get in touch. I review your services, audience and existing pages, then help plan or improve the content that supports an enquiry or purchase.',
+        'I start with the questions people ask before they enquire. We check which pages already answer them, choose what to update or publish first, and track the visits and enquiries those pages receive.',
         'I also build and maintain directories and guides, including Op Shops Hub and The Granny Flat Guide. That work informs how I organise information, plan location pages and track search performance.',
       ],
       commonJobs: [
@@ -502,20 +426,6 @@ export const servicePagesContent = {
         'Analytics and Search Console setup',
         'Reviews of competing websites and content gaps',
         'Directory and guide content planning',
-      ],
-      features: [
-        'Audience and content review',
-        'A prioritised publishing plan',
-        'Clear service descriptions',
-        'Local content planning',
-        'Traffic and enquiry measurement',
-        'Reporting explained in plain English',
-      ],
-      benefits: [
-        'Experience running my own directories and guides',
-        'Content planned around real customer questions',
-        'Website changes and content work can be coordinated',
-        'A defined scope with progress you can review',
       ],
       faqs: [
         {
@@ -569,6 +479,7 @@ export const servicePagesContent = {
       heading: 'SEO Services in Melbourne',
       intro:
         'I find and fix website issues that make it harder for search engines to understand your pages or for visitors to use them. The work can include technical repairs, clearer page titles and improvements to speed and structure.',
+      overviewHeading: 'What I check in a search audit',
       paragraphs: [
         'An SEO review starts with your current website and the searches that matter to your business. I check which pages can be found, how they are organised and whether technical problems are getting in the way.',
         'You get a prioritised list of changes with an explanation of why each matters. As a developer, I can also implement the agreed fixes and use Search Console and analytics to review the effect over time.',
@@ -580,20 +491,6 @@ export const servicePagesContent = {
         'Sitemap and indexing fixes',
         'Structured data setup and corrections',
         'Page speed and Core Web Vitals improvements',
-      ],
-      features: [
-        'Technical website review',
-        'Prioritised recommendations',
-        'On-page content and structure checks',
-        'Implementation of agreed fixes',
-        'Search Console setup and review',
-        'Progress reporting',
-      ],
-      benefits: [
-        'A developer who can carry out the recommended changes',
-        'Experience with trade and local business websites',
-        'Findings explained in plain language',
-        'Work scoped around specific problems',
       ],
       faqs: [
         {
@@ -615,10 +512,10 @@ export const servicePagesContent = {
       proofHeading: 'Related work',
       proofItems: [
         {
-          title: 'Website projects',
+          title: 'Directories and guides',
           detail:
-            'Browse the business websites and directories I’ve built to see the types of sites I work with.',
-          href: '/projects',
+            'Op Shops Hub organises stores by location. The Granny Flat Guide groups cost guides, planning tools and suppliers. Explore both publications here.',
+          href: '/publications',
         },
         {
           title: 'Content and digital marketing',
@@ -641,8 +538,9 @@ export const servicePagesContent = {
       heading: 'Website Security for Melbourne Businesses',
       intro:
         'I help small businesses improve the security of their websites and web apps. Typical work includes reviewing access, applying updates, checking backups and fixing vulnerabilities in the site or its configuration.',
+      overviewHeading: 'Website access, backups and recovery',
       paragraphs: [
-        'A review looks at how the site is hosted, who can access it and how it is maintained. I explain the findings, prioritise the work and implement the fixes we agree on.',
+        'We agree which site and accounts I can review. I check hosting, access and maintenance, prioritise the fixes, and explain what your team needs to do with accounts and backups afterwards.',
         'If a site has been compromised, I can help investigate, clean it up and plan recovery. The scope depends on the affected systems and available backups. Ongoing monitoring and larger security engagements may need a specialist provider.',
       ],
       commonJobs: [
@@ -652,20 +550,6 @@ export const servicePagesContent = {
         'HTTPS and security header configuration',
         'Backup and restore checks',
         'Application vulnerability reviews',
-      ],
-      features: [
-        'Website and configuration review',
-        'Prioritised security findings',
-        'Implementation of agreed fixes',
-        'Backup and recovery planning',
-        'Staff guidance on account security',
-        'Maintenance recommendations',
-      ],
-      benefits: [
-        'Findings and fixes handled by a developer',
-        'Advice suited to the size of your business',
-        'Clear explanations of risks and priorities',
-        'Scope and access agreed before testing',
       ],
       faqs: [
         {
@@ -713,8 +597,9 @@ export const servicePagesContent = {
       heading: 'CAD & 3D Design in Melbourne',
       intro:
         'I create technical drawings and 3D models to help explain a design, show a product or plan a prototype. Deliverables can include dimensioned drawings, rendered images and interactive website assets.',
+      overviewHeading: 'Choosing the right drawing or model',
       paragraphs: [
-        'The starting point is how the model or drawing will be used. A product image for a website needs different detail from an enclosure model or a diagram for a manual. We agree on dimensions, visual detail and file formats before work begins.',
+        'A Blender render for a product page needs different detail from an enclosure model or an annotated diagram for a manual. Before I start, we agree on dimensions, revisions and the source files or exports you need for web or print.',
         'My work focuses on concept development, technical communication and visual assets. For certified engineering drawings or plans for building approval, you’ll need an appropriately qualified specialist.',
       ],
       commonJobs: [
@@ -724,20 +609,6 @@ export const servicePagesContent = {
         'Dimensioned drawings for discussion and planning',
         '3D assets for interactive web experiences',
         'Model preparation for 3D printing',
-      ],
-      features: [
-        'CAD drawings and 3D modelling',
-        'Blender rendering',
-        'Dimensions and annotations',
-        'Exports for web and print',
-        'Revision rounds agreed upfront',
-        'Source files and exports as scoped',
-      ],
-      benefits: [
-        'Electrical trade experience for technical projects',
-        'Visual detail matched to the intended use',
-        'Models and website development can be coordinated',
-        'File formats agreed before the work starts',
       ],
       faqs: [
         {

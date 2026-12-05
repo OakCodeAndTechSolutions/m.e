@@ -83,6 +83,7 @@ export function HeroScene({
   portfolioStop,
   portfolioPaused,
   timeOfDay,
+  movementButtons,
   onPortfolioStop,
 }: HeroSceneProps) {
   const [pageVisible, setPageVisible] = useState(true);
@@ -110,6 +111,7 @@ export function HeroScene({
             portfolioStop={portfolioStop}
             portfolioPaused={portfolioPaused}
             timeOfDay={timeOfDay}
+            movementButtons={movementButtons}
             onPortfolioStop={onPortfolioStop}
           />
         </Suspense>

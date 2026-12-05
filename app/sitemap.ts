@@ -5,54 +5,49 @@ import { featuredProjects } from '@/lib/portfolio-projects';
 import { BASE_URL } from '@/lib/site';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const currentDate = new Date().toISOString().split('T')[0];
-
   const mainPages: MetadataRoute.Sitemap = [
     {
       url: BASE_URL,
-      lastModified: currentDate,
       changeFrequency: 'monthly',
       priority: 1.0,
     },
     {
       url: `${BASE_URL}/about`,
-      lastModified: currentDate,
       changeFrequency: 'monthly',
       priority: 0.9,
     },
     {
       url: `${BASE_URL}/projects`,
-      lastModified: currentDate,
+      changeFrequency: 'monthly',
+      priority: 0.85,
+    },
+    {
+      url: `${BASE_URL}/projects/filter/electrical`,
       changeFrequency: 'monthly',
       priority: 0.85,
     },
     {
       url: `${BASE_URL}/contact`,
-      lastModified: currentDate,
       changeFrequency: 'monthly',
       priority: 0.9,
     },
     {
       url: `${BASE_URL}/services`,
-      lastModified: currentDate,
       changeFrequency: 'monthly',
       priority: 0.9,
     },
     {
       url: `${BASE_URL}/publications`,
-      lastModified: currentDate,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${BASE_URL}/pricing`,
-      lastModified: currentDate,
       changeFrequency: 'monthly',
       priority: 0.9,
     },
     {
       url: `${BASE_URL}/blog`,
-      lastModified: currentDate,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
@@ -73,7 +68,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     return {
       url: `${BASE_URL}/services/${slug}`,
-      lastModified: currentDate,
       changeFrequency: 'monthly' as const,
       priority,
     };

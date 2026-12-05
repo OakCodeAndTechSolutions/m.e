@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { HOUSE_GLB, ROOM_GLB, preloadRoomModelPaths } from './room-assets';
+import { HOUSE_GLB, ROOM_GLB, diningModelPaths, preloadRoomModelPaths } from './room-assets';
 
 describe('preloadRoomModelPaths', () => {
-  it('preloads every registered model, since all of them are in the idle view', () => {
-    expect(new Set(preloadRoomModelPaths())).toEqual(
+  it('loads the board and appliances before the dining furnishings', () => {
+    const initial = preloadRoomModelPaths();
+    expect(initial).toContain(ROOM_GLB.fridge);
+    expect(initial).toContain(HOUSE_GLB.dishwasher);
+    expect(initial).toContain(HOUSE_GLB['board-door']);
+    expect(diningModelPaths.every((file) => !initial.includes(file))).toBe(true);
+    expect(new Set([...initial, ...diningModelPaths])).toEqual(
       new Set([...Object.values(ROOM_GLB), ...Object.values(HOUSE_GLB)])
     );
   });
 
   it('serves a local GLB for every registered room object', () => {
-    for (const url of preloadRoomModelPaths()) {
+    for (const url of [...Object.values(ROOM_GLB), ...Object.values(HOUSE_GLB)]) {
       const file = path.join(process.cwd(), 'public', url.split('?')[0]!);
       expect(existsSync(file), url).toBe(true);
       expect(readFileSync(file).subarray(0, 4).toString('ascii'), url).toBe('glTF');

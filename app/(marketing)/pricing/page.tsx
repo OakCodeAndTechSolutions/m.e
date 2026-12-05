@@ -12,9 +12,8 @@ import {
   otherServiceOfferings,
   packageSections,
   pricingNavItems,
-  type OtherServiceOffering,
 } from '@/lib/pricing-data';
-import { BASE_URL } from '@/lib/site';
+import { BASE_URL, ELECTRICAL_CREDENTIALS } from '@/lib/site';
 
 export const metadata: Metadata = generateSeoMetadata({
   title: 'Pricing & Packages | Web Development & Electrical Services Melbourne',
@@ -30,14 +29,6 @@ const pricingIcons = {
   electrical: Zap,
   'other-services': Shapes,
 };
-
-const offeringServices = {
-  camera: 'marketing',
-  palette: 'design',
-  shield: 'security',
-  database: 'it_setup',
-  microchip: 'embedded',
-} as const satisfies Record<OtherServiceOffering['icon'], Parameters<typeof contactHref>[0]>;
 
 const sectionHeading = 'font-display text-2xl font-semibold tracking-tight sm:text-3xl';
 
@@ -73,65 +64,62 @@ export default function PricingPage() {
         </nav>
       </PageHero>
 
-      {packageSections.map((section) => {
-        const quoteHref = contactHref(section.id === 'wordpress' ? 'website' : 'custom_app');
-        return (
-          <section
-            key={section.id}
-            id={section.id}
-            aria-labelledby={`${section.id}-title`}
-            className="border-b border-border py-8 sm:py-12 lg:py-16"
-          >
-            <div className="container space-y-4 sm:space-y-6">
-              <header>
-                <h2 id={`${section.id}-title`} className={sectionHeading}>
-                  {section.title}
-                </h2>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  {section.description}
-                </p>
-              </header>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
-                {section.tiers.map((tier) => (
-                  <PricingTierCard key={tier.name} tier={tier} quoteHref={quoteHref} />
+      {packageSections.map((section) => (
+        <section
+          key={section.id}
+          id={section.id}
+          aria-labelledby={`${section.id}-title`}
+          className="border-b border-border py-8 sm:py-12 lg:py-16"
+        >
+          <div className="container space-y-4 sm:space-y-6">
+            <header>
+              <h2 id={`${section.id}-title`} className={sectionHeading}>
+                {section.title}
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {section.description}
+              </p>
+            </header>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+              {section.tiers.map((tier) => (
+                <PricingTierCard key={tier.id} tier={tier} services={section.services} />
+              ))}
+            </div>
+            {section.callout && (
+              <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface-1 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                <div>
+                  <h3 className="font-display text-lg font-semibold">{section.callout.name}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    {section.callout.price} AUD
+                  </p>
+                </div>
+                <Button asChild variant="outline" className="shrink-0 justify-between">
+                  <Link href={contactHref(section.services[0], section.callout.id)}>
+                    {section.callout.ctaLabel} <ArrowUpRight aria-hidden />
+                  </Link>
+                </Button>
+              </div>
+            )}
+            {section.infoCards && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {section.infoCards.map((card) => (
+                  <div
+                    key={card.title}
+                    className="rounded-2xl border border-border bg-surface-1 p-4 sm:p-5"
+                  >
+                    <h3 className="font-display text-lg font-semibold">{card.title}</h3>
+                    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
+                      {card.items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
               </div>
-              {section.callout && (
-                <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface-1 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-                  <div>
-                    <h3 className="font-display text-lg font-semibold">{section.callout.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      {section.callout.description}
-                    </p>
-                  </div>
-                  <Button asChild variant="outline" className="shrink-0 justify-between">
-                    <Link href={quoteHref}>
-                      {section.callout.ctaLabel} <ArrowUpRight aria-hidden />
-                    </Link>
-                  </Button>
-                </div>
-              )}
-              {section.infoCards && (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {section.infoCards.map((card) => (
-                    <div
-                      key={card.title}
-                      className="rounded-2xl border border-border bg-surface-1 p-4 sm:p-5"
-                    >
-                      <h3 className="font-display text-lg font-semibold">{card.title}</h3>
-                      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
-                        {card.items.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
-        );
-      })}
+            )}
+          </div>
+        </section>
+      ))}
 
       <section
         id="electrical"
@@ -163,6 +151,7 @@ export default function PricingPage() {
                   </div>
                 ))}
               </dl>
+              <p className="mt-3 text-sm font-medium">{ELECTRICAL_CREDENTIALS}</p>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 Rates vary with job complexity, location and materials. Urgent appointments depend
                 on availability.
@@ -204,7 +193,8 @@ export default function PricingPage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
             {otherServiceOfferings.map((offering) => (
               <article
-                key={offering.name}
+                key={offering.id}
+                id={offering.id}
                 className="flex flex-col rounded-2xl border border-border bg-card p-4 sm:p-5"
               >
                 <h3 className="font-display text-lg font-semibold">{offering.name}</h3>
@@ -219,7 +209,7 @@ export default function PricingPage() {
                 </ul>
                 <Button asChild variant="outline" className="w-full justify-between">
                   <Link
-                    href={contactHref(offeringServices[offering.icon])}
+                    href={contactHref(offering.service, offering.id)}
                     aria-label={`Request a quote for ${offering.name}`}
                   >
                     Request a quote <ArrowUpRight aria-hidden />
