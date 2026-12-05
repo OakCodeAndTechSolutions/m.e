@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ArrowUpRight, Github, MapPin } from 'lucide-react';
 import Link from 'next/link';
+import Script from 'next/script';
 import { PageHero } from '@/components/ui/page-hero';
 import { ContactEnquiryForm, ContactForm } from '@/components/ui/contact-form';
 import { contactInfo } from '@/lib/data';
@@ -25,8 +26,11 @@ const contactSchema = {
 };
 
 export default function ContactPage() {
+  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+
   return (
     <>
+      {siteKey && <Script src={`https://www.google.com/recaptcha/api.js?render=${siteKey}`} />}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }}
