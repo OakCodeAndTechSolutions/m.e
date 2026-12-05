@@ -304,12 +304,6 @@ export const servicePagesContent = {
       proofHeading: 'Explore my web work',
       proofItems: [
         {
-          title: 'OakCodeAndTechSolutions',
-          detail:
-            'This website combines custom page layouts with an interactive 3D room, built using Next.js and React.',
-          href: '/projects/wired-home',
-        },
-        {
           title: 'Client websites',
           detail:
             'See the business websites and online shops I’ve built, including Perri Electrics.',
@@ -760,15 +754,6 @@ export const servicePagesContent = {
           question: 'Can you prepare a model for 3D printing?',
           answer:
             'Yes. I can prepare STL files for suitable projects. Let me know the intended printer or printing service and any size or material requirements.',
-        },
-      ],
-      proofHeading: 'Explore a 3D project',
-      proofItems: [
-        {
-          title: 'Interactive electrical room',
-          detail:
-            'See how the room’s 3D models, electrical fittings and interactive controls work together in a browser.',
-          href: '/projects/wired-home',
         },
       ],
       cta: 'Describe the object or drawing you need, how it will be used and any required dimensions or file formats. Reference links are helpful if you have them.',

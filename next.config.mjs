@@ -27,6 +27,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/projects/wired-home',
+        destination: '/#explore',
+        permanent: true,
+      },
+      {
         source: '/services/emergency-electrician-melbourne',
         destination: '/services/electrician-melbourne',
         permanent: true,

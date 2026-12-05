@@ -68,7 +68,10 @@ export const ROOM_EXHIBITS: Record<PortfolioStopId, Exhibit> = {
   },
 };
 
-export const ROOM_EXHIBIT_IDS = Object.keys(ROOM_EXHIBITS) as PortfolioStopId[];
+// The switchboard has its own working controls at this stop.
+export const ROOM_EXHIBIT_IDS = (Object.keys(ROOM_EXHIBITS) as PortfolioStopId[]).filter(
+  (id) => id !== 'wired-home'
+);
 
 /** A tour stop moves the player to a walkable position, aimed at its existing exhibit. */
 export function roomPortfolioPose(id: PortfolioStopId) {

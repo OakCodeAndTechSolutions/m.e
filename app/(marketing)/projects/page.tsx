@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { Button } from '@/components/ui/button';
 import { featuredProjects } from '@/lib/portfolio-projects';
@@ -55,15 +55,10 @@ export default function ProjectsPage() {
                 Browse all work <ArrowDown aria-hidden className="ml-2 h-4 w-4 shrink-0" />
               </Link>
             </Button>
-            <Button asChild variant="ghost" className="min-h-11 min-w-0 px-3 sm:px-4">
-              <Link href="/#explore">
-                Explore the house <ArrowUpRight aria-hidden className="ml-2 h-4 w-4 shrink-0" />
-              </Link>
-            </Button>
           </div>
         </div>
         <ProjectFilters />
-        <div className="mt-6 grid gap-4 md:grid-cols-3 lg:gap-6">
+        <div className="mt-6 grid gap-4 md:grid-cols-2 lg:gap-6">
           {featuredProjects.map((project, index) => (
             <FeaturedProjectCard key={project.slug} project={project} lead={index === 0} />
           ))}

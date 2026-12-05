@@ -45,7 +45,11 @@ export default function ImmersiveHero() {
             for businesses.
           </p>
           <div className="mt-5 flex flex-wrap gap-2 sm:mt-7 sm:gap-3">
-            <RoomLaunchLink className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 sm:gap-2 sm:px-5">
+            <RoomLaunchLink
+              id="explore"
+              data-room-enter
+              className="inline-flex min-h-11 scroll-mt-20 items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 sm:gap-2 sm:px-5"
+            >
               Explore the house
               <ArrowUpRight size={16} className="hidden min-[370px]:block" aria-hidden />
             </RoomLaunchLink>

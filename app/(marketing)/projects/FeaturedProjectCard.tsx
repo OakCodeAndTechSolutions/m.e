@@ -12,7 +12,7 @@ export function FeaturedProjectCard({
   lead?: boolean;
 }) {
   return (
-    <article className={cn('group h-full min-w-0', lead && 'md:col-span-3')}>
+    <article className={cn('group h-full min-w-0', lead && 'md:col-span-full')}>
       <Link
         href={`/projects/${project.slug}`}
         className={cn(
@@ -33,7 +33,7 @@ export function FeaturedProjectCard({
             sizes={
               lead
                 ? '(min-width: 1280px) 725px, (min-width: 768px) 56vw, 90vw'
-                : '(min-width: 1280px) 392px, (min-width: 768px) 30vw, 90vw'
+                : '(min-width: 1280px) 610px, (min-width: 768px) 48vw, 90vw'
             }
             preload={lead}
             className={cn(

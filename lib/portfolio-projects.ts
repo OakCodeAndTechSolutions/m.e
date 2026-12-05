@@ -26,32 +26,6 @@ export interface FeaturedProject {
 
 export const featuredProjects: FeaturedProject[] = [
   {
-    slug: 'wired-home',
-    title: 'The wired home',
-    summary:
-      'An interactive kitchen and lounge where the switches, switchboard and wiring belong to the same simulation.',
-    category: 'Interactive web app',
-    categoryKey: 'software',
-    image: {
-      src: '/images/room-poster.jpg',
-      alt: 'A 3D kitchen and lounge with an open section of stud wall and a switchboard',
-      width: 1905,
-      height: 840,
-      caption: 'A view of the 3D house you can explore on this site.',
-    },
-    challenge:
-      'Most of an electrical installation disappears behind plaster. I wanted to make the relationship between a switch, its circuit and the room it serves visible in an ordinary home.',
-    approach:
-      'I built a kitchen and lounge using Blender models and procedural Three.js geometry. The switchboard follows real component dimensions, and a shared circuit state connects its controls to the lights and fixtures around the room. I added first-person controls for keyboard and touch.',
-    outcome:
-      'You can operate the fittings and follow the exposed wiring in the same space. Open the room to explore freely, or use its guided stops to look more closely at how it was built.',
-    technology: ['Blender', 'Three.js', 'React Three Fiber', 'TypeScript'],
-    links: [
-      { label: 'Explore the house', href: '/#switchboard-showcase' },
-      { label: 'Web development services', href: '/services/web-developer-melbourne' },
-    ],
-  },
-  {
     slug: 'electrician-management-app',
     title: 'Electrician Management App',
     summary:

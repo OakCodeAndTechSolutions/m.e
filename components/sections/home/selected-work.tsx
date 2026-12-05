@@ -5,11 +5,6 @@ import { featuredProjects } from '@/lib/portfolio-projects';
 import { cn } from '@/lib/utils';
 
 export default function SelectedWork() {
-  // The room already has the first screen. Lead the gallery with the other work.
-  const projects = [
-    ...featuredProjects.filter((project) => project.slug !== 'wired-home'),
-    ...featuredProjects.filter((project) => project.slug === 'wired-home'),
-  ];
   return (
     <section
       id="selected-work"
@@ -46,8 +41,8 @@ export default function SelectedWork() {
             </Link>
           </div>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:gap-6">
-          {projects.map((project, index) => (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {featuredProjects.map((project, index) => (
             <Link
               href={`/projects/${project.slug}`}
               key={project.slug}
@@ -66,7 +61,7 @@ export default function SelectedWork() {
                   src={project.image.src}
                   alt=""
                   fill
-                  sizes={`(min-width: 1280px) 610px, (min-width: 640px) 48vw, ${index === 0 ? '92vw' : '26vw'}`}
+                  sizes={`(min-width: 1024px) 32vw, (min-width: 640px) 48vw, ${index === 0 ? '92vw' : '26vw'}`}
                   className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.035]"
                 />
               </div>

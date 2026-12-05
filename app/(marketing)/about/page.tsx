@@ -1,13 +1,11 @@
 import type { Metadata } from 'next';
 import type { LucideIcon } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Building, Heart, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { skills } from '@/lib/data';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { BASE_URL } from '@/lib/site';
-import roomPoster from '@/public/images/room-poster.jpg';
 
 export const metadata: Metadata = generateSeoMetadata({
   title: 'About Ricky | Licensed Electrician & Full-Stack Developer Melbourne',
@@ -84,7 +82,7 @@ export default function AboutPage() {
       />
       <section
         aria-labelledby="about-heading"
-        className="container grid gap-6 py-8 sm:py-16 md:grid-cols-[1fr_0.95fr] md:items-center lg:gap-12"
+        className="container py-8 sm:py-16"
       >
         <header className="min-w-0">
           <p className="mb-2 text-sm font-semibold text-primary">Melbourne, Victoria</p>
@@ -106,24 +104,6 @@ export default function AboutPage() {
             </Button>
           </div>
         </header>
-        <Link
-          href="/projects/wired-home"
-          className="group block min-w-0 overflow-hidden rounded-2xl border border-border bg-card text-card-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          <div className="relative aspect-video bg-surface-2">
-            <Image
-              src={roomPoster}
-              alt=""
-              fill
-              sizes="(min-width: 1280px) 550px, (min-width: 768px) 44vw, 90vw"
-              className="object-cover"
-            />
-          </div>
-          <span className="flex min-h-12 items-center justify-between gap-3 px-4 py-3 text-sm font-semibold group-hover:underline group-hover:underline-offset-4 sm:px-5">
-            See how I built the wired home{' '}
-            <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden />
-          </span>
-        </Link>
       </section>
 
       <section className="border-y bg-surface-1 py-9 sm:py-14" aria-labelledby="about-background">
