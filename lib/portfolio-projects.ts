@@ -28,8 +28,8 @@ export const featuredProjects: FeaturedProject[] = [
     title: 'The wired home',
     summary:
       'An interactive kitchen and lounge where the switches, switchboard and wiring belong to the same simulation.',
-    category: 'Electrical simulation',
-    categoryKey: 'electrical',
+    category: 'Interactive web app',
+    categoryKey: 'web',
     image: {
       src: '/images/room-poster.jpg',
       alt: 'A 3D kitchen and lounge with an open section of stud wall and a switchboard',
@@ -46,7 +46,7 @@ export const featuredProjects: FeaturedProject[] = [
     technology: ['Blender', 'Three.js', 'React Three Fiber', 'TypeScript'],
     links: [
       { label: 'Explore the house', href: '/#switchboard-showcase' },
-      { label: 'Electrical services', href: '/services/electrician-melbourne' },
+      { label: 'Web development services', href: '/services/web-developer-melbourne' },
     ],
   },
   {
@@ -54,7 +54,7 @@ export const featuredProjects: FeaturedProject[] = [
     title: 'Electrician Management App',
     summary:
       'Trade software for Australian electricians, with a public calculation workspace called Smythy.',
-    category: 'Trade software',
+    category: 'Web app for electricians',
     categoryKey: 'web',
     image: {
       src: '/images/work/electrician-app.webp',

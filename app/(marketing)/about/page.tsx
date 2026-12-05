@@ -108,7 +108,7 @@ export default function AboutPage() {
         </header>
         <Link
           href="/projects/wired-home"
-          className="group block min-w-0 overflow-hidden rounded-2xl border border-[#344238] bg-[#17221d] text-[#f7f2e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="group block min-w-0 overflow-hidden rounded-2xl border border-border bg-card text-card-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <div className="relative aspect-video bg-surface-2">
             <Image
@@ -121,7 +121,7 @@ export default function AboutPage() {
           </div>
           <span className="flex min-h-12 items-center justify-between gap-3 px-4 py-3 text-sm font-semibold group-hover:underline group-hover:underline-offset-4 sm:px-5">
             See how I built the wired home{' '}
-            <ArrowRight className="h-4 w-4 shrink-0 text-[#f4cc98]" aria-hidden />
+            <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden />
           </span>
         </Link>
       </section>

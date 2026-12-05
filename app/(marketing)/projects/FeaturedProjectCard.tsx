@@ -17,7 +17,7 @@ export function FeaturedProjectCard({
         href={`/projects/${project.slug}`}
         className={cn(
           'flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-primary/55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-          lead && 'border-[#344238] bg-[#17221d] text-[#f7f2e9] md:grid md:grid-cols-[1.55fr_1fr]'
+          lead && 'md:grid md:grid-cols-[1.55fr_1fr]'
         )}
       >
         <div
@@ -48,7 +48,7 @@ export function FeaturedProjectCard({
             lead && 'justify-center sm:p-8 lg:p-10'
           )}
         >
-          <p className={cn('mb-1.5 text-sm font-semibold text-primary', lead && 'text-[#f4cc98]')}>
+          <p className="mb-1.5 text-sm font-semibold text-primary">
             {project.category}
           </p>
           <h2
@@ -59,18 +59,13 @@ export function FeaturedProjectCard({
           >
             {project.title}
           </h2>
-          <p
-            className={cn(
-              'mb-3 mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base',
-              lead && 'text-[#e0e4db]'
-            )}
-          >
+          <p className="mb-3 mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
             {project.summary}
           </p>
           <span
             className={cn(
               'mt-auto inline-flex items-center gap-2 text-sm font-semibold text-primary',
-              lead && 'mt-2 text-[#f4cc98]'
+              lead && 'mt-2'
             )}
           >
             Read the project story <ArrowRight aria-hidden className="h-4 w-4 shrink-0" />

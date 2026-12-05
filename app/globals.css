@@ -4,36 +4,36 @@
 
 @layer base {
   :root {
-    --background: 40 29% 96%;
-    --foreground: 153 13% 15%;
-    --card: 42 50% 99%;
-    --card-foreground: 153 13% 15%;
-    --popover: 42 50% 99%;
-    --popover-foreground: 153 13% 15%;
-    --primary: 24 71% 31%;
-    --primary-end: 28 64% 28%;
+    --background: 220 20% 98%;
+    --foreground: 222 47% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 8%;
+    --primary: 24 90% 36%;
+    --primary-end: 22 85% 32%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 43 20% 89%;
-    --secondary-foreground: 153 13% 15%;
-    --muted: 42 22% 91%;
-    --muted-foreground: 144 7% 34%;
-    --accent: 38 45% 88%;
-    --accent-foreground: 28 42% 23%;
+    --secondary: 220 14% 92%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 220 14% 94%;
+    --muted-foreground: 220 9% 40%;
+    --accent: 187 85% 42%;
+    --accent-foreground: 222 47% 8%;
     --destructive: 0 74% 42%;
     --destructive-foreground: 0 0% 98%;
-    --border: 43 16% 83%;
-    --input: 42 10% 55%;
-    --ring: 25 77% 38%;
+    --border: 220 13% 88%;
+    --input: 220 13% 88%;
+    --ring: 24 95% 53%;
     --radius: 0.75rem;
 
-    --surface-0: 40 29% 96%;
-    --surface-1: 43 25% 93%;
-    --surface-2: 42 20% 89%;
-    --surface-3: 43 18% 85%;
-    --accent-cyan: 161 23% 37%;
-    --accent-chrome: 42 17% 66%;
-    --glow-primary: 29 79% 51%;
-    --glow-cyan: 161 23% 37%;
+    --surface-0: 220 20% 98%;
+    --surface-1: 220 18% 96%;
+    --surface-2: 220 16% 93%;
+    --surface-3: 220 14% 88%;
+    --accent-cyan: 187 85% 42%;
+    --accent-chrome: 210 20% 75%;
+    --glow-primary: 24 95% 53%;
+    --glow-cyan: 187 85% 42%;
 
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     --duration-fast: 150ms;
@@ -47,6 +47,67 @@
   }
 
   .dark {
+    --background: 222 47% 4%;
+    --foreground: 210 40% 98%;
+    --card: 222 40% 7%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 40% 7%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 24 90% 58%;
+    --primary-end: 38 92% 50%;
+    --primary-foreground: 222 47% 8%;
+    --secondary: 217 32% 14%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 32% 14%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 187 75% 48%;
+    --accent-foreground: 222 47% 4%;
+    --destructive: 0 85% 70%;
+    --destructive-foreground: 222 47% 8%;
+    --border: 217 32% 16%;
+    --input: 217 32% 16%;
+    --ring: 24 88% 50%;
+
+    --surface-0: 222 47% 4%;
+    --surface-1: 222 40% 7%;
+    --surface-2: 222 35% 10%;
+    --surface-3: 222 30% 14%;
+    --accent-cyan: 187 75% 48%;
+    --accent-chrome: 210 15% 55%;
+    --glow-primary: 24 90% 58%;
+    --glow-cyan: 187 75% 48%;
+  }
+
+  /* The fullscreen walkthrough keeps its own control colours. */
+  html.room-playing {
+    --background: 40 29% 96%;
+    --foreground: 153 13% 15%;
+    --card: 42 50% 99%;
+    --card-foreground: 153 13% 15%;
+    --popover: 42 50% 99%;
+    --popover-foreground: 153 13% 15%;
+    --primary: 24 71% 31%;
+    --primary-end: 28 64% 28%;
+    --secondary: 43 20% 89%;
+    --secondary-foreground: 153 13% 15%;
+    --muted: 42 22% 91%;
+    --muted-foreground: 144 7% 34%;
+    --accent: 38 45% 88%;
+    --accent-foreground: 28 42% 23%;
+    --border: 43 16% 83%;
+    --input: 42 10% 55%;
+    --ring: 25 77% 38%;
+    --surface-0: 40 29% 96%;
+    --surface-1: 43 25% 93%;
+    --surface-2: 42 20% 89%;
+    --surface-3: 43 18% 85%;
+    --accent-cyan: 161 23% 37%;
+    --accent-chrome: 42 17% 66%;
+    --glow-primary: 29 79% 51%;
+    --glow-cyan: 161 23% 37%;
+  }
+
+  html.dark.room-playing {
     --background: 153 14% 8%;
     --foreground: 42 33% 94%;
     --card: 151 13% 12%;
@@ -62,12 +123,10 @@
     --muted-foreground: 51 12% 72%;
     --accent: 147 11% 22%;
     --accent-foreground: 42 33% 94%;
-    --destructive: 0 85% 70%;
     --destructive-foreground: 28 26% 12%;
     --border: 149 9% 25%;
     --input: 145 8% 43%;
     --ring: 34 83% 69%;
-
     --surface-0: 153 14% 8%;
     --surface-1: 152 14% 10%;
     --surface-2: 150 13% 14%;

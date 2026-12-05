@@ -71,12 +71,6 @@ export const servicePagesContent = {
             'Planning a job in a city building? See how access, building management and permitted work hours affect the booking.',
           href: '/services/electrician-melbourne-cbd',
         },
-        {
-          title: 'The wired home',
-          detail:
-            'Explore the browser simulation and see how I modelled the switchboard, fittings and wiring.',
-          href: '/projects/wired-home',
-        },
       ],
       cta: 'Tell me what needs fixing or installing, your suburb and your preferred timing. I’ll reply with the next steps for a quote.',
     },

@@ -5,6 +5,11 @@ import { featuredProjects } from '@/lib/portfolio-projects';
 import { cn } from '@/lib/utils';
 
 export default function SelectedWork() {
+  // The room already has the first screen. Lead the gallery with the other work.
+  const projects = [
+    ...featuredProjects.filter((project) => project.slug !== 'wired-home'),
+    ...featuredProjects.filter((project) => project.slug === 'wired-home'),
+  ];
   return (
     <section
       id="selected-work"
@@ -28,7 +33,7 @@ export default function SelectedWork() {
           </Link>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:gap-6">
-          {featuredProjects.map((project, index) => (
+          {projects.map((project, index) => (
             <Link
               href={`/projects/${project.slug}`}
               key={project.slug}

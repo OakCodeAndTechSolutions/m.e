@@ -17,6 +17,12 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/projects',
+        has: [{ type: 'query', key: 'category', value: 'electrical' }],
+        destination: '/services/electrician-melbourne',
+        permanent: false,
+      },
+      {
         source: '/services/emergency-electrician-melbourne',
         destination: '/services/electrician-melbourne',
         permanent: true,

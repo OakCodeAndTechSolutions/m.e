@@ -9,9 +9,9 @@ import { generateSeoMetadata } from '@/components/seo/Seo';
 import { BASE_URL } from '@/lib/site';
 
 export const metadata: Metadata = generateSeoMetadata({
-  title: 'Ricky Oakley | Melbourne Electrician & Developer | OakCodeAndTechSolutions',
+  title: 'A-Grade Electrician & Web Developer Melbourne | OakCodeAndTechSolutions',
   description:
-    'Explore a 3D wired home and see electrical, website, app and hardware projects by Ricky Oakley, an A-Grade electrician and developer in Melbourne.',
+    'Melbourne electrician and developer for electrical installations, repairs, business websites, web apps and connected hardware. Explore services and projects.',
   type: 'website',
   canonical: BASE_URL,
 });

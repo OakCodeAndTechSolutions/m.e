@@ -4,8 +4,8 @@
   "description": "A-Grade electrician and web developer in Melbourne",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#121714",
-  "theme_color": "#121714",
+  "background_color": "#0f172a",
+  "theme_color": "#f97316",
   "lang": "en-AU",
   "icons": [
     {

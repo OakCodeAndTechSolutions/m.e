@@ -47,7 +47,11 @@ export default function ProjectsPage() {
               Selected work
             </h1>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Electrical, web and hardware projects I’ve built, with the story behind each one.
+              Websites, web apps and hardware projects I’ve built. For installations and repairs,
+              see my{' '}
+              <Link href="/services/electrician-melbourne" className="text-foreground underline decoration-primary/65 underline-offset-4 hover:text-primary">
+                electrical services
+              </Link>.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 min-[390px]:gap-3 lg:shrink-0">

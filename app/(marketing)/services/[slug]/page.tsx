@@ -54,7 +54,10 @@ export default async function ServicePage({
   const otherCategory = allSlugs.filter(
     (s) => getServicePageData(s)?.category !== serviceData.category
   );
-  const relatedSlugs = [...sameCategory.slice(0, 3), ...otherCategory].slice(0, 6);
+  const relatedSlugs =
+    serviceData.category === 'electrical'
+      ? sameCategory
+      : [...sameCategory.slice(0, 3), ...otherCategory].slice(0, 6);
   const relatedServices = relatedSlugs
     .map((s) => ({ slug: s, data: getServicePageData(s) }))
     .filter(

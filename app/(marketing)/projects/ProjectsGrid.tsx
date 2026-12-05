@@ -11,7 +11,6 @@ import { cn } from '@/lib/utils';
 const categories = [
   { key: 'all', label: 'All' },
   { key: 'web', label: 'Web and apps' },
-  { key: 'electrical', label: 'Electrical' },
   { key: 'iot', label: 'Hardware' },
 ] as const;
 
