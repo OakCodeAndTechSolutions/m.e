@@ -1,0 +1,45 @@
+.journey {
+  position: relative;
+  isolation: isolate;
+}
+.environment {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.viewport {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: hsl(var(--background));
+}
+.field {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.journey[data-field='ready'] .field {
+  opacity: 1;
+}
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    hsl(var(--background) / 0.65),
+    transparent 25%,
+    transparent 70%,
+    hsl(var(--background) / 0.7)
+  );
+}
+.content {
+  position: relative;
+}
+@media (prefers-reduced-motion: reduce) {
+  .environment {
+    display: none;
+  }
+}

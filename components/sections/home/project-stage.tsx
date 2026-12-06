@@ -27,8 +27,12 @@ export function ProjectStage({
       const available = window.innerHeight - top - 16;
       section.style.setProperty('--stage-top', `${top}px`);
       section.style.setProperty('--stage-space', `${available}px`);
+      const caption = surface.querySelector<HTMLElement>('[data-project-caption]');
+      const art = available - (caption?.offsetHeight ?? 250);
+      const fits = art >= Math.min(220, available * 0.34);
+      section.style.setProperty('--stage-art', `${Math.max(180, art)}px`);
       // Pin only a complete, readable scene. Enlarged text and short screens use normal flow.
-      const pin = String(supportsScroll && motion.matches && surface.offsetHeight <= available + 2);
+      const pin = String(supportsScroll && motion.matches && fits);
       if (section.dataset.pin !== pin) section.dataset.pin = pin;
     }
 
@@ -46,7 +50,27 @@ export function ProjectStage({
   }, []);
 
   return (
-    <article ref={chapter} aria-labelledby={labelledBy} className={styles.chapter}>
+    <article
+      ref={chapter}
+      aria-labelledby={labelledBy}
+      className={styles.chapter}
+      onPointerMove={(event) => {
+        if (event.pointerType !== 'mouse') return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty(
+          '--look-x',
+          `${(event.clientX / rect.width - 0.5) * 7}deg`
+        );
+        event.currentTarget.style.setProperty(
+          '--look-y',
+          `${(event.clientY / window.innerHeight - 0.5) * -5}deg`
+        );
+      }}
+      onPointerLeave={(event) => {
+        event.currentTarget.style.setProperty('--look-x', '0deg');
+        event.currentTarget.style.setProperty('--look-y', '0deg');
+      }}
+    >
       <div ref={stage} className={styles.stage}>
         {children}
       </div>

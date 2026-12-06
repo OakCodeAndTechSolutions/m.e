@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { RoomLaunchLink } from '@/components/ui/room-launch-link';
 import { RoomPanorama } from './room-panorama';
 import styles from './room-panorama.module.css';
@@ -56,7 +55,6 @@ export default function ImmersiveHero() {
               className={`${styles.primaryAction} inline-flex min-h-12 items-center justify-center gap-3 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90`}
             >
               View selected work
-              <ArrowDown size={16} aria-hidden />
             </Link>
             <RoomLaunchLink
               id="explore"
@@ -64,7 +62,6 @@ export default function ImmersiveHero() {
               className="inline-flex min-h-12 scroll-mt-20 items-center justify-center gap-2 rounded-md border border-foreground/35 bg-background/90 px-5 py-3 text-sm font-semibold text-foreground hover:border-primary hover:text-primary"
             >
               Explore the house
-              <ArrowUpRight size={16} className="hidden min-[370px]:block" aria-hidden />
             </RoomLaunchLink>
           </div>
         </div>

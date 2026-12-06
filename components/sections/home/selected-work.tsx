@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { featuredProjects } from '@/lib/portfolio-projects';
 import { ProjectStage } from './project-stage';
+import { ProjectSurface } from './project-surface';
 import styles from './selected-work.module.css';
 
 export default function SelectedWork() {
@@ -13,9 +13,7 @@ export default function SelectedWork() {
           <h2 id="selected-work-heading">Selected work</h2>
           <div className={styles.navigation}>
             <Link href="/projects/filter/software">Software</Link>
-            <Link href="/projects">
-              View all work <ArrowRight size={16} aria-hidden />
-            </Link>
+            <Link href="/projects">View all work</Link>
           </div>
         </header>
         <article className={styles.trade} aria-labelledby="home-trade-title">
@@ -26,14 +24,12 @@ export default function SelectedWork() {
               Residential, commercial and industrial installations, repairs and maintenance.
             </p>
           </div>
-          <Link href="/projects/filter/electrical">
-            View my trade experience <ArrowUpRight size={17} aria-hidden />
-          </Link>
+          <Link href="/projects/filter/electrical">View my trade experience</Link>
         </article>
       </div>
 
       <div className={styles.features}>
-        {featuredProjects.map((project) => {
+        {featuredProjects.map((project, index) => {
           const titleId = 'home-' + project.slug;
           return (
             <ProjectStage key={project.slug} labelledBy={titleId}>
@@ -44,23 +40,20 @@ export default function SelectedWork() {
                 aria-describedby={titleId + '-summary'}
               >
                 <div className={styles.artboard}>
-                  <Image
-                    src={project.image.src}
-                    alt=""
-                    fill
-                    unoptimized
-                    className={styles.ambient}
-                    aria-hidden
-                  />
+                  <div className={styles.projectWord} aria-hidden>
+                    {['Smythy', 'Perri', 'ZegaMame'][index]}
+                  </div>
                   <div className={styles.screen}>
-                    <Image
-                      src={project.image.src}
-                      alt={project.image.alt}
-                      width={project.image.width}
-                      height={project.image.height}
-                      unoptimized
-                      className={styles.screenImage}
-                    />
+                    <ProjectSurface>
+                      <Image
+                        src={project.image.src}
+                        alt={project.image.alt}
+                        width={project.image.width}
+                        height={project.image.height}
+                        unoptimized
+                        className={styles.screenImage}
+                      />
+                    </ProjectSurface>
                   </div>
                   {project.walkthroughImage && (
                     <div className={styles.secondScreen} aria-hidden>
@@ -74,7 +67,7 @@ export default function SelectedWork() {
                     </div>
                   )}
                 </div>
-                <div className={styles.caption}>
+                <div className={styles.caption} data-project-caption>
                   <div>
                     <p className={styles.category}>{project.category}</p>
                     <h3 id={titleId}>{project.title}</h3>
@@ -82,9 +75,10 @@ export default function SelectedWork() {
                       {project.summary}
                     </p>
                   </div>
-                  <span className={styles.readLink}>
-                    Read the build <ArrowUpRight size={18} aria-hidden />
-                  </span>
+                  <div className={styles.projectFoot}>
+                    <p className={styles.technology}>{project.technology.join(' · ')}</p>
+                    <span className={styles.readLink}>Read the build</span>
+                  </div>
                 </div>
               </Link>
             </ProjectStage>

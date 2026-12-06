@@ -116,11 +116,12 @@
 .contactGrid {
   display: grid;
   gap: 1.5rem;
-  padding-block: clamp(2rem, 5vw, 4rem);
+  padding-block: clamp(3rem, 8vw, 8rem);
+  perspective: 1000px;
   border-top: 1px solid hsl(var(--border));
 }
 .contactTitle {
-  font-size: clamp(2rem, 5.5vw, 4.75rem);
+  font-size: clamp(2.5rem, 10.4vw, 10rem);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.05em;
@@ -217,7 +218,7 @@
 }
 @keyframes assemble {
   from {
-    transform: translateX(0.75rem);
+    transform: translateX(5vw) rotateY(-12deg);
   }
   to {
     transform: translateX(0);

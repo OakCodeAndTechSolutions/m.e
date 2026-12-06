@@ -84,11 +84,15 @@ test('project imagery stays visible during its scroll and the final enquiry is r
           })
       );
       samples.push(
-        await element.evaluate((node) =>
-          [getComputedStyle(node).transform, getComputedStyle(node.parentElement!).transform].join(
-            '|'
-          )
-        )
+        await element.evaluate((node) => {
+          const transforms: string[] = [];
+          let current: Element | null = node;
+          while (current && current.tagName !== 'ARTICLE' && current.tagName !== 'SECTION') {
+            transforms.push(getComputedStyle(current).transform);
+            current = current.parentElement;
+          }
+          return transforms.join('|');
+        })
       );
       await expect(element).toBeInViewport();
     }
@@ -100,6 +104,15 @@ test('project imagery stays visible during its scroll and the final enquiry is r
   expect(projectMotion[0]).not.toBe(projectMotion[1]);
   expect(enquiryMotion[0]).not.toBe(enquiryMotion[1]);
 
+  await page.locator('footer').scrollIntoViewIfNeeded();
+  const footerBoundary = await page.evaluate(() => ({
+    visualBottom: document.querySelector('#main-content canvas')!.getBoundingClientRect().bottom,
+    footerTop: document.querySelector('footer')!.getBoundingClientRect().top,
+  }));
+  expect(
+    footerBoundary.visualBottom,
+    'The visual environment must end before the footer'
+  ).toBeLessThanOrEqual(footerBoundary.footerTop + 1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await media.evaluate((node) => getComputedStyle(node).transform)).toBe('none');
   expect(await closingLine.evaluate((node) => getComputedStyle(node).transform)).toBe('none');
@@ -108,4 +121,48 @@ test('project imagery stays visible during its scroll and the final enquiry is r
   await expect(quote).toBeInViewport();
   await quote.click();
   await expect(page).toHaveURL('/contact');
+});
+
+test('the spatial surfaces render and yield to reduced motion', async ({ page, browserName }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'View selected work', exact: true }).click();
+  const project = page.getByRole('article', { name: 'Electrician Management App' });
+  await project.getByRole('heading').scrollIntoViewIfNeeded();
+  if (browserName === 'chromium') {
+    await expect(page.locator('[data-field="ready"]')).toHaveCount(1);
+    await expect(project.locator('[data-lens="ready"]')).toHaveCount(1);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('[data-field="ready"], [data-lens="ready"]')).toHaveCount(0);
+  await expect(project).toHaveAttribute('data-pin', 'false');
+  await expect(project.getByRole('img').first()).toBeVisible();
+  await project.getByRole('link', { name: 'Electrician Management App', exact: true }).click();
+  await expect(page).toHaveURL('/projects/electrician-management-app');
+});
+
+test('the landing content and enquiry work when WebGL is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      ...args: Parameters<typeof original>
+    ) {
+      if (String(args[0]).startsWith('webgl') || args[0] === 'experimental-webgl') return null;
+      return original.apply(this, args);
+    } as typeof original;
+  });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('link', { name: 'View selected work', exact: true }).click();
+  const project = page.getByRole('article', { name: 'Perri Electrics' });
+  await project.getByRole('heading').scrollIntoViewIfNeeded();
+  await expect(project.getByRole('img').first()).toBeVisible();
+  await expect(page.locator('[data-field="ready"], [data-lens="ready"]')).toHaveCount(0);
+  const quote = page.getByRole('link', { name: 'Get a quote', exact: true });
+  await quote.scrollIntoViewIfNeeded();
+  await quote.click();
+  await expect(page).toHaveURL('/contact');
+  expect(errors).toEqual([]);
 });

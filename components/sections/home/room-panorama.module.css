@@ -6,6 +6,7 @@
   isolation: isolate;
   min-height: max(48rem, calc(100svh - 3.5rem));
   overflow: clip;
+  view-timeline: --opening block;
 }
 .heroContent {
   position: relative;
@@ -70,7 +71,7 @@
 .stage {
   position: absolute;
   inset: 0 0 auto;
-  height: min(73svh, 38rem);
+  height: 100%;
   overflow: hidden;
   container-type: size;
   background: hsl(var(--surface-1));
@@ -114,10 +115,10 @@
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    hsl(var(--background) / 0.2),
+    hsl(var(--background) / 0.12),
     transparent 30%,
-    hsl(var(--background) / 0.15) 48%,
-    hsl(var(--background)) 94%
+    hsl(var(--background) / 0.65) 48%,
+    hsl(var(--background) / 0.98) 90%
   );
 }
 .panoramaControls {
@@ -160,8 +161,8 @@
     flex-shrink: 0;
   }
   .stage {
-    inset: 0 0 0 auto;
-    width: 76%;
+    inset: 0;
+    width: 100%;
     height: 100%;
   }
   .view {
@@ -202,11 +203,50 @@
 }
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
+    .hero .stage {
+      animation: room-departure linear both;
+      animation-timeline: --opening;
+      animation-range: exit 0% exit 100%;
+    }
+    .hero .headlineLine {
+      animation: headline-departure linear both;
+      animation-timeline: --opening;
+      animation-range: exit 0% exit 100%;
+    }
+    .hero .digitalLine {
+      animation-name: digital-departure;
+    }
     .scrollTurn {
       animation: turn-toward-kitchen linear both;
       animation-timeline: scroll(root);
       animation-range: 0px 100svh;
     }
+  }
+}
+@keyframes room-departure {
+  from {
+    transform: scale(1);
+    border-radius: 0;
+  }
+  to {
+    transform: scale(0.7) rotateX(12deg) rotateZ(-5deg);
+    border-radius: 10rem;
+  }
+}
+@keyframes headline-departure {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-14vw);
+  }
+}
+@keyframes digital-departure {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(14vw);
   }
 }
 @keyframes arrive {
