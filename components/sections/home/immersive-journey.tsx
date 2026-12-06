@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import styles from './immersive-journey.module.css';
+import { HouseScrollBackdrop } from './house-scroll-backdrop';
 
 export function ImmersiveJourney({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -37,7 +38,8 @@ export function ImmersiveJourney({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={root} className={styles.journey}>
+    <div ref={root} className={styles.journey} data-house-journey>
+      <HouseScrollBackdrop />
       <div className={styles.environment} aria-hidden>
         <div className={styles.viewport}>
           <canvas ref={canvas} className={styles.field} />

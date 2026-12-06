@@ -1,6 +1,7 @@
 .journey {
   position: relative;
   isolation: isolate;
+  background: hsl(var(--background));
 }
 .environment {
   position: absolute;
@@ -13,7 +14,7 @@
   top: 0;
   height: 100svh;
   overflow: hidden;
-  background: hsl(var(--background));
+  background: transparent;
 }
 .field {
   display: block;
@@ -22,7 +23,7 @@
   opacity: 0;
 }
 .journey[data-field='ready'] .field {
-  opacity: 1;
+  opacity: calc(var(--house-reveal, 0) * 0.24);
 }
 .vignette {
   position: absolute;
@@ -38,8 +39,75 @@
 .content {
   position: relative;
 }
+.houseEnvironment {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.houseLayer {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  opacity: var(--house-reveal, 0);
+}
+.housePoster,
+.houseVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.42) saturate(0.75);
+}
+.houseVideo {
+  opacity: 0;
+}
+.houseVideo[data-ready='true'] {
+  opacity: 1;
+}
+.routeNavigation {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  z-index: 4;
+  pointer-events: none;
+}
+.routeLink {
+  position: sticky;
+  top: calc(4.25rem + env(safe-area-inset-top));
+  display: flex;
+  justify-content: flex-end;
+  padding-inline: 1rem;
+}
+.routeLink a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  pointer-events: auto;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid hsl(var(--foreground) / 0.18);
+  border-radius: 2rem;
+  background: hsl(var(--background) / 0.94);
+  color: hsl(var(--foreground));
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.routeLink a:hover {
+  border-color: hsl(var(--primary));
+}
+.routeAction {
+  font-size: 0.75rem;
+  color: hsl(var(--primary));
+}
 @media (prefers-reduced-motion: reduce) {
   .environment {
+    display: none;
+  }
+  .houseVideo {
     display: none;
   }
 }

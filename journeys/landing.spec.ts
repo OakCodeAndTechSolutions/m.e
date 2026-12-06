@@ -142,6 +142,7 @@ test('the spatial surfaces render and yield to reduced motion', async ({ page, b
 });
 
 test('the landing content and enquiry work when WebGL is unavailable', async ({ page }) => {
+  await page.route('**/videos/house-route*.mp4', (route) => route.abort());
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (
@@ -165,4 +166,95 @@ test('the landing content and enquiry work when WebGL is unavailable', async ({ 
   await quote.click();
   await expect(page).toHaveURL('/contact');
   expect(errors).toEqual([]);
+});
+
+test('scrolling moves through the house and reverses without loading the interactive room', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+  await page.goto('/');
+  await expect(page.locator('[data-house-journey]')).toHaveAttribute(
+    'data-house-stop',
+    'Switchboard'
+  );
+  const video = page.locator('[data-house-mode] video');
+  await expect(video).not.toHaveAttribute('src');
+  expect(requests.filter((path) => path.startsWith('/videos/'))).toEqual([]);
+  await page.evaluate(() => document.fonts.ready);
+
+  async function arrive(name: string) {
+    const chapter = page.getByRole('article', { name, exact: true });
+    await expect(chapter).toHaveAttribute('data-pin', 'true');
+    const y = await chapter.evaluate(
+      (node) =>
+        node.getBoundingClientRect().top +
+        scrollY +
+        node.getBoundingClientRect().height * 0.12 -
+        document.querySelector('body header')!.getBoundingClientRect().height -
+        12
+    );
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+  }
+  await arrive('Electrician Management App');
+  await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-mode', 'scrub');
+  await expect
+    .poll(() => video.evaluate((node) => (node as HTMLVideoElement).currentTime))
+    .toBeGreaterThan(2.8);
+  const diningTime = await video.evaluate((node) => (node as HTMLVideoElement).currentTime);
+  await expect(
+    page.getByRole('link', { name: 'Explore the house from the dining table', exact: true })
+  ).toBeVisible();
+  await arrive('Perri Electrics');
+  await expect
+    .poll(() => video.evaluate((node) => (node as HTMLVideoElement).currentTime))
+    .toBeGreaterThan(diningTime + 1);
+  await expect(
+    page.getByRole('link', { name: 'Explore the house from the lounge tv', exact: true })
+  ).toBeVisible();
+  await arrive('Electrician Management App');
+  await expect
+    .poll(() => video.evaluate((node) => (node as HTMLVideoElement).currentTime))
+    .toBeLessThan(diningTime + 0.1);
+  expect(await video.evaluate((node) => (node as HTMLVideoElement).paused)).toBe(true);
+  expect(requests.filter((path) => path.startsWith('/models/'))).toEqual([]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(video).not.toHaveAttribute('src');
+  await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-mode', 'poster');
+});
+
+test('a house location opens its corresponding exhibit without a tour prompt', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const chapter = page.getByRole('article', { name: 'Electrician Management App', exact: true });
+  await expect(chapter).toHaveAttribute('data-pin', 'true');
+  const y = await chapter.evaluate(
+    (node) =>
+      node.getBoundingClientRect().top +
+      scrollY +
+      node.getBoundingClientRect().height * 0.12 -
+      document.querySelector('body header')!.getBoundingClientRect().height -
+      12
+  );
+  await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+  await page
+    .getByRole('link', { name: 'Explore the house from the dining table', exact: true })
+    .click();
+  const room = page.getByRole('dialog', { name: 'Explore the wired home', exact: true });
+  await expect(room).toBeVisible();
+  await expect(
+    page.getByRole('dialog', { name: 'Tour the wired home', exact: true })
+  ).not.toBeVisible();
+  await room.getByRole('button', { name: 'Open exhibit', exact: true }).click();
+  await expect(
+    page.getByRole('dialog', { name: 'Electrician Management App', exact: true })
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await room.getByRole('button', { name: 'Exit', exact: true }).click();
+  await expect(room).not.toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Explore the house from the dining table', exact: true })
+  ).toBeFocused();
 });

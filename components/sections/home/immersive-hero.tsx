@@ -7,7 +7,7 @@ export default function ImmersiveHero() {
   return (
     <section
       id="immersive-hero"
-      className={`${styles.hero} bg-background text-foreground`}
+      className={`${styles.hero} text-foreground`}
       aria-labelledby="home-heading"
     >
       <RoomPanorama />

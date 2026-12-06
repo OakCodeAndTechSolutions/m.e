@@ -225,12 +225,10 @@
 }
 @keyframes room-departure {
   from {
-    transform: scale(1);
-    border-radius: 0;
+    opacity: 1;
   }
   to {
-    transform: scale(0.7) rotateX(12deg) rotateZ(-5deg);
-    border-radius: 10rem;
+    opacity: 0;
   }
 }
 @keyframes headline-departure {

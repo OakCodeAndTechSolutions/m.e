@@ -2,6 +2,9 @@
   position: relative;
   padding-block: 2rem 0;
 }
+.workIntro {
+  background: linear-gradient(90deg, hsl(var(--background) / 0.96), hsl(var(--background) / 0.86));
+}
 html:has(.work) {
   scroll-behavior: auto;
 }
