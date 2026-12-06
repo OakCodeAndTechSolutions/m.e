@@ -28,5 +28,7 @@ jobs:
       - run: npm run type-check
       - run: npm test
       - run: npm exec -- playwright install --with-deps --no-shell chromium webkit
+      - run: npm exec -- playwright install-deps firefox
+      - run: npm rebuild @playwright/browser-firefox
       - run: npm run test:journeys
       - run: npm audit --audit-level=high
