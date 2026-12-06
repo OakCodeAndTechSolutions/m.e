@@ -113,7 +113,7 @@
 .contact {
   padding-bottom: 2rem;
   view-timeline: --enquiry block;
-  background: hsl(var(--background) / 0.82);
+  background: hsl(var(--background) / 0.96);
 }
 .contactGrid {
   display: grid;

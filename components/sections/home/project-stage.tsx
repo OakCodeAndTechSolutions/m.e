@@ -24,7 +24,10 @@ export function ProjectStage({
     function fit() {
       if (!section || !surface) return;
       const top = (header?.getBoundingClientRect().height ?? 64) + 12;
-      const available = window.innerHeight - top - 16;
+      const viewport = section
+        .closest('[data-house-journey]')
+        ?.querySelector<HTMLElement>('[data-house-mode]');
+      const available = (viewport?.clientHeight || window.innerHeight) - top - 16;
       section.style.setProperty('--stage-top', `${top}px`);
       section.style.setProperty('--stage-space', `${available}px`);
       const caption = surface.querySelector<HTMLElement>('[data-project-caption]');
@@ -57,13 +60,14 @@ export function ProjectStage({
       onPointerMove={(event) => {
         if (event.pointerType !== 'mouse') return;
         const rect = event.currentTarget.getBoundingClientRect();
+        const frame = event.currentTarget.firstElementChild?.getBoundingClientRect() ?? rect;
         event.currentTarget.style.setProperty(
           '--look-x',
-          `${(event.clientX / rect.width - 0.5) * 7}deg`
+          `${Math.max(-0.5, Math.min(0.5, (event.clientX - rect.left) / rect.width - 0.5)) * 7}deg`
         );
         event.currentTarget.style.setProperty(
           '--look-y',
-          `${(event.clientY / window.innerHeight - 0.5) * -5}deg`
+          `${Math.max(-0.5, Math.min(0.5, (event.clientY - frame.top) / frame.height - 0.5)) * -5}deg`
         );
       }}
       onPointerLeave={(event) => {

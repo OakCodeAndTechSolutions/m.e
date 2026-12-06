@@ -52,7 +52,7 @@ export function EnclosureCover({ open, onRequestOpen, onClose }: Props) {
         </mesh>
       ))}
 
-      <group ref={hingeRef}>
+      <group ref={hingeRef} name="switchboard-door-hinge">
         <HouseModel
           asset="board-door"
           at={[doorW / 2, 0, DOOR_DEPTH / 2]}

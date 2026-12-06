@@ -188,7 +188,7 @@ function Escutcheon({ removed, onToggle }: { removed: boolean; onToggle: () => v
   const sx = ESC.width / 2 - 9 * MM;
   const sy = ESC.height / 2 - 9 * MM;
   return (
-    <group ref={panel}>
+    <group ref={panel} name="switchboard-inner-cover">
       <mesh geometry={geometry} castShadow receiveShadow {...target}>
         <meshPhysicalMaterial
           color="#f2f1ec"

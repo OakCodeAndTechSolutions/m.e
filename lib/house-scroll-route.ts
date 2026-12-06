@@ -8,6 +8,10 @@ export const houseScrollStops: ReadonlyArray<{
   selector: string;
   location: string;
   exhibit?: PortfolioStopId;
+  sectionProgress?: number;
+  project?: boolean;
+  boardOpen?: number;
+  fov?: number;
   position: Point;
   target: Point;
 }> = [
@@ -19,6 +23,32 @@ export const houseScrollStops: ReadonlyArray<{
     target: [0, 1.5, 5.35],
   },
   {
+    selector: '#switchboard-view',
+    sectionProgress: 0,
+    location: 'Switchboard',
+    position: [0.63, 1.5, 5.48],
+    target: [0.015, 1.53, 5.35],
+    fov: 46,
+  },
+  {
+    selector: '#switchboard-view',
+    sectionProgress: 0.38,
+    location: 'Inside the switchboard',
+    position: [0.63, 1.5, 5.48],
+    target: [0.015, 1.53, 5.35],
+    fov: 46,
+    boardOpen: 1,
+  },
+  {
+    selector: '#switchboard-view',
+    sectionProgress: 0.82,
+    location: 'Inside the switchboard',
+    position: [0.63, 1.5, 5.48],
+    target: [0.015, 1.53, 5.35],
+    fov: 46,
+    boardOpen: 1,
+  },
+  {
     selector: '#selected-work',
     location: 'Kitchen',
     position: [1.2, 1.46, 3.5],
@@ -28,6 +58,7 @@ export const houseScrollStops: ReadonlyArray<{
     selector: '[aria-labelledby="home-electrician-management-app"]',
     location: 'Dining table',
     exhibit: 'electrician-management-app',
+    project: true,
     position: [5.5, 1.45, 3.9],
     target: [6.5, 0.82, 2.6],
   },
@@ -35,6 +66,7 @@ export const houseScrollStops: ReadonlyArray<{
     selector: '[aria-labelledby="home-perri-electrics"]',
     location: 'Lounge TV',
     exhibit: 'gallery',
+    project: true,
     position: [4.45, 1.5, 5.68],
     target: [2.9, 1.2, 6.85],
   },
@@ -42,6 +74,7 @@ export const houseScrollStops: ReadonlyArray<{
     selector: '[aria-labelledby="home-zegamame-pokedex"]',
     location: 'Coffee table',
     exhibit: 'zegamame-pokedex',
+    project: true,
     position: [4.05, 1.36, 5.58],
     target: [3.01, 0.54, 5.607],
   },
@@ -54,13 +87,24 @@ export const houseScrollStops: ReadonlyArray<{
   },
 ];
 
-function curve(a: number, b: number, c: number, d: number, t: number) {
+function curve(
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  t: number,
+  startStill: boolean,
+  endStill: boolean
+) {
+  const before = startStill ? 0 : (c - a) / 2;
+  const after = endStill ? 0 : (d - b) / 2;
+  const t2 = t * t;
+  const t3 = t2 * t;
   return (
-    0.5 *
-    (2 * b +
-      (-a + c) * t +
-      (2 * a - 5 * b + 4 * c - d) * t * t +
-      (-a + 3 * b - 3 * c + d) * t * t * t)
+    (2 * t3 - 3 * t2 + 1) * b +
+    (t3 - 2 * t2 + t) * before +
+    (-2 * t3 + 3 * t2) * c +
+    (t3 - t2) * after
   );
 }
 
@@ -85,6 +129,12 @@ export function sampleHouseRoute(progress: number) {
     (offset) =>
       houseScrollStops[Math.max(0, Math.min(houseScrollStops.length - 1, segment + offset))]
   );
+  const equalPosition = (a: number, b: number) =>
+    points[a].position.every((value, axis) => value === points[b].position[axis]);
+  const samePosition = equalPosition(1, 2);
+  // Stop and restart with zero velocity beside the inspection hold, without changing the rest of the spline.
+  const startStill = samePosition || equalPosition(0, 1);
+  const endStill = samePosition || equalPosition(2, 3);
   const sample = (key: 'position' | 'target'): [number, number, number] =>
     [0, 1, 2].map((axis) =>
       curve(
@@ -92,10 +142,14 @@ export function sampleHouseRoute(progress: number) {
         points[1][key][axis],
         points[2][key][axis],
         points[3][key][axis],
-        t
+        t,
+        startStill,
+        endStill
       )
     ) as [number, number, number];
-  const position = sample('position');
+  const position = samePosition
+    ? ([...points[1].position] as [number, number, number])
+    : sample('position');
   const direction = (index: number) => {
     const stop = houseScrollStops[index];
     const [x, y, z] = stop.target.map((value, axis) => value - stop.position[axis]);
@@ -113,5 +167,8 @@ export function sampleHouseRoute(progress: number) {
     position[1] + Math.sin(pitch),
     position[2] + Math.cos(yaw) * Math.cos(pitch),
   ];
-  return { position, target, fov: 68 };
+  const fov = (points[1].fov ?? 68) + ((points[2].fov ?? 68) - (points[1].fov ?? 68)) * eased;
+  const boardOpen =
+    (points[1].boardOpen ?? 0) + ((points[2].boardOpen ?? 0) - (points[1].boardOpen ?? 0)) * eased;
+  return { position, target, fov, boardOpen };
 }

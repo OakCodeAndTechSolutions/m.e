@@ -6,37 +6,90 @@ import { useProgress, ContactShadows } from '@react-three/drei';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { NeutralToneMapping, PCFShadowMap, PerspectiveCamera } from 'three';
 import { SwitchboardProvider } from '@/components/effects/switchboard/SwitchboardContext';
+import { useSwitchboard } from '@/components/effects/switchboard/SwitchboardContext';
 import { GameInputProvider } from '@/components/effects/switchboard/learning-room/GameInputContext';
 import { LearningScene } from '@/components/effects/switchboard/learning-room/LearningScene';
 import { DiningFurnishings } from '@/components/effects/switchboard/learning-room/FinishedInterior';
 import { RoomPortfolioObjects } from '@/components/effects/switchboard/learning-room/RoomPortfolio';
 import { sampleHouseRoute } from '@/lib/house-scroll-route';
+import { BOARD } from '@/components/effects/switchboard/circuit-data';
 
 const noop = () => {};
-type CaptureApi = { render: (progress: number) => string; prepare: () => Promise<void> };
+type CaptureApi = {
+  render: (progress: number, format?: boolean | 'square') => string;
+  board: (portrait: boolean) => string;
+  openBoard: () => void;
+  removeCover: () => void;
+  prepare: () => Promise<void>;
+};
 function CaptureBridge({ apiRef }: { apiRef: React.RefObject<CaptureApi | null> }) {
   const { gl, scene, camera } = useThree();
+  const { requestCoverOpen, toggleEscutcheon } = useSwitchboard();
   useEffect(() => {
+    function draw(
+      position: [number, number, number],
+      target: [number, number, number],
+      fov: number,
+      width: number,
+      height: number
+    ) {
+      gl.setSize(width, height, false);
+      const lens = camera as PerspectiveCamera;
+      lens.aspect = width / height;
+      lens.fov = fov;
+      camera.position.set(...position);
+      camera.lookAt(...target);
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+      gl.render(scene, camera);
+      return gl.domElement.toDataURL('image/jpeg', 0.91);
+    }
     apiRef.current = {
       prepare: async () => {
         await gl.compileAsync(scene, camera);
         gl.shadowMap.needsUpdate = true;
       },
-      render: (progress) => {
+      openBoard: requestCoverOpen,
+      removeCover: toggleEscutcheon,
+      board: (portrait) =>
+        draw(
+          [0.63, 1.5, 5.48],
+          [0.015, 1.5, 5.35],
+          portrait ? 50 : 42,
+          portrait ? 1000 : 1600,
+          portrait ? 1400 : 1000
+        ),
+      render: (progress, format = false) => {
+        const portrait = format === true;
+        const square = format === 'square';
         const pose = sampleHouseRoute(progress);
-        camera.position.set(...pose.position);
-        camera.lookAt(...pose.target);
-        (camera as PerspectiveCamera).fov = pose.fov;
-        camera.updateProjectionMatrix();
-        camera.updateMatrixWorld();
-        gl.render(scene, camera);
-        return gl.domElement.toDataURL('image/jpeg', 0.87);
+        // Capture deterministic mechanical poses; normal walkthrough interaction is unchanged.
+        const hinge = scene.getObjectByName('switchboard-door-hinge');
+        const cover = scene.getObjectByName('switchboard-inner-cover');
+        const door = Math.min(1, pose.boardOpen / 0.55);
+        const removal = Math.max(0, (pose.boardOpen - 0.45) / 0.55);
+        if (hinge) hinge.rotation.y = -1.9 * door;
+        if (cover) {
+          const sideways = Math.max(0, (removal - 0.35) / 0.65);
+          cover.position.z = Math.min(1, removal / 0.35) * 0.55;
+          cover.position.x = sideways * (BOARD.width + 0.15);
+          cover.rotation.y = sideways * -0.2;
+        }
+        scene.updateMatrixWorld(true);
+        gl.shadowMap.needsUpdate = true;
+        return draw(
+          pose.position,
+          pose.target,
+          pose.fov + (68 - pose.fov) * (portrait ? 19 / 22 : square ? 9 / 22 : 0),
+          square ? 960 : portrait ? 720 : 1280,
+          square ? 960 : portrait ? 1280 : 720
+        );
       },
     };
     return () => {
       apiRef.current = null;
     };
-  }, [apiRef, camera, gl, scene]);
+  }, [apiRef, camera, gl, scene, requestCoverOpen, toggleEscutcheon]);
   return null;
 }
 
@@ -53,18 +106,31 @@ export default function HouseRouteCapture() {
     setRendering(true);
     setStatus('Preparing');
     await apiRef.current.prepare();
+    apiRef.current.openBoard();
+    await new Promise((resolve) => setTimeout(resolve, 1800));
+    apiRef.current.removeCover();
+    await new Promise((resolve) => setTimeout(resolve, 1800));
+    await apiRef.current.prepare();
     const frames: string[] = [];
-    const count = 181;
+    const portraitFrames: string[] = [];
+    const squareFrames: string[] = [];
+    const count = 289;
     for (let i = 0; i < count; i++) {
       frames.push(apiRef.current.render(i / (count - 1)));
+      portraitFrames.push(apiRef.current.render(i / (count - 1), true));
+      squareFrames.push(apiRef.current.render(i / (count - 1), 'square'));
       if (i % 15 === 0) {
         setPreview(frames.at(-1)!);
         setStatus(`Rendering ${i + 1} of ${count}`);
       }
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
+    apiRef.current.render(2 / 8);
+    const board = { landscape: apiRef.current.board(false), portrait: apiRef.current.board(true) };
     const url = URL.createObjectURL(
-      new Blob([JSON.stringify({ fps: 24, frames })], { type: 'application/json' })
+      new Blob([JSON.stringify({ fps: 24, frames, portraitFrames, squareFrames, board })], {
+        type: 'application/json',
+      })
     );
     setDownload(url);
     setStatus('Capture complete');

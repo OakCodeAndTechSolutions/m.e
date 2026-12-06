@@ -45,6 +45,8 @@
     "minimatch@>=7.0.0 <11.0.1": "11.0.9"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/browser-firefox": "1.66.0-alpha-2026-12-05",
     "@playwright/test": "1.65.2",
     "@types/node": "^25.0.3",
     "@types/react": "^19",
@@ -60,5 +62,8 @@
   },
   "engines": {
     "node": ">=24.22.1 <25"
+  },
+  "allowScripts": {
+    "@playwright/browser-firefox@1.66.0-alpha-2026-12-05": true
   }
 }

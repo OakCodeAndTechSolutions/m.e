@@ -16,23 +16,33 @@ export function ImmersiveJourney({ children }: { children: ReactNode }) {
     let cancelled = false;
     let generation = 0;
     let dispose: (() => void) | undefined;
+    let roomOpen = document.documentElement.classList.contains('room-playing');
 
     async function start() {
       const version = ++generation;
       dispose?.();
       dispose = undefined;
       delete element!.dataset.field;
-      if (motion.matches || document.documentElement.classList.contains('room-playing')) return;
+      if (motion.matches || roomOpen) return;
       const { mountJourneyField } = await import('./journey-field');
-      if (cancelled || version !== generation || motion.matches) return;
+      if (cancelled || version !== generation || motion.matches || roomOpen) return;
       dispose = mountJourneyField(element!, surface!);
     }
 
     void start();
+    const room = new MutationObserver(() => {
+      const next = document.documentElement.classList.contains('room-playing');
+      if (roomOpen !== next) {
+        roomOpen = next;
+        void start();
+      }
+    });
+    room.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     motion.addEventListener('change', start);
     return () => {
       cancelled = true;
       dispose?.();
+      room.disconnect();
       motion.removeEventListener('change', start);
     };
   }, []);

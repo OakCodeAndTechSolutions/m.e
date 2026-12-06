@@ -25,7 +25,7 @@ export function ThemeOptions() {
   return (
     <fieldset>
       <legend className="mb-2 text-sm font-medium text-muted-foreground">Appearance</legend>
-      <div className="grid grid-cols-1 gap-2 [@media(min-width:17em)]:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 [@container(min-width:17rem)]:grid-cols-3 group-data-[columns=true]/header:!grid-cols-3 group-data-[columns=false]/header:!grid-cols-1">
         {appearance.map(({ value, label, icon: Icon }) => (
           <button
             key={value}
@@ -64,7 +64,7 @@ export function ThemeToggle() {
   const itemClass = (active: boolean) => cn(active && 'bg-muted text-foreground font-medium');
 
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="touch-target relative">
           <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />

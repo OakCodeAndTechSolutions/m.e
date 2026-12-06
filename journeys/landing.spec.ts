@@ -16,7 +16,7 @@ test('the landing panorama leads to selected work before loading the 3D room', a
     const actionsBottom = Math.max(
       ...Array.from(actions, (node) => node.getBoundingClientRect().bottom)
     );
-    const heading = document.querySelector('#selected-work-heading')!;
+    const heading = document.querySelector('#switchboard-view')!;
     const trade = document.querySelector('#selected-work article')!;
     return {
       gap: heading.getBoundingClientRect().top - actionsBottom,
@@ -26,7 +26,7 @@ test('the landing panorama leads to selected work before loading the 3D room', a
   });
   expect(
     layout.gap,
-    'Selected work should follow the hero actions without an empty scroll hold'
+    'The switchboard view should follow the hero actions without an empty spacer'
   ).toBeLessThanOrEqual(96);
   expect(layout.tradeHeight, 'The trade summary should fit its content').toBeLessThan(
     layout.viewportHeight / 2
@@ -142,7 +142,7 @@ test('the spatial surfaces render and yield to reduced motion', async ({ page, b
 });
 
 test('the landing content and enquiry work when WebGL is unavailable', async ({ page }) => {
-  await page.route('**/videos/house-route*.mp4', (route) => route.abort());
+  await page.route('**/videos/house-route*.mp4*', (route) => route.abort());
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (
@@ -224,7 +224,10 @@ test('scrolling moves through the house and reverses without loading the interac
   await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-mode', 'poster');
 });
 
-test('a house location opens its corresponding exhibit without a tour prompt', async ({ page }) => {
+test('a house location opens its corresponding exhibit without a tour prompt', async ({
+  page,
+  browserName,
+}) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
@@ -252,8 +255,15 @@ test('a house location opens its corresponding exhibit without a tour prompt', a
     page.getByRole('dialog', { name: 'Electrician Management App', exact: true })
   ).toBeVisible();
   await page.keyboard.press('Escape');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('[data-field="ready"]')).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('[data-field="ready"]')).toHaveCount(0);
   await room.getByRole('button', { name: 'Exit', exact: true }).click();
   await expect(room).not.toBeVisible();
+  if (browserName === 'chromium') {
+    await expect(page.locator('[data-field="ready"]')).toHaveCount(1);
+  }
   await expect(
     page.getByRole('link', { name: 'Explore the house from the dining table', exact: true })
   ).toBeFocused();

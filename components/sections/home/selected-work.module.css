@@ -78,6 +78,19 @@ html:has(.work) {
 .stage {
   position: relative;
 }
+.chapter[data-pin='false'] .artboard {
+  height: auto;
+  min-height: 0;
+  padding-block: 1rem;
+}
+.chapter[data-pin='false'] .screen {
+  animation: none;
+  transform: none;
+}
+.chapter[data-pin='false'] .projectWord,
+.chapter[data-pin='false'] .secondScreen {
+  display: none;
+}
 .surface {
   position: relative;
   transform: rotateX(var(--look-y, 0deg)) rotateY(var(--look-x, 0deg));
@@ -159,12 +172,7 @@ html:has(.work) {
   width: min(calc(100% - 2.5rem), 1280px);
   margin: 0 auto;
   padding-block: 1rem 1.5rem;
-  background: linear-gradient(
-    to top,
-    hsl(var(--background) / 0.94),
-    hsl(var(--background) / 0.86) 70%,
-    transparent
-  );
+  background: hsl(var(--background) / 0.96);
 }
 .caption h3 {
   max-width: 22ch;

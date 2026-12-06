@@ -125,7 +125,7 @@ export function mountJourneyField(
 
   function resize() {
     const ratio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1 : 1.25);
-    viewHeight = window.innerHeight;
+    viewHeight = canvas.clientHeight || window.innerHeight;
     canvas.width = Math.round(window.innerWidth * ratio);
     canvas.height = Math.round(viewHeight * ratio);
     gl!.viewport(0, 0, canvas.width, canvas.height);
@@ -147,7 +147,7 @@ export function mountJourneyField(
   }
   function render(now: number) {
     frame = 0;
-    if (stopped || !visible || document.hidden) {
+    if (stopped || !visible || document.hidden || root.dataset.boardView === 'true') {
       return;
     }
     // Cap the decorative layer at 30fps and resolution independently of the crisp HTML.
@@ -197,6 +197,8 @@ export function mountJourneyField(
   }
   const sizeObserver = new ResizeObserver(resize);
   sizeObserver.observe(root);
+  const sectionObserver = new MutationObserver(wake);
+  sectionObserver.observe(root, { attributes: true, attributeFilter: ['data-board-view'] });
   const themeObserver = new MutationObserver(() => {
     palette();
     wake();
@@ -217,6 +219,7 @@ export function mountJourneyField(
     stopped = true;
     cancelAnimationFrame(frame);
     sizeObserver.disconnect();
+    sectionObserver.disconnect();
     themeObserver.disconnect();
     window.removeEventListener('resize', resize);
     window.removeEventListener('scroll', wake);

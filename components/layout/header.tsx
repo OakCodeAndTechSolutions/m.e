@@ -22,6 +22,7 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const fontSizeRef = useRef<HTMLSpanElement>(null);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const moreToggleRef = useRef<HTMLButtonElement>(null);
 
@@ -29,6 +30,32 @@ export default function Header() {
     setMobileOpen(false);
     setMoreOpen(false);
   };
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const fontSize = fontSizeRef.current;
+    if (!header || !fontSize) return;
+
+    // Observe an em as well as width: Firefox can retain stale container-query
+    // results when visitors enlarge text without resizing their viewport.
+    const measure = () => {
+      const unit = fontSize.getBoundingClientRect().width;
+      if (!unit) return;
+      const wide = String(header.clientWidth >= 64 * unit);
+      if (header.dataset.wide && header.dataset.wide !== wide) {
+        setMobileOpen(false);
+        setMoreOpen(false);
+      }
+      header.dataset.wide = wide;
+      header.dataset.quickLinks = String(header.clientWidth >= 19 * unit);
+      header.dataset.columns = String(header.clientWidth >= 17 * unit);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    observer.observe(fontSize);
+    measure();
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen && !moreOpen) return;
@@ -102,14 +129,22 @@ export default function Header() {
         if ((event.target as Element).closest('a')) closeMenus();
       }}
       className={cn(
-        'sticky top-0 z-40 w-full border-b border-border bg-background pt-[env(safe-area-inset-top)] transition-shadow duration-300',
+        'group/header [container-type:inline-size] sticky top-0 z-40 w-full border-b border-border bg-background pt-[env(safe-area-inset-top)] transition-shadow duration-300',
         isScrolled && 'shadow-sm'
       )}
     >
+      <span
+        ref={fontSizeRef}
+        aria-hidden
+        className="pointer-events-none invisible absolute h-px w-[1em]"
+      />
       <div className="container flex h-14 items-center justify-between gap-1 sm:h-16 sm:gap-3">
         <BrandMark compact className="shrink-0" />
 
-        <nav className="hidden items-center gap-1 [@media(min-width:64em)]:flex" aria-label="Main navigation">
+        <nav
+          className="hidden items-center gap-1 [@container(min-width:64rem)]:flex group-data-[wide=true]/header:!flex group-data-[wide=false]/header:!hidden"
+          aria-label="Main navigation"
+        >
           {mainNav.map((item) => primaryLink(item))}
           <div
             className="relative"
@@ -154,10 +189,10 @@ export default function Header() {
         </nav>
 
         <nav
-          className="ml-auto flex items-center gap-0.5 sm:gap-2 [@media(min-width:64em)]:hidden"
+          className="ml-auto flex items-center gap-0.5 sm:gap-2 [@container(min-width:64rem)]:hidden group-data-[wide=true]/header:!hidden group-data-[wide=false]/header:!flex"
           aria-label="Main navigation"
         >
-          <div className="hidden items-center gap-0.5 [@media(min-width:19em)]:flex sm:gap-2">
+          <div className="hidden items-center gap-0.5 [@container(min-width:19rem)]:flex sm:gap-2 group-data-[quick-links=true]/header:!flex group-data-[quick-links=false]/header:!hidden">
             {mobileLinks.map((item) => primaryLink(item, true))}
           </div>
           <button
@@ -177,11 +212,17 @@ export default function Header() {
       <div
         id="mobile-navigation"
         hidden={!mobileOpen}
-        className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain border-b border-border bg-background shadow-xl sm:max-h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] [@media(min-width:64em)]:hidden"
+        className={cn(
+          'absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain border-b border-border bg-background shadow-xl sm:max-h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] [@container(min-width:64rem)]:hidden group-data-[wide=true]/header:!hidden',
+          mobileOpen && 'group-data-[wide=false]/header:!block'
+        )}
       >
         <div className="container space-y-4 py-4">
-          <nav className="grid grid-cols-1 gap-2 [@media(min-width:17em)]:grid-cols-2" aria-label="More pages">
-            <div className="contents [@media(min-width:19em)]:hidden">
+          <nav
+            className="grid grid-cols-1 gap-2 [@container(min-width:17rem)]:grid-cols-2 group-data-[columns=true]/header:!grid-cols-2 group-data-[columns=false]/header:!grid-cols-1"
+            aria-label="More pages"
+          >
+            <div className="contents [@container(min-width:19rem)]:hidden group-data-[quick-links=true]/header:!hidden group-data-[quick-links=false]/header:!contents">
               {mobileLinks.map((item) => primaryLink(item))}
             </div>
             {mobileMoreLinks.map((item) => (

@@ -26,6 +26,25 @@ describe('the house scroll route', () => {
     });
   });
 
+  it('opens the board before holding a stationary, unobstructed wiring view', () => {
+    const closed = sampleHouseRoute(1 / 8);
+    const opening = sampleHouseRoute(1.5 / 8);
+    const open = sampleHouseRoute(2 / 8);
+    const hold = sampleHouseRoute(2.7 / 8);
+    expect(closed.boardOpen).toBe(0);
+    expect(opening.boardOpen).toBeGreaterThan(0);
+    expect(opening.boardOpen).toBeLessThan(1);
+    expect(open.boardOpen).toBe(1);
+    expect(hold).toEqual(open);
+    const arrival = sampleHouseRoute(1 / 8 - 0.0001);
+    const departure = sampleHouseRoute(3 / 8 + 0.0001);
+    for (const pose of [arrival, departure]) {
+      expect(
+        Math.hypot(...pose.position.map((value, axis) => value - open.position[axis]))
+      ).toBeLessThan(0.00001);
+    }
+  });
+
   it('turns between exhibits without looking abruptly down at crossing focal points', () => {
     let previous = sampleHouseRoute(0);
     for (let i = 1; i <= 180; i++) {
