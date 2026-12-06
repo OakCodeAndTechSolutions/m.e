@@ -1,15 +1,6 @@
 .opening {
   isolation: isolate;
 }
-.continuation {
-  position: relative;
-  display: flow-root;
-  isolation: isolate;
-  view-timeline: --continuation block;
-}
-.journeyRail {
-  display: none;
-}
 .hero {
   position: relative;
   isolation: isolate;
@@ -137,181 +128,27 @@
   max-width: calc(100% - 2rem);
   overflow-wrap: anywhere;
 }
-.workSection {
-  position: relative;
-  z-index: 3;
-  border-top: 1px solid hsl(var(--border));
-  border-radius: 1.5rem 1.5rem 0 0;
-}
-.workHeader {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.25rem;
-  margin-bottom: 2rem;
-}
-.workTitle {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  max-width: 8ch;
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(3.25rem, 12vw, 9rem);
-  font-weight: 600;
-  letter-spacing: -0.075em;
-  line-height: 0.9;
-}
-.workNav {
-  display: flex;
-  gap: 1.25rem;
-}
-.workGrid {
-  display: block;
-}
-.workGrid > article {
-  display: flex;
-  min-height: min(78svh, 50rem);
-  margin-bottom: 4svh;
-  border: 0;
-  border-bottom: 1px solid hsl(var(--border));
-  border-radius: 0;
-  background: transparent;
-  view-timeline: --electrical block;
-}
-.workGrid > article > a {
-  width: 100%;
-  justify-content: center;
-  padding: clamp(2rem, 6svh, 5rem) 0;
-}
-.workGrid > article h3 {
-  max-width: 12ch;
-  overflow-wrap: anywhere;
-  margin-top: 1rem;
-  font-size: clamp(2.75rem, 8vw, 7rem);
-  line-height: 0.98;
-  letter-spacing: -0.06em;
-}
-.workGrid > article dl {
-  flex: 0 1 auto;
-  gap: 0;
-  margin-block: 2rem;
-}
-.workGrid > article dt {
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(1.35rem, 3vw, 2rem);
-  letter-spacing: -0.035em;
-}
-.workGrid > article dd {
-  max-width: 27ch;
-  margin-top: 0.35rem;
-}
-.project {
-  position: relative;
-  display: grid;
-  align-content: center;
-  align-items: center;
-  gap: 2rem;
-  min-height: 78svh;
-  min-width: 0;
-  padding-block: clamp(2.5rem, 7svh, 6rem);
-  border-bottom: 1px solid hsl(var(--border));
-  color: hsl(var(--foreground));
-  perspective: 1000px;
-  view-timeline: --project block;
-}
-.projectMedia {
-  position: relative;
-  aspect-ratio: 1.55;
-  overflow: hidden;
-  border: 1px solid hsl(var(--border));
-  border-radius: 1rem;
-  background: hsl(var(--surface-2));
-  transform-origin: center;
-}
-.projectImagePlane {
-  position: absolute;
-  inset: 0;
-}
-.projectImage {
-  object-fit: cover;
-  object-position: top;
-}
-.projectDetails {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0;
-}
-.projectTitle {
-  margin-top: 0.375rem;
-  overflow-wrap: anywhere;
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(2.25rem, 4.6vw, 5rem);
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 1.1;
-}
-.projectArrow {
-  display: grid;
-  flex-shrink: 0;
-  width: 3.25rem;
-  height: 3.25rem;
-  place-items: center;
-  border: 1px solid hsl(var(--border));
-  border-radius: 50%;
-}
-.project:hover .projectArrow,
-.project:focus-visible .projectArrow {
-  border-color: hsl(var(--primary));
-  color: hsl(var(--primary));
-}
 @media (min-width: 640px) {
   .heroContent {
     padding-top: 2rem;
-    padding-bottom: 3rem;
+    padding-bottom: 2rem;
   }
   .headline {
     font-size: clamp(6rem, 12.5vw, 12rem);
   }
-  .heroDetails {
-    gap: 1.5rem;
-  }
-  .heroActions {
-    flex-shrink: 0;
-  }
-  .workGrid > article dl {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2rem;
-    border: 0;
-  }
-  .workGrid > article dl > div {
-    border-top: 1px solid hsl(var(--border));
-    padding-top: 1.5rem;
-  }
 }
 @media (min-width: 1024px) {
-  .project {
-    grid-template-columns: 1.4fr 1fr;
-    column-gap: clamp(3rem, 6vw, 6rem);
-    min-height: 92svh;
+  .hero {
+    min-height: max(45rem, calc(100svh - 4rem));
   }
-  .project:nth-child(odd) {
-    grid-template-columns: 1fr 1.4fr;
+  .heroContent {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
   }
-  .project:nth-child(odd) .projectMedia {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .project:nth-child(odd) .projectDetails {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .projectDetails {
-    display: block;
-  }
-  .projectArrow {
-    margin-top: 2rem;
+  .headline {
+    padding-top: 5rem;
+    margin-bottom: 2rem;
+    font-size: clamp(7rem, 12vw, 13rem);
   }
   .heroDetails {
     flex-direction: row;
@@ -319,17 +156,8 @@
     justify-content: space-between;
     gap: 2rem;
   }
-  .hero {
-    min-height: max(45rem, calc(100svh - 4rem));
-  }
-  .heroContent {
-    padding-top: 2.5rem;
-    padding-bottom: 3rem;
-  }
-  .headline {
-    padding-top: 5rem;
-    margin-bottom: 2rem;
-    font-size: clamp(7rem, 12vw, 13rem);
+  .heroActions {
+    flex-shrink: 0;
   }
   .stage {
     inset: 0 0 0 auto;
@@ -344,7 +172,7 @@
       linear-gradient(to top, hsl(var(--background)) 2%, transparent 65%),
       linear-gradient(
         to right,
-        hsl(var(--background)) 0%,
+        hsl(var(--background)),
         hsl(var(--background) / 0.25) 38%,
         transparent 70%
       );
@@ -364,133 +192,20 @@
   .digitalLine {
     animation-delay: 100ms;
   }
-  .projectMedia,
-  .projectImage,
-  .projectArrow {
-    transition:
-      transform 600ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 200ms;
-  }
   @media (hover: hover) {
     .view {
       transform: perspective(1200px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg))
         scale(1.025);
       transition: transform 300ms ease-out;
     }
-    .project:hover .projectMedia {
-      transform: rotateX(3deg) rotateY(-3deg);
-    }
-    .project:hover .projectImage {
-      transform: scale(1.035);
-    }
-    .project:hover .projectArrow {
-      transform: rotate(-45deg);
-    }
   }
 }
 @supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) and (min-height: 35em) {
-    .journeyRail {
-      position: absolute;
-      z-index: 5;
-      display: block;
-      top: 6rem;
-      bottom: 3rem;
-      left: max(0.375rem, calc((100% - 1280px) / 2 - 1.5rem));
-      width: 2px;
-      pointer-events: none;
-    }
-    .journeyRail::before,
-    .journeyRail::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: hsl(var(--primary));
-      border-radius: 2px;
-    }
-    .journeyRail::before {
-      opacity: 0.12;
-    }
-    .journeyRail::after {
-      transform-origin: top;
-      animation: connect-sections linear both;
-      animation-timeline: --continuation;
-      animation-range: entry 100% exit 0%;
-      box-shadow: 0 0 12px hsl(var(--primary) / 0.3);
-    }
-    .heroTrack {
-      padding-bottom: 38svh;
-    }
-    .hero {
-      position: sticky;
-      top: 0;
-    }
-    .workSection {
-      margin-top: -10svh;
-      border-radius: clamp(1.5rem, 5vw, 5rem) clamp(1.5rem, 5vw, 5rem) 0 0;
-    }
-    .stage {
-      animation: room-passage linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0px 110svh;
-    }
+  @media (prefers-reduced-motion: no-preference) {
     .scrollTurn {
       animation: turn-toward-kitchen linear both;
       animation-timeline: scroll(root);
       animation-range: 0px 100svh;
-    }
-    .headline {
-      animation: title-passage linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0px 100svh;
-    }
-
-    .headlineLine:not(.digitalLine) {
-      animation: electrical-passage linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0px 100svh;
-      transform-origin: left center;
-    }
-
-    .digitalLine {
-      animation: digital-passage linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0px 100svh;
-      transform-origin: left center;
-    }
-    .projectMedia {
-      animation: work-passage linear both;
-      animation-timeline: --project;
-      animation-range: cover 0% cover 100%;
-    }
-    .project:nth-child(odd) .projectMedia {
-      animation-name: reverse-work-passage;
-    }
-    .projectImagePlane {
-      animation: image-passage linear both;
-      animation-timeline: --project;
-      animation-range: cover 0% cover 100%;
-    }
-    .projectTitle {
-      animation: project-title-passage linear both;
-      animation-timeline: --project;
-      animation-range: cover 0% cover 100%;
-    }
-    .workGrid > article dl > div {
-      animation: trade-passage linear both;
-      animation-timeline: --electrical;
-      animation-range: cover 0% cover 100%;
-    }
-    .workGrid > article dl > div:nth-child(2) {
-      animation-name: middle-trade-passage;
-    }
-    .workGrid > article dl > div:nth-child(3) {
-      animation-name: last-trade-passage;
-    }
-    .workTitle {
-      animation: work-title-passage linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 35%;
     }
   }
 }
@@ -502,125 +217,11 @@
     transform: translateY(0);
   }
 }
-@keyframes room-passage {
-  from {
-    transform: perspective(1500px) rotateY(0deg) scale(1);
-    border-radius: 0;
-  }
-  to {
-    transform: perspective(1500px) rotateY(-9deg) rotateX(5deg) scale(0.87);
-    border-radius: 3rem;
-  }
-}
 @keyframes turn-toward-kitchen {
   from {
     transform: rotateY(0deg);
   }
   to {
     transform: rotateY(54deg);
-  }
-}
-@keyframes title-passage {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-2.75rem);
-  }
-}
-@keyframes work-passage {
-  0% {
-    transform: perspective(1200px) rotateX(12deg) rotateY(-10deg) translateY(3rem) scale(0.88);
-  }
-  45% {
-    transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1);
-  }
-  100% {
-    transform: perspective(1200px) rotateX(-6deg) rotateY(7deg) translateY(-2rem) scale(0.94);
-  }
-}
-@keyframes reverse-work-passage {
-  0% {
-    transform: perspective(1200px) rotateX(12deg) rotateY(10deg) translateY(3rem) scale(0.88);
-  }
-  45% {
-    transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1);
-  }
-  100% {
-    transform: perspective(1200px) rotateX(-6deg) rotateY(-7deg) translateY(-2rem) scale(0.94);
-  }
-}
-@keyframes image-passage {
-  from {
-    transform: translateY(2%) scale(1.06);
-  }
-  to {
-    transform: translateY(-2%) scale(1.06);
-  }
-}
-@keyframes project-title-passage {
-  from {
-    transform: translateY(1.25rem);
-  }
-  to {
-    transform: translateY(-1.25rem);
-  }
-}
-@keyframes trade-passage {
-  from {
-    transform: translateY(0.5rem);
-  }
-  to {
-    transform: translateY(-1.75rem);
-  }
-}
-@keyframes middle-trade-passage {
-  from {
-    transform: translateY(1.25rem);
-  }
-  to {
-    transform: translateY(-1rem);
-  }
-}
-@keyframes last-trade-passage {
-  from {
-    transform: translateY(2rem);
-  }
-  to {
-    transform: translateY(-0.25rem);
-  }
-}
-@keyframes connect-sections {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-@keyframes work-title-passage {
-  from {
-    transform: translateX(-0.08em) rotate(-2deg);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes electrical-passage {
-  from {
-    transform: perspective(900px) rotateY(0deg) translateX(0);
-  }
-  to {
-    transform: perspective(900px) rotateY(-22deg) translateX(-15vw) rotate(-3deg);
-  }
-}
-
-@keyframes digital-passage {
-  from {
-    transform: perspective(900px) rotateY(0deg) translateX(0);
-  }
-  to {
-    transform: perspective(900px) rotateY(18deg) translateX(12vw) rotate(2deg);
   }
 }

@@ -11,6 +11,26 @@ test('the landing panorama leads to selected work before loading the 3D room', a
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Electrician.');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Developer.');
+  const layout = await page.evaluate(() => {
+    const actions = document.querySelectorAll('#immersive-hero a[href="#selected-work"], #explore');
+    const actionsBottom = Math.max(
+      ...Array.from(actions, (node) => node.getBoundingClientRect().bottom)
+    );
+    const heading = document.querySelector('#selected-work-heading')!;
+    const trade = document.querySelector('#selected-work article')!;
+    return {
+      gap: heading.getBoundingClientRect().top - actionsBottom,
+      tradeHeight: trade.getBoundingClientRect().height,
+      viewportHeight: window.innerHeight,
+    };
+  });
+  expect(
+    layout.gap,
+    'Selected work should follow the hero actions without an empty scroll hold'
+  ).toBeLessThanOrEqual(96);
+  expect(layout.tradeHeight, 'The trade summary should fit its content').toBeLessThan(
+    layout.viewportHeight / 2
+  );
   const location = page.locator('#immersive-hero [aria-live]');
   await expect(location).toHaveText('Switchboard');
   await page.getByRole('button', { name: 'Look right' }).click();
@@ -27,11 +47,18 @@ test('the landing panorama leads to selected work before loading the 3D room', a
   );
 });
 
-test('movement continues through the last project and the final enquiry', async ({ page }) => {
+test('project imagery stays visible during its scroll and the final enquiry is reachable', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
   const project = page.locator('#selected-work a[href="/projects/zegamame-pokedex"]');
-  const media = project.locator('div').first();
+  await expect(page.getByRole('article', { name: 'ZegaMame Pokédex' })).toHaveAttribute(
+    'data-pin',
+    /true|false/
+  );
+  const media = project.getByRole('img').first();
   const enquiry = page.locator('section[aria-labelledby="home-contact-title"]');
   const closingLine = enquiry.locator('h2 span').last();
 
@@ -46,6 +73,9 @@ test('movement continues through the last project and the final enquiry', async 
     const samples: string[] = [];
     for (const y of [position.top, position.top + position.height * 0.3]) {
       await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+      await element.evaluate(async (node) => {
+        if (node instanceof HTMLImageElement) await node.decode();
+      });
       // Scroll timelines are sampled on the next presentation frame.
       await page.evaluate(
         () =>
@@ -53,7 +83,14 @@ test('movement continues through the last project and the final enquiry', async 
             requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
           })
       );
-      samples.push(await element.evaluate((node) => getComputedStyle(node).transform));
+      samples.push(
+        await element.evaluate((node) =>
+          [getComputedStyle(node).transform, getComputedStyle(node.parentElement!).transform].join(
+            '|'
+          )
+        )
+      );
+      await expect(element).toBeInViewport();
     }
     return samples;
   }

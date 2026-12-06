@@ -18,7 +18,7 @@ export default function TrustStrip() {
   return (
     <section className={styles.credentials} aria-labelledby="home-credentials-title">
       <div className={`container ${styles.credentialGrid}`}>
-        <div className={styles.credentialLead}>
+        <div>
           <h2 id="home-credentials-title" className={styles.credentialTitle}>
             Electrical credentials
           </h2>

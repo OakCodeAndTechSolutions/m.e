@@ -2,73 +2,94 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { featuredProjects } from '@/lib/portfolio-projects';
-import { ElectricalExperienceCard } from '@/components/sections/electrical-experience-card';
-import styles from './room-panorama.module.css';
+import { ProjectStage } from './project-stage';
+import styles from './selected-work.module.css';
 
 export default function SelectedWork() {
   return (
-    <section
-      id="selected-work"
-      aria-labelledby="selected-work-heading"
-      className={`${styles.workSection} bg-background py-9 sm:py-16 lg:py-20`}
-    >
+    <section id="selected-work" aria-labelledby="selected-work-heading" className={styles.work}>
       <div className="container">
-        <div className={styles.workHeader}>
-          <h2 id="selected-work-heading" className={styles.workTitle}>
-            Selected work
-          </h2>
-          <div className={styles.workNav}>
-            <Link
-              href="/projects/filter/software"
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
-            >
-              Software
-            </Link>
-            <Link
-              href="/projects"
-              className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              View all work
-              <ArrowRight size={17} aria-hidden />
+        <header className={styles.header}>
+          <h2 id="selected-work-heading">Selected work</h2>
+          <div className={styles.navigation}>
+            <Link href="/projects/filter/software">Software</Link>
+            <Link href="/projects">
+              View all work <ArrowRight size={16} aria-hidden />
             </Link>
           </div>
-        </div>
-        <div className={styles.workGrid}>
-          <ElectricalExperienceCard heading="h3" />
-          {featuredProjects.map((project) => (
-            <Link
-              href={`/projects/${project.slug}`}
-              key={project.slug}
-              className={`${styles.project} group rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ring`}
-            >
-              <div className={styles.projectMedia}>
-                <div className={styles.projectImagePlane}>
+        </header>
+        <article className={styles.trade} aria-labelledby="home-trade-title">
+          <div>
+            <p className={styles.category}>A-Grade electrician</p>
+            <h3 id="home-trade-title">My electrical work</h3>
+            <p className={styles.tradeScope}>
+              Residential, commercial and industrial installations, repairs and maintenance.
+            </p>
+          </div>
+          <Link href="/projects/filter/electrical">
+            View my trade experience <ArrowUpRight size={17} aria-hidden />
+          </Link>
+        </article>
+      </div>
+
+      <div className={styles.features}>
+        {featuredProjects.map((project) => {
+          const titleId = 'home-' + project.slug;
+          return (
+            <ProjectStage key={project.slug} labelledBy={titleId}>
+              <Link
+                href={'/projects/' + project.slug}
+                className={styles.scene}
+                aria-labelledby={titleId}
+                aria-describedby={titleId + '-summary'}
+              >
+                <div className={styles.artboard}>
                   <Image
                     src={project.image.src}
                     alt=""
                     fill
-                    sizes="(min-width: 1280px) 720px, (min-width: 1024px) 58vw, 92vw"
-                    className={styles.projectImage}
+                    unoptimized
+                    className={styles.ambient}
+                    aria-hidden
                   />
+                  <div className={styles.screen}>
+                    <Image
+                      src={project.image.src}
+                      alt={project.image.alt}
+                      width={project.image.width}
+                      height={project.image.height}
+                      unoptimized
+                      className={styles.screenImage}
+                    />
+                  </div>
+                  {project.walkthroughImage && (
+                    <div className={styles.secondScreen} aria-hidden>
+                      <Image
+                        src={project.walkthroughImage.src}
+                        alt=""
+                        width={project.walkthroughImage.width}
+                        height={project.walkthroughImage.height}
+                        unoptimized
+                      />
+                    </div>
+                  )}
                 </div>
-              </div>
-              <div className={styles.projectDetails}>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-primary sm:text-sm">
-                    {project.category}
-                  </p>
-                  <h3 className={styles.projectTitle}>{project.title}</h3>
-                  <p className="mt-3 max-w-[48ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    {project.summary}
-                  </p>
+                <div className={styles.caption}>
+                  <div>
+                    <p className={styles.category}>{project.category}</p>
+                    <h3 id={titleId}>{project.title}</h3>
+                    <p id={titleId + '-summary'} className={styles.summary}>
+                      {project.summary}
+                    </p>
+                  </div>
+                  <span className={styles.readLink}>
+                    Read the build <ArrowUpRight size={18} aria-hidden />
+                  </span>
                 </div>
-                <span className={styles.projectArrow}>
-                  <ArrowUpRight size={18} aria-hidden />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
+              </Link>
+            </ProjectStage>
+          );
+        })}
       </div>
     </section>
   );

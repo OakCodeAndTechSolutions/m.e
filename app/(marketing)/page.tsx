@@ -21,18 +21,13 @@ export default function Home() {
   return (
     <>
       <div className={styles.opening}>
-        <div className={styles.heroTrack}>
-          <ImmersiveHero />
-        </div>
-        <div className={styles.continuation}>
-          <div className={styles.journeyRail} aria-hidden />
-          <SelectedWork />
-          <TrustStrip />
-          <DualTradeTeaser />
-          <ContactCta />
-        </div>
+        <ImmersiveHero />
+        <SelectedWork />
       </div>
       <SwitchboardShowcase />
+      <TrustStrip />
+      <DualTradeTeaser />
+      <ContactCta />
     </>
   );
 }
