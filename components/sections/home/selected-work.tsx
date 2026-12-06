@@ -42,13 +42,15 @@ export default function SelectedWork() {
               className={`${styles.project} group rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ring`}
             >
               <div className={styles.projectMedia}>
-                <Image
-                  src={project.image.src}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1280px) 610px, (min-width: 640px) 48vw, 92vw"
-                  className={styles.projectImage}
-                />
+                <div className={styles.projectImagePlane}>
+                  <Image
+                    src={project.image.src}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1280px) 720px, (min-width: 1024px) 58vw, 92vw"
+                    className={styles.projectImage}
+                  />
+                </div>
               </div>
               <div className={styles.projectDetails}>
                 <div className="min-w-0">

@@ -26,3 +26,49 @@ test('the landing panorama leads to selected work before loading the 3D room', a
     true
   );
 });
+
+test('movement continues through the last project and the final enquiry', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const project = page.locator('#selected-work a[href="/projects/zegamame-pokedex"]');
+  const media = project.locator('div').first();
+  const enquiry = page.locator('section[aria-labelledby="home-contact-title"]');
+  const closingLine = enquiry.locator('h2 span').last();
+
+  async function motionThroughSection(
+    section: typeof project,
+    element: typeof media
+  ): Promise<string[]> {
+    const position = await section.evaluate((node) => ({
+      top: node.getBoundingClientRect().top + window.scrollY,
+      height: node.getBoundingClientRect().height,
+    }));
+    const samples: string[] = [];
+    for (const y of [position.top, position.top + position.height * 0.3]) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+      // Scroll timelines are sampled on the next presentation frame.
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          })
+      );
+      samples.push(await element.evaluate((node) => getComputedStyle(node).transform));
+    }
+    return samples;
+  }
+
+  const projectMotion = await motionThroughSection(project, media);
+  const enquiryMotion = await motionThroughSection(enquiry, closingLine);
+  expect(projectMotion[0]).not.toBe(projectMotion[1]);
+  expect(enquiryMotion[0]).not.toBe(enquiryMotion[1]);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await media.evaluate((node) => getComputedStyle(node).transform)).toBe('none');
+  expect(await closingLine.evaluate((node) => getComputedStyle(node).transform)).toBe('none');
+  const quote = page.getByRole('link', { name: 'Get a quote', exact: true });
+  await quote.scrollIntoViewIfNeeded();
+  await expect(quote).toBeInViewport();
+  await quote.click();
+  await expect(page).toHaveURL('/contact');
+});

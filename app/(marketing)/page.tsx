@@ -24,12 +24,15 @@ export default function Home() {
         <div className={styles.heroTrack}>
           <ImmersiveHero />
         </div>
-        <SelectedWork />
+        <div className={styles.continuation}>
+          <div className={styles.journeyRail} aria-hidden />
+          <SelectedWork />
+          <TrustStrip />
+          <DualTradeTeaser />
+          <ContactCta />
+        </div>
       </div>
       <SwitchboardShowcase />
-      <TrustStrip />
-      <DualTradeTeaser />
-      <ContactCta />
     </>
   );
 }
