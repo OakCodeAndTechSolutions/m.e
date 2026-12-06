@@ -8,27 +8,25 @@ export default function ImmersiveHero() {
   return (
     <section
       id="immersive-hero"
-      className={`${styles.hero} relative isolate overflow-hidden bg-background text-foreground`}
+      className={`${styles.hero} bg-background text-foreground`}
       aria-labelledby="home-heading"
     >
       <RoomPanorama />
-      <div className="container relative z-10 flex flex-col items-start pb-8 pt-2 sm:pb-12 lg:pointer-events-none lg:min-h-[min(41rem,calc(100svh-4rem))] lg:justify-center lg:py-16">
-        <div className="max-w-xl lg:pointer-events-auto lg:max-w-[51%]">
-          <p className="mb-2 text-sm font-semibold tracking-wide text-muted-foreground sm:mb-4">
-            Ricky Oakley{' '}
-            <span className="mx-1.5" aria-hidden>
-              ·
-            </span>{' '}
-            Melbourne
-          </p>
-          <h1
-            id="home-heading"
-            className="font-display text-[clamp(1.85rem,8.6vw,3.8rem)] font-bold leading-[1.05] tracking-[-0.045em] lg:text-[clamp(3rem,4.6vw,4.75rem)]"
-          >
-            A-Grade electrician.{' '}
-            <span className="block text-primary">Web &amp; IoT developer.</span>
-          </h1>
-          <p className="mt-3 max-w-[31rem] text-pretty text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
+      <div className={`container ${styles.heroContent}`}>
+        <p className={styles.identity}>
+          Ricky Oakley{' '}
+          <span className="mx-1.5" aria-hidden>
+            ·
+          </span>{' '}
+          Melbourne
+        </p>
+        <h1 id="home-heading" className={styles.headline}>
+          <span className={styles.qualification}>A-Grade</span>{' '}
+          <span className={styles.headlineLine}>Electrician.</span>{' '}
+          <span className={`${styles.headlineLine} ${styles.digitalLine}`}>Developer.</span>
+        </h1>
+        <div className={styles.heroDetails}>
+          <p className="max-w-[32rem] text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
             My{' '}
             <Link
               href="/projects/filter/electrical"
@@ -42,32 +40,32 @@ export default function ImmersiveHero() {
               className="text-foreground underline decoration-primary/65 underline-offset-4 hover:text-primary"
             >
               websites
-            </Link>{' '}
-            and{' '}
+            </Link>
+            ,{' '}
             <Link
               href="/services/app-development-melbourne"
               className="text-foreground underline decoration-primary/65 underline-offset-4 hover:text-primary"
             >
-              custom web apps
-            </Link>
-            .
+              software
+            </Link>{' '}
+            and connected hardware.
           </p>
-          <div className="mt-5 flex flex-wrap gap-2 sm:mt-7 sm:gap-3">
+          <div className={styles.heroActions}>
+            <Link
+              href="#selected-work"
+              className={`${styles.primaryAction} inline-flex min-h-12 items-center justify-center gap-3 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90`}
+            >
+              View selected work
+              <ArrowDown size={16} aria-hidden />
+            </Link>
             <RoomLaunchLink
               id="explore"
               data-room-enter
-              className="inline-flex min-h-11 scroll-mt-20 items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 sm:gap-2 sm:px-5"
+              className="inline-flex min-h-12 scroll-mt-20 items-center justify-center gap-2 rounded-md border border-foreground/35 bg-background/90 px-5 py-3 text-sm font-semibold text-foreground hover:border-primary hover:text-primary"
             >
               Explore the house
               <ArrowUpRight size={16} className="hidden min-[370px]:block" aria-hidden />
             </RoomLaunchLink>
-            <Link
-              href="#selected-work"
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-foreground/45 bg-background px-3 py-2.5 text-sm font-semibold text-foreground hover:border-primary hover:text-primary sm:gap-2 sm:px-5"
-            >
-              View selected work
-              <ArrowDown size={16} className="hidden min-[370px]:block" aria-hidden />
-            </Link>
           </div>
         </div>
       </div>

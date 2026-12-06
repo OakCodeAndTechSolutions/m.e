@@ -1,15 +1,24 @@
 import type { Metadata } from 'next';
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { Button } from '@/components/ui/button';
 import { featuredProjects, type FeaturedProject } from '@/lib/portfolio-projects';
 import { BASE_URL } from '@/lib/site';
+import { contactHref } from '@/lib/contact-form';
 import styles from './calculator-walkthrough.module.css';
 
 type ProjectPageProps = { params: Promise<{ slug: string }> };
+
+const enquiry = {
+  web: { service: 'website', label: 'Discuss a website' },
+  software: { service: 'custom_app', label: 'Discuss an app' },
+  iot: { service: 'embedded', label: 'Discuss a hardware project' },
+  electrical: { service: 'electrical', label: 'Request an electrical quote' },
+} as const;
 
 export const dynamicParams = false;
 
@@ -101,7 +110,7 @@ function CalculatorWalkthrough({
   return (
     <section aria-labelledby="calculator-heading" className="border-t pt-4 sm:pt-6">
       <h2 id="calculator-heading" className="mb-4 font-display text-2xl font-bold sm:mb-6">
-        A calculator walkthrough
+        A calculator walkthrough on Smythy
       </h2>
       <div className={styles.sequence}>
         {chapters.map((chapter) => (
@@ -121,6 +130,61 @@ function CalculatorWalkthrough({
             </ol>
             <ProjectFigure image={chapter.image} preload={chapter.start === 1} walkthrough />
           </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ProjectInspection({
+  image,
+  inspection,
+}: {
+  image: FeaturedProject['image'];
+  inspection: NonNullable<FeaturedProject['inspection']>;
+}) {
+  const focusPoints = Object.fromEntries(
+    inspection.notes.map((note, index) => [`--focus-${index + 1}`, note.focus])
+  ) as CSSProperties;
+
+  return (
+    <section className={styles.inspection} style={focusPoints} aria-labelledby="inspection-heading">
+      <figure className="min-w-0">
+        <div className={styles.inspectionImage}>
+          <Image
+            src={image.src}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            sizes="(min-width: 1024px) 1030px, (min-width: 800px) 1280px, 155vw"
+            preload
+            className="h-auto w-full"
+          />
+        </div>
+        <figcaption className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          {image.caption}
+        </figcaption>
+      </figure>
+      <div className="min-w-0 self-center">
+        <h2 id="inspection-heading" className="mb-3 font-display text-2xl font-bold tracking-tight">
+          {inspection.heading}
+        </h2>
+        {inspection.notes.map((note) => (
+          <details key={note.title} name="project-inspection" className={styles.note}>
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+              {note.title} <Plus aria-hidden className="size-4 shrink-0 text-primary" />
+            </summary>
+            <p className="text-sm leading-relaxed text-muted-foreground">{note.detail}</p>
+            <a
+              href={note.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+            >
+              {note.linkLabel} <ArrowUpRight aria-hidden size={15} />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </details>
         ))}
       </div>
     </section>
@@ -161,10 +225,11 @@ function ProjectLink({
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { project, previousProject, nextProject } = await findProject(params);
   const [primaryLink, ...relatedLinks] = project.links;
+  const projectEnquiry = enquiry[project.categoryKey];
   const story = [
-    { title: 'The brief', body: project.challenge },
-    { title: 'What I built', body: project.approach },
-    { title: 'What it does', body: project.outcome },
+    { title: project.chapterTitles[0], body: project.challenge },
+    { title: project.chapterTitles[1], body: project.approach },
+    { title: project.chapterTitles[2], body: project.outcome },
   ];
 
   return (
@@ -195,6 +260,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           result={project.walkthroughImage}
           steps={project.steps}
         />
+      ) : project.inspection ? (
+        <ProjectInspection image={project.image} inspection={project.inspection} />
       ) : (
         <ProjectFigure image={project.image} preload />
       )}
@@ -211,7 +278,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           aria-label="Project details"
           className="min-w-0 self-start rounded-xl border bg-card p-4 sm:p-6"
         >
-          <h2 className="mb-3 font-display text-lg font-bold">Built with</h2>
+          <h2 className="mb-3 font-display text-lg font-bold">
+            {project.technologyHeading ?? 'Built with'}
+          </h2>
           <ul className="flex flex-wrap gap-2">
             {project.technology.map((technology) => (
               <li className="brand-chip" key={technology}>
@@ -226,6 +295,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               ))}
             </div>
           )}
+          <Button asChild className="mt-5 min-h-11 max-w-full whitespace-normal">
+            <Link href={contactHref(projectEnquiry.service)}>
+              {projectEnquiry.label} <ArrowRight aria-hidden size={16} />
+            </Link>
+          </Button>
         </aside>
       </div>
       <nav

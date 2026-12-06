@@ -70,8 +70,25 @@ export function RoomPanorama() {
         }}
         onPointerMove={(event) => {
           const start = drag.current;
-          if (start?.id !== event.pointerId) return;
+          if (start?.id !== event.pointerId) {
+            if (event.pointerType === 'mouse') {
+              const rect = event.currentTarget.getBoundingClientRect();
+              event.currentTarget.style.setProperty(
+                '--tilt-x',
+                `${((event.clientX - rect.left) / rect.width - 0.5) * 3}deg`
+              );
+              event.currentTarget.style.setProperty(
+                '--tilt-y',
+                `${((event.clientY - rect.top) / rect.height - 0.5) * -3}deg`
+              );
+            }
+            return;
+          }
           look(start.yaw + ((start.x - event.clientX) / event.currentTarget.clientWidth) * 100);
+        }}
+        onPointerLeave={(event) => {
+          event.currentTarget.style.setProperty('--tilt-x', '0deg');
+          event.currentTarget.style.setProperty('--tilt-y', '0deg');
         }}
         onLostPointerCapture={() => {
           drag.current = null;
@@ -102,15 +119,14 @@ export function RoomPanorama() {
           </div>
         </div>
       </div>
+      <div aria-hidden className={styles.roomShade} />
       <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,hsl(var(--background)),transparent_14%)] lg:bg-[linear-gradient(to_right,hsl(var(--background)),hsl(var(--background)/.84)_12%,transparent_39%)]"
-      />
-      <div className="absolute bottom-4 right-4 flex items-center gap-1 rounded-full bg-black/75 px-1 text-white lg:bottom-8 lg:right-8">
+        className={`${styles.panoramaControls} flex items-center gap-1 rounded-full bg-black/80 px-1 text-white`}
+      >
         <button type="button" className={control} aria-label="Look left" onClick={() => turn(-1)}>
           <ChevronLeft size={20} />
         </button>
-        <div className="relative flex min-h-11 min-w-[7.25rem] flex-col justify-center px-1 text-center">
+        <div className="relative flex min-h-11 w-[7.25rem] min-w-0 flex-col justify-center px-1 text-center">
           <span className="flex items-center justify-center gap-1 text-[11px] text-white/85">
             <MoveHorizontal size={13} aria-hidden /> Drag to look
           </span>

@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-test.use({ launchOptions: { args: ['--enable-unsafe-swiftshader'] } });
-
 test('entering the house renders its materials before offering the wiring controls', async ({
   page,
 }) => {
@@ -29,7 +27,10 @@ test('entering the house renders its materials before offering the wiring contro
     const image = new Image();
     image.src = 'data:image/png;base64,' + base64;
     await image.decode();
-    const context = new OffscreenCanvas(32, 32).getContext('2d')!;
+    const sample = document.createElement('canvas');
+    sample.width = 32;
+    sample.height = 32;
+    const context = sample.getContext('2d')!;
     const { width, height } = image;
     context.drawImage(image, width / 4, height / 4, width / 2, height / 2, 0, 0, 32, 32);
     const { data } = context.getImageData(0, 0, 32, 32);

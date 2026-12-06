@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { contactHref } from '@/lib/contact-form';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { generateSeoMetadata } from '@/components/seo/Seo';
@@ -80,7 +81,7 @@ export default function PublicationsPage() {
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-3 border-t pt-5 sm:mt-10 sm:pt-6">
           <Button asChild className="min-h-11 w-full whitespace-normal sm:w-fit">
-            <Link href="/contact">
+            <Link href={contactHref('website')}>
               Discuss a website project <ArrowRight className="ml-2 h-4 w-4 shrink-0" aria-hidden />
             </Link>
           </Button>

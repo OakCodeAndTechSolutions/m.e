@@ -114,10 +114,10 @@ const nextConfig = {
     ];
   },
   async headers() {
-    // WebKit also applies upgrade-insecure-requests to assets on the HTTP dev server.
-    const upgradeInsecureRequests =
-      process.env.NODE_ENV === 'production' ? 'upgrade-insecure-requests; ' : '';
-    return [
+    const csp =
+      "default-src 'self' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; font-src 'self' data: https:; connect-src 'self' https: blob:; worker-src 'self' blob:;";
+    const production = process.env.NODE_ENV === 'production';
+    const rules = [
       {
         source: '/(.*)',
         headers: [
@@ -131,13 +131,27 @@ const nextConfig = {
           },
           {
             key: 'Content-Security-Policy',
-            value:
-              upgradeInsecureRequests +
-              "default-src 'self' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; font-src 'self' data: https:; connect-src 'self' https: blob:; worker-src 'self' blob:;",
+            value: production ? `upgrade-insecure-requests; ${csp}` : csp,
           },
         ],
       },
     ];
+    // WebKit upgrades even same-origin HTTP assets with this directive. The preview
+    // exception applies only to loopback requests, even if this build is deployed.
+    if (production && process.env.PORTFOLIO_HTTP_PREVIEW === '1') {
+      rules.push({
+        source: '/(.*)',
+        has: [
+          {
+            type: 'header',
+            key: 'host',
+            value: '(?:localhost|127\\.0\\.0\\.1|\\[::1\\])(?::[0-9]+)?',
+          },
+        ],
+        headers: [{ key: 'Content-Security-Policy', value: csp }],
+      });
+    }
+    return rules;
   },
 };
 

@@ -1,23 +1,92 @@
-.stage {
+.opening {
+  isolation: isolate;
+}
+.hero {
   position: relative;
-  height: clamp(14rem, min(72vw, 41svh), 27rem);
+  isolation: isolate;
+  min-height: max(48rem, calc(100svh - 3.5rem));
+  overflow: clip;
+}
+.heroContent {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: inherit;
+  padding-top: 1.5rem;
+  padding-bottom: 2.5rem;
+  pointer-events: none;
+}
+.heroContent a {
+  pointer-events: auto;
+}
+.identity {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.headline {
+  margin-top: auto;
+  margin-bottom: 1.5rem;
+  padding-top: 16rem;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 600;
+  font-size: clamp(3.25rem, 14.3vw, 7rem);
+  letter-spacing: -0.075em;
+}
+.qualification {
+  display: block;
+  margin-bottom: 0.8rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.headlineLine {
+  display: block;
+  line-height: 0.96;
+  overflow-wrap: anywhere;
+}
+.digitalLine {
+  color: hsl(var(--primary));
+}
+.heroDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.primaryAction svg {
+  transition: transform 180ms ease-out;
+}
+.primaryAction:hover svg,
+.primaryAction:focus-visible svg {
+  transform: translateY(3px);
+}
+.stage {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(73svh, 38rem);
   overflow: hidden;
   container-type: size;
+  background: hsl(var(--surface-1));
+  transform-origin: 65% 45%;
 }
-
 .view {
-  --focal: max(42cqw, 58cqh);
+  --focal: max(43cqw, 51cqh);
   position: absolute;
   inset: 0;
   perspective: var(--focal);
   cursor: grab;
   touch-action: pan-y;
 }
-
 .view:active {
   cursor: grabbing;
 }
-
 .camera {
   position: absolute;
   left: 50%;
@@ -25,7 +94,6 @@
   transform-style: preserve-3d;
   transform: translateZ(var(--focal)) rotateY(var(--yaw));
 }
-
 .face {
   position: absolute;
   width: 1025px;
@@ -37,134 +105,332 @@
   user-select: none;
   backface-visibility: hidden;
 }
-
 .scrollTurn {
   transform-style: preserve-3d;
 }
-
-.opening {
-  isolation: isolate;
+.roomShade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    hsl(var(--background) / 0.2),
+    transparent 30%,
+    hsl(var(--background) / 0.15) 48%,
+    hsl(var(--background)) 94%
+  );
 }
-
+.panoramaControls {
+  position: absolute;
+  top: 4rem;
+  right: 1rem;
+  z-index: 3;
+  max-width: calc(100% - 2rem);
+  overflow-wrap: anywhere;
+}
 .workSection {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   border-top: 1px solid hsl(var(--border));
-  border-radius: clamp(1rem, 2vw, 1.75rem) clamp(1rem, 2vw, 1.75rem) 0 0;
-  margin-top: -0.875rem;
+  border-radius: 1.5rem 1.5rem 0 0;
 }
-
 .workHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+.workTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-width: 8ch;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(3.25rem, 12vw, 9rem);
+  font-weight: 600;
+  letter-spacing: -0.075em;
+  line-height: 0.9;
+}
+.workNav {
+  display: flex;
+  gap: 1.25rem;
+}
+.workGrid {
+  display: grid;
+  gap: 1.5rem;
+}
+.project {
+  display: block;
+  min-width: 0;
+  color: hsl(var(--foreground));
+  perspective: 1000px;
+}
+.projectMedia {
   position: relative;
+  aspect-ratio: 1.5;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: 1rem;
+  background: hsl(var(--surface-2));
+  transform-origin: center;
 }
-
-/* The small line ties the orange in the opening to the first piece of work. */
-.workHeader::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: -0.75rem;
-  width: clamp(2.25rem, 5vw, 4.75rem);
-  height: 2px;
-  background: hsl(var(--primary));
-  transform-origin: left;
+.projectImage {
+  object-fit: cover;
+  object-position: top;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .camera[data-snap='true'] {
-    transition: transform 380ms cubic-bezier(0.2, 0.75, 0.2, 1);
+.projectDetails {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 0 1.75rem;
+}
+.projectTitle {
+  margin-top: 0.375rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.75rem, 3vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+.projectArrow {
+  display: grid;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid hsl(var(--border));
+  border-radius: 50%;
+}
+.project:hover .projectArrow,
+.project:focus-visible .projectArrow {
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary));
+}
+@media (min-width: 640px) {
+  .heroContent {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+  }
+  .headline {
+    font-size: clamp(6rem, 12.5vw, 12rem);
+  }
+  .heroDetails {
+    gap: 1.5rem;
+  }
+  .heroActions {
+    flex-shrink: 0;
+  }
+  .workGrid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    column-gap: clamp(1.5rem, 4vw, 4rem);
+  }
+  .workGrid > article {
+    margin: 0 0 3rem;
+    min-height: min(39vw, 33rem);
+    border-radius: 1rem;
+  }
+  .workGrid > a:nth-child(2n) {
+    margin-top: 6rem;
   }
 }
-
-/* A short overlap lets the work surface pass in front of the room during native scrolling. */
+@media (min-width: 1024px) {
+  .heroDetails {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .hero {
+    min-height: max(45rem, calc(100svh - 4rem));
+  }
+  .heroContent {
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
+  }
+  .headline {
+    padding-top: 5rem;
+    margin-bottom: 2rem;
+    font-size: clamp(7rem, 12vw, 13rem);
+  }
+  .stage {
+    inset: 0 0 0 auto;
+    width: 76%;
+    height: 100%;
+  }
+  .view {
+    --focal: max(46cqw, 58cqh);
+  }
+  .roomShade {
+    background:
+      linear-gradient(to top, hsl(var(--background)) 2%, transparent 65%),
+      linear-gradient(
+        to right,
+        hsl(var(--background)) 0%,
+        hsl(var(--background) / 0.25) 38%,
+        transparent 70%
+      );
+  }
+  .panoramaControls {
+    top: 2rem;
+    right: max(2rem, calc((100vw - 1280px) / 2));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .camera[data-snap='true'] {
+    transition: transform 500ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+  .headlineLine {
+    animation: arrive 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .digitalLine {
+    animation-delay: 100ms;
+  }
+  .projectMedia,
+  .projectImage,
+  .projectArrow {
+    transition:
+      transform 600ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 200ms;
+  }
+  @media (hover: hover) {
+    .view {
+      transform: perspective(1200px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg))
+        scale(1.025);
+      transition: transform 300ms ease-out;
+    }
+    .project:hover .projectMedia {
+      transform: rotateX(3deg) rotateY(-3deg);
+    }
+    .project:hover .projectImage {
+      transform: scale(1.035);
+    }
+    .project:hover .projectArrow {
+      transform: rotate(-45deg);
+    }
+  }
+}
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) and (min-height: 35em) {
-    .opening {
-      --hold: clamp(3rem, 11svh, 7.5rem);
+    .heroTrack {
+      padding-bottom: 38svh;
     }
-
-    .heroTrack::after {
-      content: '';
-      display: block;
-      height: var(--hold);
-    }
-
     .hero {
       position: sticky;
-      top: env(safe-area-inset-top, 0px);
+      top: 0;
     }
-
     .workSection {
-      margin-top: calc(-0.875rem - var(--hold));
+      margin-top: -10svh;
+      border-radius: clamp(1.5rem, 5vw, 5rem) clamp(1.5rem, 5vw, 5rem) 0 0;
     }
-
-    .view {
-      animation: approach linear both;
+    .stage {
+      animation: room-passage linear both;
       animation-timeline: scroll(root);
-      animation-range: 0px 65svh;
+      animation-range: 0px 110svh;
     }
-
     .scrollTurn {
       animation: turn-toward-kitchen linear both;
       animation-timeline: scroll(root);
-      animation-range: 0px 65svh;
+      animation-range: 0px 100svh;
+    }
+    .headline {
+      animation: title-passage linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 100svh;
     }
 
-    .workHeader::before {
-      animation: trace-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 40%;
+    .headlineLine:not(.digitalLine) {
+      animation: electrical-passage linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 100svh;
+      transform-origin: left center;
     }
 
-    .workGrid > * {
-      animation: settle linear both;
+    .digitalLine {
+      animation: digital-passage linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 100svh;
+      transform-origin: left center;
+    }
+    .projectMedia {
+      animation: work-passage linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 70%;
+      animation-range: entry 0% entry 85%;
+    }
+    .workTitle {
+      animation: work-title-passage linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
     }
   }
 }
-
-@keyframes approach {
+@keyframes arrive {
   from {
-    transform: scale(1);
+    transform: translateY(0.35em);
   }
   to {
-    transform: scale(1.09);
+    transform: translateY(0);
   }
 }
-
+@keyframes room-passage {
+  from {
+    transform: perspective(1500px) rotateY(0deg) scale(1);
+    border-radius: 0;
+  }
+  to {
+    transform: perspective(1500px) rotateY(-9deg) rotateX(5deg) scale(0.87);
+    border-radius: 3rem;
+  }
+}
 @keyframes turn-toward-kitchen {
   from {
     transform: rotateY(0deg);
   }
   to {
-    transform: rotateY(14deg);
+    transform: rotateY(54deg);
   }
 }
-
-@keyframes trace-in {
+@keyframes title-passage {
   from {
-    transform: scaleX(0.12);
+    transform: translateY(0);
   }
   to {
-    transform: scaleX(1);
+    transform: translateY(-2.75rem);
   }
 }
-
-@keyframes settle {
+@keyframes work-passage {
   from {
-    translate: 0 1.75rem;
+    transform: perspective(1000px) rotateX(10deg) rotateY(-5deg) translateY(3rem) scale(0.94);
   }
   to {
-    translate: 0 0;
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1);
+  }
+}
+@keyframes work-title-passage {
+  from {
+    transform: translateX(-0.08em) rotate(-2deg);
+  }
+  to {
+    transform: translateX(0);
   }
 }
 
-@media (min-width: 1024px) {
-  .stage {
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: 62%;
-    height: auto;
+@keyframes electrical-passage {
+  from {
+    transform: perspective(900px) rotateY(0deg) translateX(0);
+  }
+  to {
+    transform: perspective(900px) rotateY(-22deg) translateX(-15vw) rotate(-3deg);
+  }
+}
+
+@keyframes digital-passage {
+  from {
+    transform: perspective(900px) rotateY(0deg) translateX(0);
+  }
+  to {
+    transform: perspective(900px) rotateY(18deg) translateX(12vw) rotate(2deg);
   }
 }

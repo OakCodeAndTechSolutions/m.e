@@ -106,21 +106,29 @@ export async function getRecaptchaToken(siteKey: string): Promise<string> {
   });
 }
 
-export async function submitContactForm(data: ContactFormData): Promise<void> {
-  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-  if (!siteKey) throw new Error('reCAPTCHA site key is not configured');
-
+function getEmailSettings() {
   const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
   const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
   const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-  if (!serviceId || !templateId || !publicKey) throw new Error('Email service is not configured');
+  return serviceId && templateId && publicKey ? { serviceId, templateId, publicKey } : null;
+}
+
+export function canDeliverEnquiries(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && getEmailSettings());
+}
+
+export async function submitContactForm(data: ContactFormData): Promise<void> {
+  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+  if (!siteKey) throw new Error('reCAPTCHA site key is not configured');
+  const emailSettings = getEmailSettings();
+  if (!emailSettings) throw new Error('Email service is not configured');
 
   const token = await getRecaptchaToken(siteKey);
   const emailjs = await import('@emailjs/browser');
 
   await emailjs.send(
-    serviceId,
-    templateId,
+    emailSettings.serviceId,
+    emailSettings.templateId,
     {
       name: data.name.trim(),
       email: data.email.trim(),
@@ -129,7 +137,7 @@ export async function submitContactForm(data: ContactFormData): Promise<void> {
       time: new Date().toLocaleString(),
       recaptcha_token: token,
     },
-    publicKey
+    emailSettings.publicKey
   );
 }
 

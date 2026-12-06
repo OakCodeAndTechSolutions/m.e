@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { featuredProjects } from '@/lib/portfolio-projects';
 import { ElectricalExperienceCard } from '@/components/sections/electrical-experience-card';
-import { cn } from '@/lib/utils';
 import styles from './room-panorama.module.css';
 
 export default function SelectedWork() {
@@ -14,16 +13,11 @@ export default function SelectedWork() {
       className={`${styles.workSection} bg-background py-9 sm:py-16 lg:py-20`}
     >
       <div className="container">
-        <div
-          className={`${styles.workHeader} mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 sm:mb-8`}
-        >
-          <h2
-            id="selected-work-heading"
-            className="font-display text-[clamp(1.8rem,7vw,3rem)] font-semibold leading-none tracking-[-0.05em]"
-          >
+        <div className={styles.workHeader}>
+          <h2 id="selected-work-heading" className={styles.workTitle}>
             Selected work
           </h2>
-          <div className="flex flex-wrap items-center gap-x-5">
+          <div className={styles.workNav}>
             <Link
               href="/projects/filter/software"
               className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
@@ -39,49 +33,34 @@ export default function SelectedWork() {
             </Link>
           </div>
         </div>
-        <div className={`${styles.workGrid} grid gap-5 sm:grid-cols-2 lg:gap-6`}>
+        <div className={styles.workGrid}>
           <ElectricalExperienceCard heading="h3" />
-          {featuredProjects.map((project, index) => (
+          {featuredProjects.map((project) => (
             <Link
               href={`/projects/${project.slug}`}
               key={project.slug}
-              className={cn(
-                'group relative flex h-full overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:flex-col',
-                index === 0 && 'flex-col'
-              )}
+              className={`${styles.project} group rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ring`}
             >
-              <div
-                className={cn(
-                  'relative shrink-0 overflow-hidden border-border bg-surface-2 sm:aspect-video sm:w-auto sm:border-b sm:border-r-0',
-                  index === 0 ? 'aspect-video border-b' : 'w-[26%] border-r'
-                )}
-              >
+              <div className={styles.projectMedia}>
                 <Image
                   src={project.image.src}
                   alt=""
                   fill
-                  sizes={`(min-width: 1280px) 610px, (min-width: 640px) 48vw, ${index === 0 ? '92vw' : '26vw'}`}
-                  className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.035]"
+                  sizes="(min-width: 1280px) 610px, (min-width: 640px) 48vw, 92vw"
+                  className={styles.projectImage}
                 />
               </div>
-              <div className="flex min-w-0 flex-1 items-start justify-between gap-2 p-3.5 sm:gap-4 sm:p-6">
+              <div className={styles.projectDetails}>
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-primary sm:text-sm">
                     {project.category}
                   </p>
-                  <h3 className="mt-1 font-display text-xl font-semibold leading-tight tracking-[-0.03em] sm:text-2xl">
-                    {project.title}
-                  </h3>
-                  <p
-                    className={cn(
-                      'mt-2 max-w-[54ch] text-sm leading-relaxed text-muted-foreground',
-                      index > 0 && 'hidden min-[390px]:block'
-                    )}
-                  >
+                  <h3 className={styles.projectTitle}>{project.title}</h3>
+                  <p className="mt-3 max-w-[48ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
                     {project.summary}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full border border-border p-1.5 transition-colors group-hover:border-primary/40 group-hover:text-primary sm:p-2">
+                <span className={styles.projectArrow}>
                   <ArrowUpRight size={18} aria-hidden />
                 </span>
               </div>

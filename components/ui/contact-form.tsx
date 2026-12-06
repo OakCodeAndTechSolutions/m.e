@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import {
   CONTACT_FORM_STEPS,
   PROJECT_TYPES,
+  canDeliverEnquiries,
   checkSubmissionRateLimit,
   emptyContactFormData,
   mapSubmissionError,
@@ -52,13 +53,15 @@ export function ContactForm({
   onSuccess,
   onError,
 }: ContactFormProps) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(initialService ? 1 : 0);
   const [formData, setFormData] = useState<ContactFormData>(() => ({
     ...emptyContactFormData,
     project_type: initialService ?? '',
     offerId: initialOfferId,
   }));
   const offer = getPricingOffer(formData.offerId, formData.project_type);
+  const selectedService = PROJECT_TYPES.find(({ value }) => value === formData.project_type);
+  const deliveryAvailable = canDeliverEnquiries();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [issue, setIssue] = useState<FormIssue | null>(null);
@@ -199,6 +202,14 @@ export function ContactForm({
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
+      {!deliveryAvailable && (
+        <p
+          id={`${id}-delivery`}
+          className="mb-4 rounded-lg border border-border bg-surface-1 px-3 py-2 text-sm"
+        >
+          Online enquiries are temporarily unavailable. Please check back later.
+        </p>
+      )}
       <ol aria-label="Enquiry steps" className="mb-6 grid grid-cols-3 gap-2">
         {CONTACT_FORM_STEPS.map((label, index) => (
           <li
@@ -232,6 +243,18 @@ export function ContactForm({
       </h2>
 
       <fieldset disabled={isSubmitting} className="min-w-0" aria-labelledby={id}>
+        {step > 0 && selectedService && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 border-b pb-1">
+            <p className="text-sm font-semibold">{selectedService.label}</p>
+            <button
+              type="button"
+              className="min-h-11 text-sm font-medium text-primary underline underline-offset-4"
+              onClick={() => showStep(0)}
+            >
+              Change service
+            </button>
+          </div>
+        )}
         {formData.project_type === 'electrical' && (
           <p className="mb-3 text-sm text-muted-foreground">{ELECTRICAL_CREDENTIALS}</p>
         )}
@@ -402,7 +425,14 @@ export function ContactForm({
               <ArrowLeft size={16} aria-hidden /> Back
             </Button>
           )}
-          <Button type="submit" className="min-h-12 flex-1 gap-2">
+          <Button
+            type="submit"
+            disabled={step === lastStep && !deliveryAvailable}
+            aria-describedby={
+              step === lastStep && !deliveryAvailable ? `${id}-delivery` : undefined
+            }
+            className="min-h-12 flex-1 gap-2"
+          >
             {step === lastStep ? (
               isSubmitting ? (
                 'Sending…'
@@ -417,7 +447,7 @@ export function ContactForm({
           </Button>
         </div>
 
-        {step === lastStep && process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && (
+        {step === lastStep && deliveryAvailable && (
           <p className="mt-3 text-xs text-muted-foreground">This form is protected by reCAPTCHA.</p>
         )}
       </fieldset>

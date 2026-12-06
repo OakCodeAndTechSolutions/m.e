@@ -86,11 +86,11 @@ export const servicePagesContent = {
     content: {
       heading: 'Electrical Services',
       intro:
-        'Electrical repairs and installations for Melbourne CBD apartments, offices and shops. I plan the work around building access, permitted hours and any approvals needed from your building manager.',
-      overviewHeading: 'Access in a CBD building',
+        'I repair tripping circuits, install appliance circuits and fit out lighting and power in Melbourne CBD apartments, offices and shops.',
+      overviewHeading: 'Working in an occupied building',
       paragraphs: [
-        'Lift bookings, shared switchboard access, parking and shutdown windows can all affect when work can happen. I confirm these details with you before booking the visit.',
-        'I handle apartment lighting and power, tripping circuits, switchboard upgrades and small commercial fit-outs. Include your building type and any access requirements when you enquire.',
+        'An apartment owner can let me into their unit, but the building manager may hold the key to the meter room or shared switchboard. For a board upgrade or an appliance circuit I check which areas I need to reach and who can give me access.',
+        'In a shop or office, a power interruption affects people working in the tenancy. We agree on a shutdown window and check any parking, lift bookings or permitted work hours before I book the visit.',
       ],
       commonJobs: [
         'Apartment switchboard and safety switch upgrades',
@@ -117,17 +117,18 @@ export const servicePagesContent = {
             'Describe the work, the type of property, your preferred timing and any access restrictions. If photos would help, I’ll arrange how to share them after your enquiry.',
         },
       ],
-      proofHeading: 'Planning your visit',
+      proofHeading: 'Before you book',
       proofItems: [
         {
-          title: 'Confirm access',
+          title: 'A circuit keeps tripping',
           detail:
-            'Arrange access to the apartment or tenancy and any shared electrical areas. Include lift booking and parking details where relevant.',
+            'Tell me which rooms or appliances lost power and whether other apartments or tenancies were affected. That helps me plan the fault-finding visit.',
         },
         {
-          title: 'Agree the scope',
+          title: 'An installation or fit-out',
           detail:
-            'I’ll confirm whether the job can be quoted from your description or needs an inspection first.',
+            'Tell me what equipment is going in and where it will sit. I can then confirm whether I need to inspect the existing supply before quoting.',
+          href: '/projects/filter/electrical',
         },
         {
           title: 'Work across Melbourne',
@@ -214,9 +215,9 @@ export const servicePagesContent = {
       heading: 'Custom Web Development in Melbourne',
       intro:
         'I build and rebuild business websites in React and Next.js, including landing pages, enquiry forms and interfaces that connect to other tools.',
-      overviewHeading: 'What goes into a custom website',
+      overviewHeading: 'Planning the route to an enquiry',
       paragraphs: [
-        'I start with what a visitor needs to do. If the goal is an enquiry, for example, we work out what they need to know before filling in the form and where their message should go.',
+        'Someone landing on a service page usually has a question about a particular job. We work out which details belong on that page, what the enquiry form should ask and who will receive the message.',
         'You review working pages on a phone and a computer before launch. We agree on hosting, the analytics you want and who will maintain the site after handover.',
       ],
       commonJobs: [
@@ -231,7 +232,7 @@ export const servicePagesContent = {
         {
           question: 'Do I need a custom website or WordPress?',
           answer:
-            'It depends on the design, features and how you want to edit content. WordPress is often useful for regular updates by non-technical staff. A custom build offers more control over how the site looks and works.',
+            'Who will update the site? I used WordPress for Perri Electrics so the owner could edit service descriptions and photos. If visitors need a tailored interface that connects to another tool, I can scope that in React and Next.js.',
         },
         {
           question: 'Can you build booking tools or customer accounts?',
@@ -249,13 +250,13 @@ export const servicePagesContent = {
         {
           title: 'Perri Electrics website',
           detail:
-            'See how I organised appliance installations, rental safety audits and service areas on a Melbourne electrician’s website.',
+            'See the two routes through Perri’s WordPress homepage, from browsing appliance installations to asking the electrician for a quote.',
           href: '/projects/perri-electrics',
         },
         {
-          title: 'Client websites',
+          title: 'More client websites',
           detail:
-            'See the business websites and online shops I’ve built, including Perri Electrics.',
+            'Browse the WordPress site for a Footscray food relief charity and the Shopify store for Glazey Jewellery.',
           href: '/projects/filter/web',
         },
       ],
@@ -279,10 +280,10 @@ export const servicePagesContent = {
     content: {
       heading: 'Web App Development in Melbourne',
       intro:
-        'I build web applications that help businesses manage work, serve customers and reduce repetitive tasks. Projects include quoting tools, dashboards, customer portals and subscription products.',
+        'I build quoting tools, job trackers, customer portals and dashboards. The electrician management app in my portfolio grew out of preparing quotes and keeping site calculations with the job.',
       overviewHeading: 'From a daily task to a first release',
       paragraphs: [
-        'If your team relies on scattered spreadsheets, repeated data entry or tools that don’t work together, a custom app may help. We start by mapping the task and identifying the smallest useful version to build.',
+        'Show me one job as it works today. Who opens the record? What does the person on site add? Who needs the finished copy? Following one example helps us decide which screens, permissions and integrations belong in the first release.',
         'I build the interface, server and database. You try the working app with your own example before release. We agree in writing which integrations, deployment checks and ongoing support the first release needs.',
       ],
       commonJobs: [
@@ -320,7 +321,7 @@ export const servicePagesContent = {
         {
           title: 'Electrician Management App',
           detail:
-            'Read about the original job-management software and try a worked voltage drop calculation on Smythy.',
+            'See how I built the original job record in Vue and Django, then follow a worked example in the electrical calculators now hosted at the same address.',
           href: '/projects/electrician-management-app',
         },
         {

@@ -3,14 +3,13 @@ import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { ArrowRight, Building, Heart, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { skills } from '@/lib/data';
 import { generateSeoMetadata } from '@/components/seo/Seo';
-import { BASE_URL } from '@/lib/site';
+import { BASE_URL, ELECTRICAL_CREDENTIALS } from '@/lib/site';
 
 export const metadata: Metadata = generateSeoMetadata({
-  title: 'About Ricky | Licensed Electrician & Full-Stack Developer Melbourne',
+  title: 'About Ricky Oakley | Melbourne Electrician & Web Developer',
   description:
-    'Meet Ricky: A-Grade electrician and developer at OakCodeAndTechSolutions in Melbourne.',
+    'Ricky Oakley is a Melbourne A-Grade electrician, registered electrical contractor and developer. Read about his trade work, software and connected hardware.',
   canonical: `${BASE_URL}/about`,
 });
 
@@ -19,16 +18,22 @@ const timeline = [
     title: 'On the tools',
     description:
       'I hold a Victorian A-Grade electrician’s licence and electrical contractor registration. I’ve worked in Melbourne homes, on commercial fit-outs and on industrial sites.',
+    href: '/projects/filter/electrical',
+    label: 'My electrical work',
   },
   {
     title: 'Software for electricians',
     description:
       'Preparing quotes, scheduling work and keeping job notes gave me the idea for my electrician management app. I built it with Vue, Nuxt and Django.',
+    href: '/projects/electrician-management-app',
+    label: 'The management app',
   },
   {
     title: 'Websites and hardware',
     description:
       'I built the Perri Electrics website in WordPress. One of my personal builds is a Raspberry Pi Pokédex that you navigate with physical buttons.',
+    href: '/projects/zegamame-pokedex',
+    label: 'The Raspberry Pi build',
   },
 ];
 
@@ -36,24 +41,32 @@ const cards: {
   icon: LucideIcon;
   title: string;
   description: string;
+  href: string;
+  label: string;
 }[] = [
   {
     icon: Zap,
     title: 'Before an electrical visit',
     description:
       'I ask what needs fixing or installing, where the property is and how I can access it. That helps me work out whether I need to see it before quoting.',
+    href: '/services/electrician-melbourne',
+    label: 'Electrical services',
   },
   {
     icon: Building,
     title: 'Planning a website',
     description:
       'I start with what your customers come to do. For Perri Electrics, that meant finding an installation service and contacting the electrician about it.',
+    href: '/projects/perri-electrics',
+    label: 'See the Perri website build',
   },
   {
     icon: Heart,
     title: 'Scoping a web app',
     description:
       'I ask you to walk me through one task, from the first input to the finished job. We use that example to agree on what the first version needs to do.',
+    href: '/services/app-development-melbourne',
+    label: 'Web app development',
   },
 ];
 
@@ -73,19 +86,18 @@ export default function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
       />
-      <section
-        aria-labelledby="about-heading"
-        className="container py-8 sm:py-16"
-      >
+      <section aria-labelledby="about-heading" className="container py-8 sm:py-16">
         <header className="min-w-0">
           <p className="mb-2 text-sm font-semibold text-primary">Melbourne, Victoria</p>
           <h1 id="about-heading" className="display-xl font-display font-bold">
-            Hi, I’m Ricky
+            I’m Ricky Oakley
           </h1>
           <p className="mt-3 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-            I’m an A-Grade electrician and web developer. I help with installations and repairs,
-            build sites for businesses and make tools for work such as quoting and job management.
+            I’m a Melbourne sparky who also writes software. Quoting electrical jobs led me to build
+            a job-management app. These days my work ranges from electrical installations to
+            websites, web apps and connected hardware.
           </p>
+          <p className="mt-3 text-sm font-medium">{ELECTRICAL_CREDENTIALS}</p>
           <div className="mt-4 flex flex-wrap gap-2 sm:mt-6">
             <Button asChild className="min-h-11">
               <Link href="/projects">
@@ -115,6 +127,12 @@ export default function AboutPage() {
                 <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
                   {item.description}
                 </p>
+                <Link
+                  href={item.href}
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                >
+                  {item.label} <ArrowRight aria-hidden size={15} />
+                </Link>
               </li>
             ))}
           </ol>
@@ -139,31 +157,12 @@ export default function AboutPage() {
                   <p className="col-start-2 text-sm leading-relaxed text-muted-foreground">
                     {card.description}
                   </p>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
-      <section className="border-t bg-surface-1 py-9 sm:py-14" aria-labelledby="about-skills">
-        <div className="container">
-          <h2 id="about-skills" className="display-md mb-4 font-display font-bold sm:mb-6">
-            Skills and expertise
-          </h2>
-          <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-            {skills.map((skill) => {
-              const Icon = skill.icon;
-              return (
-                <li
-                  key={skill.title}
-                  className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 rounded-xl border bg-card p-4 sm:p-5"
-                >
-                  <Icon aria-hidden className="h-5 w-5 text-primary" />
-                  <h3 className="font-display font-semibold">{skill.title}</h3>
-                  <p className="col-start-2 text-sm leading-relaxed text-muted-foreground">
-                    {skill.description}
-                  </p>
+                  <Link
+                    href={card.href}
+                    className="col-start-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                  >
+                    {card.label} <ArrowRight aria-hidden size={15} />
+                  </Link>
                 </li>
               );
             })}

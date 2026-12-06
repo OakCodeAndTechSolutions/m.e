@@ -1,36 +1,3 @@
-import type { LucideIcon } from 'lucide-react';
-import { Code, Shield, Microchip, Wrench } from 'lucide-react';
-
-export interface Skill {
-  title: string;
-  icon: LucideIcon;
-  description: string;
-}
-
-export const skills: Skill[] = [
-  {
-    title: 'Web Development',
-    icon: Code,
-    description: 'Vue.js, React, Django, WordPress, Shopify, Tailwind CSS, Node.js, Next.js',
-  },
-  {
-    title: 'Cybersecurity',
-    icon: Shield,
-    description: 'Website security reviews, access controls, backups and secure development',
-  },
-  {
-    title: 'IoT and Embedded Systems',
-    icon: Microchip,
-    description: 'Arduino, Raspberry Pi, ESP32, Linux',
-  },
-  {
-    title: 'Electrical',
-    icon: Wrench,
-    description:
-      'Fully qualified A-Grade electrician handling residential, commercial, and industrial projects.',
-  },
-];
-
 export type HomeServiceCategory = 'electrical' | 'web-dev' | 'app-dev' | 'other';
 
 export interface HomeServiceTeaser {

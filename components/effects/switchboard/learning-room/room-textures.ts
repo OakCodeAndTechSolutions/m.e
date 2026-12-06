@@ -1,8 +1,8 @@
 'use client';
 
-import { useTexture } from '@react-three/drei';
+import { useLoader } from '@react-three/fiber';
 import { useLayoutEffect, useMemo } from 'react';
-import { NoColorSpace, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
+import { NoColorSpace, RepeatWrapping, SRGBColorSpace, Texture, TextureLoader } from 'three';
 
 export type PbrMaps = {
   map: Texture;
@@ -35,7 +35,8 @@ export function useRepeatingPbr(
   const ry = repeat[1];
   const third = urls.arm ?? urls.rough;
   if (!third) throw new Error('PBR maps need arm or rough');
-  const [map, normalMap, roughnessMap] = useTexture([urls.diff, urls.nor, third]);
+  // Only the configured clones are rendered. Keep their unconfigured sources off the GPU.
+  const [map, normalMap, roughnessMap] = useLoader(TextureLoader, [urls.diff, urls.nor, third]);
   const clones = useMemo(
     () => ({ map: map.clone(), normalMap: normalMap.clone(), roughnessMap: roughnessMap.clone() }),
     [map, normalMap, roughnessMap]
@@ -63,7 +64,7 @@ export function useRepeatingPbrMetal(
 ): PbrMaps & { metalnessMap: Texture } {
   const rx = repeat[0];
   const ry = repeat[1];
-  const [map, normalMap, roughnessMap, metalnessMap] = useTexture([
+  const [map, normalMap, roughnessMap, metalnessMap] = useLoader(TextureLoader, [
     urls.diff,
     urls.nor,
     urls.rough,
@@ -105,7 +106,7 @@ export function useSizedPbr(
 ): PbrMaps {
   const third = urls.arm ?? urls.rough;
   if (!third) throw new Error('PBR maps need arm or rough');
-  const [map, normalMap, roughnessMap] = useTexture([urls.diff, urls.nor, third]);
+  const [map, normalMap, roughnessMap] = useLoader(TextureLoader, [urls.diff, urls.nor, third]);
   const clones = useMemo(
     () => ({
       map: map.clone(),

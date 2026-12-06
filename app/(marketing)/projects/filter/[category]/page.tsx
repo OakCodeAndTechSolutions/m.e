@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { BASE_URL, ELECTRICAL_CREDENTIALS } from '@/lib/site';
+import { contactHref } from '@/lib/contact-form';
+import { Button } from '@/components/ui/button';
 import { categories, ProjectArchive, ProjectFilters } from '../../ProjectsGrid';
 
 const filters = categories.filter(({ key }) => key !== 'all');
@@ -38,18 +40,24 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 const tradeExperience = [
-  [
-    'Residential installations and repairs',
-    'In homes and apartments, I work on lighting, power points and appliance circuits. When a circuit keeps tripping, I trace the fault and check what the existing installation can support.',
-  ],
-  [
-    'Commercial fit-outs',
-    'My commercial work covers lighting and power for shops and offices. In Melbourne CBD buildings, that includes coordinating switchboard access and shutdown windows with building management.',
-  ],
-  [
-    'Industrial electrical work',
-    'On industrial sites, my work includes maintenance and three-phase power for workshops and equipment.',
-  ],
+  {
+    area: 'Residential',
+    title: 'Appliance circuits and fault finding',
+    detail:
+      'In houses and apartments I install lighting, power points and dedicated appliance circuits. For a replacement oven or cooktop, the first question is what the existing circuit can supply. For a circuit that keeps tripping, I ask what was running when the power went out. That gives the fault-finding visit a starting point.',
+  },
+  {
+    area: 'Commercial',
+    title: 'Fitting out a working tenancy',
+    detail:
+      'I work on lighting and power for shops and offices. The position of counters, workstations and equipment determines where outlets and lighting need to go. In CBD buildings I also coordinate access to shared switchboards and agree a shutdown window with building management before the visit.',
+  },
+  {
+    area: 'Industrial',
+    title: 'Maintenance and three-phase supplies',
+    detail:
+      'My industrial work includes electrical maintenance and three-phase power for workshops and equipment. When a machine is being added or replaced, I ask for its rating, its location and the available shutdown time. I check the existing supply before scoping changes.',
+  },
 ];
 
 export default async function WorkCategoryPage({ params }: PageProps) {
@@ -62,24 +70,35 @@ export default async function WorkCategoryPage({ params }: PageProps) {
       <h1 className="display-xl mb-6 mt-3 font-display font-bold">{label}</h1>
       <ProjectFilters category={key} />
       {key === 'electrical' && (
-        <div className="mt-8 max-w-3xl sm:mt-12">
+        <div className="mt-8 max-w-4xl sm:mt-12">
           <h2 className="font-display text-2xl font-semibold sm:text-3xl">My trade experience</h2>
           <p className="mt-3 text-muted-foreground">
-            I’m Ricky Oakley, an A-Grade electrician and registered electrical contractor.
-            I’ve worked in Melbourne homes, on commercial fit-outs and on industrial sites.
+            I’m Ricky Oakley, an A-Grade electrician and registered electrical contractor. I’ve
+            worked in Melbourne homes, on commercial fit-outs and on industrial sites.
           </p>
           <p className="mt-2 text-sm font-medium">{ELECTRICAL_CREDENTIALS}</p>
-          <dl className="my-6 divide-y border-y">
-            {tradeExperience.map(([title, description]) => (
-              <div key={title} className="py-5 sm:grid sm:grid-cols-[12rem_1fr] sm:gap-6">
-                <dt className="font-semibold">{title}</dt>
-                <dd className="mt-2 leading-relaxed text-muted-foreground sm:mt-0">
-                  {description}
-                </dd>
-              </div>
+          <div className="my-6 divide-y border-y">
+            {tradeExperience.map(({ area, title, detail }) => (
+              <section
+                key={area}
+                className="py-5 sm:grid sm:grid-cols-[minmax(12rem,0.8fr)_1.5fr] sm:gap-6 sm:py-7"
+              >
+                <div>
+                  <p className="mb-1 text-sm font-semibold text-primary">{area}</p>
+                  <h3 className="font-display text-xl font-semibold">{title}</h3>
+                </div>
+                <p className="mt-2 max-w-prose leading-relaxed text-muted-foreground sm:mt-0">
+                  {detail}
+                </p>
+              </section>
             ))}
-          </dl>
-          <div className="flex flex-wrap gap-x-6">
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Button asChild className="min-h-11">
+              <Link href={contactHref('electrical')}>
+                Request an electrical quote <ArrowRight aria-hidden size={16} />
+              </Link>
+            </Button>
             <Link
               href="/services/electrician-melbourne"
               className="inline-flex min-h-11 items-center gap-2 font-medium text-primary hover:underline"

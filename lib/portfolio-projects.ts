@@ -22,6 +22,18 @@ interface CaseStudy extends ProjectDetails {
   challenge: string;
   approach: string;
   outcome: string;
+  chapterTitles: [string, string, string];
+  technologyHeading?: string;
+  inspection?: {
+    heading: string;
+    notes: Array<{
+      title: string;
+      detail: string;
+      focus: string;
+      href: string;
+      linkLabel: string;
+    }>;
+  };
   steps?: Array<{ title: string; description: string }>;
   walkthroughImage?: ProjectImage;
 }
@@ -33,7 +45,7 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
   'electrician-management-app': {
     title: 'Electrician Management App',
     summary:
-      'I built an app for quotes, job tracking and site calculations. The public site now opens Smythy’s electrical calculators.',
+      'I built an app for quotes, job tracking and site calculations. Its web address is now home to Smythy’s electrical calculators.',
     category: 'Web app for electricians',
     categoryKey: 'software',
     image: {
@@ -44,11 +56,17 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
       caption: 'An earlier version of Smythy’s homepage, showing a worked shed supply example.',
     },
     challenge:
-      'A quote, a task list and a calculation can all belong to the same electrical job. I wanted to keep those records together.',
+      'A quote, a task list and a site calculation can all belong to the same electrical job. I wanted to keep the working with the job record so I could refer back to it on site.',
     approach:
-      'I built the original management app with Vue, Nuxt and a Django backend. Its former web address now takes you to Smythy, where you can use the calculators and follow a worked example.',
+      'I built the job-management interface in Vue and Nuxt, with Django and PostgreSQL behind it. It brought quoting, job tracking and electrical calculations into the same application.',
     outcome:
-      'The live example runs from a switchboard to a workshop. Change the route length, current or conductor size to see the voltage at the load, then open the full calculator with those inputs.',
+      'The original app’s public address now opens Smythy. The screenshots on this page show its electrical calculators. Its worked example follows a cable run from a switchboard to a workshop, then carries the inputs into the voltage drop tool.',
+    chapterTitles: [
+      'Why I built a job record',
+      'The original management app',
+      'What you can open today',
+    ],
+    technologyHeading: 'Original management app stack',
     technology: ['Vue', 'Nuxt', 'Django', 'Python', 'PostgreSQL'],
     links: [
       {
@@ -101,14 +119,37 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
       alt: 'Perri Electrics website showing the main service introduction and navigation',
       width: 1280,
       height: 800,
-      caption: 'The live Perri Electrics website.',
+      caption:
+        'Perri Electrics’ homepage gives visitors a choice between browsing services and going straight to an enquiry.',
     },
     challenge:
       'Someone replacing an oven needs to know whether Perri installs that appliance, works in their suburb and can quote for the job. Those answers had to be easy to find on a phone.',
     approach:
       'I used my trade experience to group the service information around work people actually ask for. I built the site in WordPress and Elementor so routine copy and photo updates can be made after handover.',
     outcome:
-      'The homepage groups appliance installations, residential work and rental safety audits. Customers can go straight to the contact page, and the owner can edit service details in WordPress.',
+      'Perri can update a service description or replace a photo in Elementor. The service pages have their own addresses, so the owner can send a customer straight to the relevant installation or audit.',
+    chapterTitles: ['Replacing an oven', 'Organising the service pages', 'Handover to Perri'],
+    inspection: {
+      heading: 'Two routes from the homepage',
+      notes: [
+        {
+          title: 'Find the right service',
+          detail:
+            'An oven installation and a rental safety audit have different requirements. Services in the main navigation takes visitors to the jobs Perri handles.',
+          focus: '86% 4%',
+          href: 'https://perrielectrics.com/services/',
+          linkLabel: 'See Perri’s service pages',
+        },
+        {
+          title: 'Go straight to an enquiry',
+          detail:
+            'The opening photo carries two links. Contact gives someone who already knows the job a direct route to Perri, while View All Services lets them check the scope first.',
+          focus: '50% 84%',
+          href: 'https://perrielectrics.com/contact/',
+          linkLabel: 'See Perri’s contact page',
+        },
+      ],
+    },
     technology: ['WordPress', 'Elementor'],
     links: [
       { label: 'Visit Perri Electrics', href: 'https://perrielectrics.com', external: true },
@@ -130,9 +171,43 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
     challenge:
       'I wanted to build a Pokédex you could navigate with real buttons. The hardware and the application had to feel like one device when browsing entries.',
     approach:
-      'I connected a Raspberry Pi button interface to the Python input handler through GPIO. I built the display in Tkinter, with separate browse, detail and favourites views, and used PokéAPI as the data source.',
+      'A Python input handler maps the Pi’s GPIO inputs to actions. The same A button can open the selected entry while browsing, and the B button returns to the preceding view. Tkinter handles what appears on screen.',
     outcome:
-      'The software supports browsing by ID or name, opening detailed entries and saving favourites. The public repository shows how the button input and interface are wired together in code.',
+      'The browser loads entries in batches of twenty. You can search the list, open an entry and mark it as a favourite. A local database and cached PokéAPI requests let the display reuse data it has already fetched.',
+    chapterTitles: [
+      'A Pokédex for physical buttons',
+      'One input handler, several views',
+      'Browsing the collection',
+    ],
+    inspection: {
+      heading: 'Follow a button press',
+      notes: [
+        {
+          title: 'A physical input',
+          detail:
+            'The directional buttons and A, B, Start and Select each have a GPIO input. The A button is mapped to BCM 26 in the input handler.',
+          focus: '14% 54%',
+          href: 'https://github.com/Sleuth420/Python-Tkinter-Pokedex/blob/33e2a9458ff943be6f5b25de1d25d44c94b9754c/input_handler.py#L29-L51',
+          linkLabel: 'Read the button map',
+        },
+        {
+          title: 'The Raspberry Pi',
+          detail:
+            'The input handler turns A into a select action and B into a back action. The app passes the action to the Tkinter view currently on screen.',
+          focus: '50% 54%',
+          href: 'https://github.com/Sleuth420/Python-Tkinter-Pokedex/blob/33e2a9458ff943be6f5b25de1d25d44c94b9754c/ui.py#L84-L108',
+          linkLabel: 'See how actions reach the view',
+        },
+        {
+          title: 'The selected entry',
+          detail:
+            'In the Pokédex list, selecting a row opens its detail view. It asks the data manager for the Pokémon by ID so the screen follows the chosen entry.',
+          focus: '86% 54%',
+          href: 'https://github.com/Sleuth420/Python-Tkinter-Pokedex/blob/33e2a9458ff943be6f5b25de1d25d44c94b9754c/views/pokedex_view.py#L336-L355',
+          linkLabel: 'Read the list selection code',
+        },
+      ],
+    },
     technology: ['Raspberry Pi', 'GPIO', 'Python', 'Tkinter', 'PokéAPI'],
     links: [
       {

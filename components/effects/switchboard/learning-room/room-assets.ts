@@ -1,6 +1,6 @@
 /** Kitchen product models. Sources: public/models/learning-room/CREDITS.md */
 export const ROOM_GLB = {
-  fridge: '/models/learning-room/optimized/reference/fridge.glb?v=15',
+  fridge: '/models/learning-room/optimized/reference/fridge.glb?v=16',
   oven: '/models/learning-room/optimized/real/oven.glb?v=15',
   cooktop: '/models/learning-room/optimized/real/cooktop-lutz.glb?v=12',
   /** One wall canopy — never stack a second chimney mesh on top. */
@@ -18,15 +18,15 @@ const reference = (name: string, version?: number) =>
   '/models/learning-room/optimized/reference/' + name + '.glb' + (version ? `?v=${version}` : '');
 
 export const HOUSE_GLB = {
-  'sink-mixer': house('sink-mixer', 4),
-  dishwasher: house('dishwasher', 5),
-  casserole: house('casserole'),
+  'sink-mixer': house('sink-mixer', 5),
+  dishwasher: house('dishwasher', 6),
+  casserole: house('casserole', 2),
   'bread-slice': house('bread-slice'),
   'oven-roast': house('oven-roast', 2),
   'hardwood-floor': house('hardwood-floor', 6),
-  'kitchen-island': house('kitchen-island', 8),
-  'dining-table': house('dining-table', 6),
-  'dining-chair': house('dining-chair', 6),
+  'kitchen-island': house('kitchen-island', 9),
+  'dining-table': house('dining-table', 7),
+  'dining-chair': house('dining-chair', 7),
   sofa: house('sofa', 14),
   'coffee-table': house('coffee-table', 6),
   'media-console': reference('media-console', 6),
@@ -41,7 +41,7 @@ export const HOUSE_GLB = {
   'portfolio-tablet': house('portfolio-tablet', 3),
   'portfolio-hardware': house('portfolio-hardware', 3),
   'publications-shelf': house('publications-shelf', 4),
-  'window-curtain': house('window-curtain', 6),
+  'window-curtain': house('window-curtain', 7),
   'room-mouldings': house('room-mouldings', 3),
   'window-joinery': house('window-joinery', 4),
 } as const;
