@@ -24,9 +24,13 @@ export function MainSwitch({ on, onToggle, onHover, disabled = false }: Props) {
 
   return (
     <group name="main-switch" position={[mainSwitchX(), BOARD.railY, moduleBodyZ()]}>
-      <mesh position={[0, NOSE_LAYOUT.label.y, nose + 0.08 * MM]} raycast={() => null}>
+      <mesh
+        position={[0, NOSE_LAYOUT.label.y, nose + 0.08 * MM]}
+        receiveShadow
+        raycast={() => null}
+      >
         <planeGeometry args={[w * 0.86, NOSE_LAYOUT.label.height]} />
-        <meshStandardMaterial map={face} transparent depthWrite={false} roughness={0.48} />
+        <meshStandardMaterial map={face} transparent depthWrite={false} roughness={0.84} />
       </mesh>
 
       <group name="interact:main-toggle" position={[0, NOSE_LAYOUT.toggle.y, nose]}>

@@ -6,7 +6,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
-  padding-block: 2rem;
+  padding-block: clamp(2rem, 4vw, 3.5rem);
 }
 .credentialTitle {
   font-size: 1rem;
@@ -20,7 +20,7 @@
 }
 .facts {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem 2rem;
 }
 .facts dt {
   font-weight: 600;
@@ -111,7 +111,6 @@
   border-color: hsl(var(--primary) / 0.7);
 }
 .contact {
-  padding-bottom: 2rem;
   view-timeline: --enquiry block;
   background: hsl(var(--background) / 0.96);
 }
@@ -172,20 +171,18 @@
   background: hsl(var(--primary) / 0.88);
 }
 .allServices:hover,
-.pricingLink:hover {
+.allServices:focus-visible,
+.pricingLink:hover,
+.pricingLink:focus-visible {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
-@media (min-width: 768px) {
-  .credentialGrid {
-    grid-template-columns: 1.1fr 1fr;
-    align-items: center;
-    gap: 3rem;
-  }
+@media (min-width: 36em) {
   .facts {
-    grid-template-columns: 1fr 1fr;
-    gap: 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+@media (min-width: 768px) {
   .serviceList {
     grid-template-columns: 1fr 1fr;
   }
@@ -196,6 +193,13 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+}
+@media (min-width: 64em) {
+  .credentialGrid {
+    grid-template-columns: 1fr 2fr;
+    align-items: baseline;
+    gap: 3rem;
   }
 }
 @media (max-width: 20em) {

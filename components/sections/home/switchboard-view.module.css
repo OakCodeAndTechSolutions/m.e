@@ -17,35 +17,26 @@
   min-height: 0;
   visibility: hidden;
 }
-:global([data-house-journey]:has([data-house-failed='true'])) .picture {
-  visibility: visible;
-}
 .image {
   object-fit: contain;
 }
-@media (prefers-reduced-motion: reduce) {
-  .section {
-    min-height: 0;
-  }
-  .stage {
-    position: relative;
-    top: auto;
-    height: min(48rem, 90svh);
-  }
-  .picture {
-    visibility: visible;
-  }
-}
 @media (max-height: 450px) and (prefers-reduced-motion: no-preference) {
-  .section {
-    min-height: 240svh;
-  }
   .stage {
-    height: calc(100svh - var(--journey-top, 4.25rem) - 1rem);
     min-height: 0;
   }
 }
-@media (forced-colors: active) {
+:global([data-house-journey]:has([data-house-failed='true'])) .section {
+  min-height: 0;
+}
+:global([data-house-journey]:has([data-house-failed='true'])) .stage {
+  position: relative;
+  top: auto;
+  height: min(48rem, 90svh);
+}
+:global([data-house-journey]:has([data-house-failed='true'])) .picture {
+  visibility: visible;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active), (scripting: none) {
   .section {
     min-height: 0;
   }

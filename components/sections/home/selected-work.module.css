@@ -1,20 +1,27 @@
 .work {
   position: relative;
-  padding-block: 2rem 0;
+  --work-gutter: clamp(0.75rem, 3vw, 2.5rem);
+  --work-inset: clamp(1rem, 4vw, 3rem);
+  padding-top: clamp(1.25rem, 3vw, 3rem);
+}
+.workIntro,
+.caption {
+  width: min(calc(100% - 2 * var(--work-gutter)), 80rem);
+  margin-inline: auto;
+  padding-inline: var(--work-inset);
+  border-radius: var(--radius);
+  background: hsl(var(--background) / 0.96);
 }
 .workIntro {
-  background: linear-gradient(90deg, hsl(var(--background) / 0.96), hsl(var(--background) / 0.86));
+  padding-block: clamp(1.5rem, 4.5vw, 3.5rem) clamp(1.25rem, 3.5vw, 2.5rem);
 }
 html:has(.work) {
   scroll-behavior: auto;
 }
 .header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem 1.5rem;
-  margin-bottom: 1.5rem;
+  display: grid;
+  gap: 0.5rem 2rem;
+  padding-bottom: clamp(0.75rem, 2.5vw, 2rem);
 }
 .header h2 {
   font-size: clamp(2rem, 6.5vw, 6rem);
@@ -25,7 +32,7 @@ html:has(.work) {
 .navigation {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.25rem 1.5rem;
 }
 .navigation a,
 .trade > a {
@@ -46,8 +53,8 @@ html:has(.work) {
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.75rem 2rem;
-  padding: 1.25rem 0;
+  gap: 0.5rem 2rem;
+  padding-top: clamp(1rem, 2.8vw, 2rem);
   border-top: 1px solid hsl(var(--border));
 }
 .category {
@@ -81,7 +88,7 @@ html:has(.work) {
 .chapter[data-pin='false'] .artboard {
   height: auto;
   min-height: 0;
-  padding-block: 1rem;
+  padding-block: clamp(1rem, 3vw, 2.5rem);
 }
 .chapter[data-pin='false'] .screen {
   animation: none;
@@ -112,6 +119,7 @@ html:has(.work) {
   isolation: isolate;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: clamp(0.625rem, 1.8vw, 1.25rem);
   overflow: clip;
   color: hsl(var(--foreground));
 }
@@ -127,7 +135,6 @@ html:has(.work) {
   height: clamp(20rem, 70vw, 38rem);
   overflow: clip;
   perspective: 1200px;
-  container-type: size;
 }
 .projectWord {
   position: absolute;
@@ -148,7 +155,7 @@ html:has(.work) {
 .screen {
   position: relative;
   z-index: 1;
-  width: 88%;
+  width: var(--screen-width, 88%);
   max-width: 76rem;
   overflow: hidden;
   border: 1px solid hsl(var(--foreground) / 0.2);
@@ -169,23 +176,21 @@ html:has(.work) {
 .caption {
   position: relative;
   z-index: 3;
-  width: min(calc(100% - 2.5rem), 1280px);
-  margin: 0 auto;
-  padding-block: 1rem 1.5rem;
-  background: hsl(var(--background) / 0.96);
+  padding-block: clamp(1.125rem, 3.5vw, 2.5rem);
 }
 .caption h3 {
   max-width: 22ch;
-  margin-top: 0.4rem;
-  font-size: clamp(1.75rem, 6vw, 5rem);
+  margin-top: 0.5rem;
+  font-size: clamp(1.75rem, 6vw, 4.25rem);
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.05;
   letter-spacing: -0.055em;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .summary {
-  max-width: 60ch;
-  margin-top: 0.85rem;
+  max-width: 56ch;
+  margin-top: 0.75rem;
   color: hsl(var(--muted-foreground));
   font-size: 0.9375rem;
   line-height: 1.65;
@@ -195,12 +200,14 @@ html:has(.work) {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.5rem 1rem;
-  margin-top: 1rem;
+  gap: 0.75rem 1.25rem;
+  margin-top: clamp(1rem, 2.6vw, 1.75rem);
 }
 .technology {
-  max-width: 36ch;
+  flex: 1 1 13rem;
+  min-width: 0;
   font-size: 0.875rem;
+  line-height: 1.5;
   color: hsl(var(--muted-foreground));
 }
 .readLink {
@@ -216,17 +223,20 @@ html:has(.work) {
   font-weight: 600;
   flex-shrink: 0;
 }
-.scene:hover .readLink {
+.scene:hover .readLink,
+.scene:focus-visible .readLink {
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
 }
 @media (min-width: 768px) {
-  .work {
-    padding-top: 2.5rem;
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
   }
   .trade {
     flex-wrap: nowrap;
-    padding-block: 1.5rem 2rem;
   }
   .trade > a {
     flex-shrink: 0;
@@ -235,16 +245,16 @@ html:has(.work) {
     height: clamp(25rem, 62svh, 48rem);
   }
   .screen {
-    width: 76%;
+    --screen-width: 76%;
   }
   .secondScreen {
     position: absolute;
     z-index: 2;
     display: block;
-    width: 30%;
+    width: min(29%, var(--stage-art, 40rem));
     max-width: 30rem;
     bottom: 4%;
-    right: 3%;
+    right: 6%;
     overflow: hidden;
     border: 1px solid hsl(var(--foreground) / 0.2);
     border-radius: 0.5rem;
@@ -256,13 +266,12 @@ html:has(.work) {
     width: 100%;
     height: auto;
   }
-  .caption {
-    padding-block: 1rem 2rem;
-  }
+}
+@media (min-width: 60rem) {
   .caption > div:first-child {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    column-gap: 3rem;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
     align-items: end;
   }
   .caption .category {
@@ -276,16 +285,10 @@ html:has(.work) {
     margin-top: 0;
     font-size: 1rem;
   }
-  .projectFoot {
-    margin-top: 1.25rem;
-  }
-  .technology {
-    max-width: none;
-  }
 }
 @media (min-width: 1280px) {
   .screen {
-    width: 64%;
+    --screen-width: 64%;
   }
   .chapter:nth-child(even) .screen {
     margin-left: 14%;
@@ -307,11 +310,11 @@ html:has(.work) {
       height: var(--stage-art);
       min-height: 0;
     }
-    @media (max-width: 767px) {
-      .chapter[data-pin='true'] .screen {
-        width: min(130%, calc(var(--stage-art) * 1.6));
-        max-width: none;
-      }
+    .chapter[data-pin='true'] .screen {
+      width: min(
+        var(--screen-width, calc(100% - 2 * var(--work-gutter))),
+        calc((var(--stage-art) - 2.75rem) * 1.6)
+      );
     }
     .screen {
       animation: screen-flight linear both;
@@ -330,11 +333,6 @@ html:has(.work) {
       animation: result-flight linear both;
       animation-timeline: --feature;
       animation-range: cover 0% cover 100%;
-    }
-    .caption h3 {
-      animation: title-flight linear both;
-      animation-timeline: --feature;
-      animation-range: entry 0% entry 100%;
     }
   }
 }
@@ -390,14 +388,6 @@ html:has(.work) {
   100% {
     transform: translate3d(-35%, -40%, -150px) rotateY(25deg) rotateZ(-8deg);
     opacity: 0.5;
-  }
-}
-@keyframes title-flight {
-  from {
-    transform: translateY(1.2rem);
-  }
-  to {
-    transform: translateY(0);
   }
 }
 @media (prefers-reduced-motion: reduce) {

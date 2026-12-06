@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('entering the house renders its materials before offering the wiring controls', async ({
   page,
+  hasTouch,
 }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
@@ -13,7 +14,9 @@ test('entering the house renders its materials before offering the wiring contro
   });
 
   await page.goto('/');
-  await page.getByRole('link', { name: 'Explore the house', exact: true }).tap();
+  const entrance = page.getByRole('link', { name: 'Explore the house', exact: true });
+  if (hasTouch) await entrance.tap();
+  else await entrance.click();
   const room = page.getByRole('dialog', { name: 'Explore the wired home' });
   const trace = room.getByRole('button', { name: 'Trace wiring', exact: true });
   await expect(trace).toBeVisible({ timeout: 100_000 });

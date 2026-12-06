@@ -141,8 +141,17 @@ test('the spatial surfaces render and yield to reduced motion', async ({ page, b
   await expect(page).toHaveURL('/projects/electrician-management-app');
 });
 
-test('the landing content and enquiry work when WebGL is unavailable', async ({ page }) => {
-  await page.route('**/videos/house-route*.mp4*', (route) => route.abort());
+test('the board and enquiry remain available when video and WebGL fail', async ({ page }) => {
+  // WebKit's native player can fetch media outside Playwright's request interception.
+  await page.route('/', async (route) => {
+    const response = await route.fetch();
+    const headers = response.headers();
+    const policy = [headers['content-security-policy'], "media-src 'none'"].filter(Boolean);
+    await route.fulfill({
+      response,
+      headers: { ...headers, 'content-security-policy': policy.join(', ') },
+    });
+  });
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (
@@ -155,8 +164,13 @@ test('the landing content and enquiry work when WebGL is unavailable', async ({ 
   });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
-  await page.getByRole('link', { name: 'View selected work', exact: true }).click();
+  await page.goto('/#switchboard-view');
+  await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-failed', 'true');
+  const board = page.locator('#switchboard-view');
+  await expect(board.getByRole('img')).toBeVisible();
+  expect(await board.evaluate((node) => node.getBoundingClientRect().height)).toBeLessThanOrEqual(
+    await page.evaluate(() => innerHeight)
+  );
   const project = page.getByRole('article', { name: 'Perri Electrics' });
   await project.getByRole('heading').scrollIntoViewIfNeeded();
   await expect(project.getByRole('img').first()).toBeVisible();
@@ -166,6 +180,26 @@ test('the landing content and enquiry work when WebGL is unavailable', async ({ 
   await quote.click();
   await expect(page).toHaveURL('/contact');
   expect(errors).toEqual([]);
+});
+
+test('the board and case studies are visible without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 622, height: 678 },
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(baseURL + '/#switchboard-view');
+    const board = page.locator('#switchboard-view');
+    await expect(board.getByRole('img')).toBeInViewport();
+    expect(await board.evaluate((node) => node.getBoundingClientRect().height)).toBeLessThanOrEqual(
+      678
+    );
+    await page.getByRole('link', { name: 'Perri Electrics', exact: true }).click();
+    await expect(page).toHaveURL(/\/projects\/perri-electrics$/);
+  } finally {
+    await context.close();
+  }
 });
 
 test('scrolling moves through the house and reverses without loading the interactive room', async ({

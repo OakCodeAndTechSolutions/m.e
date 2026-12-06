@@ -37,46 +37,52 @@ const FONT = '"Segoe UI", system-ui, sans-serif';
 
 /** Screen-printed ink on the moulding. Blank areas show the actual plastic and test recess. */
 function drawDeviceFace(ctx: CanvasRenderingContext2D, rating: string, isolator: boolean) {
-  const left = 18;
+  const left = 16;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = isolator ? DEVICE_RED : DEVICE_GREEN;
-  ctx.fillRect(left, 12, FACE_W - left * 2, 55);
+  ctx.fillRect(left, 12, FACE_W - left * 2, 70);
   ctx.fillStyle = '#ffffff';
-  ctx.font = `750 35px ${FONT}`;
-  ctx.fillText(isolator ? 'MAIN SWITCH' : 'RCBO  1P+N', left + 9, 40);
+  ctx.font = `800 ${isolator ? 41 : 53}px ${FONT}`;
+  ctx.fillText(isolator ? 'MAIN SWITCH' : 'RCBO', left + 9, 47);
+  if (!isolator) {
+    ctx.textAlign = 'right';
+    ctx.font = `700 36px ${FONT}`;
+    ctx.fillText('1P+N', FACE_W - left - 9, 47);
+    ctx.textAlign = 'left';
+  }
 
-  ctx.fillStyle = '#25282b';
-  ctx.font = `750 91px ${FONT}`;
-  ctx.fillText(rating, left, 147);
-  ctx.font = `700 50px ${FONT}`;
+  ctx.fillStyle = '#14191b';
+  ctx.font = `800 118px ${FONT}`;
+  ctx.fillText(rating, left - 4, 153);
+  ctx.font = `700 52px ${FONT}`;
   ctx.fillText(isolator ? '240 V~' : '30 mA', left, 238);
-  ctx.font = `650 33px ${FONT}`;
-  ctx.fillText(isolator ? 'AC-22A   50 Hz' : '240 V~  50/60 Hz', left, 306);
+  ctx.font = `650 29px ${FONT}`;
+  ctx.fillText(isolator ? 'AC-22A   50 Hz' : '240 V~   50/60 Hz', left, 307);
 
   if (!isolator) {
     ctx.strokeStyle = '#303438';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(left, 344, 101, 52);
-    ctx.strokeRect(146, 344, 84, 52);
+    ctx.lineWidth = 5;
+    ctx.strokeRect(left, 360, 101, 49);
+    ctx.strokeRect(143, 360, 49, 49);
     ctx.font = `650 29px ${FONT}`;
-    ctx.fillText('6000', left + 9, 371);
-    ctx.fillText('A', 177, 371);
-    ctx.strokeRect(249, 344, 105, 52);
+    ctx.fillText('6000', left + 12, 387);
+    ctx.fillText('A', 157, 387);
+    ctx.strokeRect(215, 360, 106, 49);
     ctx.beginPath();
     for (let i = 0; i <= 40; i++) {
-      const y = 361 - Math.sin((i * Math.PI) / 20) * 6;
-      if (i === 0) ctx.moveTo(260, y);
-      else ctx.lineTo(260 + i * 2, y);
+      const y = 376 - Math.sin((i * Math.PI) / 20) * 7;
+      if (i === 0) ctx.moveTo(227, y);
+      else ctx.lineTo(227 + i * 2, y);
     }
-    ctx.moveTo(260, 386);
+    ctx.moveTo(227, 397);
     for (let i = 0; i <= 40; i++) {
-      ctx.lineTo(260 + i * 2, 386 - Math.max(0, Math.sin((i * Math.PI) / 10)) * 10);
+      ctx.lineTo(227 + i * 2, 397 - Math.max(0, Math.sin((i * Math.PI) / 10)) * 9);
     }
     ctx.stroke();
     ctx.fillStyle = '#34433b';
     ctx.font = `700 25px ${FONT}`;
-    ctx.fillText('TEST', 265, 226);
+    ctx.fillText('TEST', 274, 232);
   }
 
   ctx.fillStyle = '#33373b';

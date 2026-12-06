@@ -26,13 +26,15 @@ for i, frame in enumerate(data['squareFrames']):
 
 video = repo / 'public/videos'
 video.mkdir(exist_ok=True)
-for name, width, crf, directory in [('house-route', 1280, 26, frames), ('house-route-mobile', 720, 27, portrait), ('house-route-square', 960, 27, square)]:
+for name, directory in [('house-route', frames), ('house-route-mobile', portrait), ('house-route-square', square)]:
     destination = video / (name + '.mp4')
     subprocess.run([
         imageio_ffmpeg.get_ffmpeg_exe(), '-hide_banner', '-loglevel', 'error', '-y',
         '-framerate', str(data['fps']), '-i', str(directory / 'frame-%04d.jpg'),
-        '-vf', f'scale={width}:-2', '-c:v', 'libx264', '-preset', 'slow',
-        '-crf', str(crf), '-g', '1', '-keyint_min', '1', '-pix_fmt', 'yuv420p',
+        '-c:v', 'libx264', '-preset', 'slow', '-crf', '26',
+        # Spend extra bits on the exposed lettering from door opening through inspection.
+        '-x264-params', 'zones=36,150,b=1.45',
+        '-g', '6', '-keyint_min', '6', '-bf', '0', '-pix_fmt', 'yuv420p',
         '-movflags', '+faststart', '-an', str(destination),
     ], check=True)
     print(destination.relative_to(repo), destination.stat().st_size, 'bytes')

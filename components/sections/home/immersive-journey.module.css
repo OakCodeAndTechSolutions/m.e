@@ -87,10 +87,10 @@
 }
 .routeLink {
   position: sticky;
-  top: calc(4.25rem + env(safe-area-inset-top));
+  top: var(--journey-top, calc(4.25rem + env(safe-area-inset-top)));
   display: flex;
   justify-content: flex-end;
-  padding-inline: 1rem;
+  padding-inline: clamp(1rem, 3vw, 2rem);
 }
 .routeLink a {
   display: flex;

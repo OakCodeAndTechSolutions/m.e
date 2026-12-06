@@ -112,14 +112,14 @@ WHITE = material('Warm white powder coat', 'eae9e3', .39, .13)
 SEAL = material('Light grey moulding', 'babbb4', .66)
 SOIL = material('Potting mix', '473a2f', .97)
 LEAF = [material('Gum leaf ' + str(i), c, .61) for i, c in enumerate(('728875', '52695d', '899b7e'))]
-DEVICE_PC = material('Satin ivory moulded polymer', 'eeefec', .39)
-DEVICE_SEAM = material('Mould joint shadow', 'b1b5b2', .64)
+DEVICE_PC = material('Cool grey moulded polyamide', 'dedfdd', .47)
+DEVICE_SEAM = material('Moulded recess interior', '919995', .57)
 TERMINAL_STEEL = material('Zinc plated combination head screw', 'aeb4b9', .43, .79)
 RECESS_STEEL = material('Steel inside the drive recess', '666e72', .52, .67)
 TUNNEL = material('Dark terminal tunnel liner', '303438', .67)
 CLAMP = material('Tinned terminal cage', 'a7aeb1', .38, .77)
 DIN_TAB = material('Yellow DIN locking latch', 'd4bc34', .55)
-GRIP_GREEN = material('Green moulded grip', '288048', .52)
+GRIP_GREEN = material('Green moulded grip', '17713f', .46)
 GRIP_RED = material('Red isolator grip', 'ba322b', .53)
 
 
@@ -1893,8 +1893,9 @@ def module_shell(isolator):
     chamfer = d['shoulderChamfer']
     section = [
         (-half, 0), (-half, shoulder - chamfer), (-half + chamfer, shoulder),
-        (-nose_half, shoulder), (-nose_half, nose - .0022), (-nose_half + .0022, nose),
-        (nose_half - .0015, nose), (nose_half, nose - .003), (nose_half, shoulder),
+        (-nose_half, shoulder), (-nose_half, nose - .0047), (-nose_half + .0026, nose - .001),
+        (-nose_half + .0042, nose - .00065), (-.0008, nose - .00065),
+        (.0003, nose), (nose_half - .0015, nose), (nose_half, nose - .002), (nose_half, shoulder),
         (half - chamfer, shoulder), (half, shoulder - chamfer), (half, 0),
         (.0177, 0), (.0177, .0027), (-.0177, .0027), (-.0177, 0),
     ]
@@ -1929,6 +1930,10 @@ def module_shell(isolator):
             r = d['screwRadius'] + (.0005 if isolator else 0)
             screw_y = side * d['screwY']
             cutout(shell, round_tool((x, screw_y, shoulder - .0024), .014, r))
+            # The flared mouth leaves a ring of shaded plastic around the recessed head.
+            bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=r-.00012, radius2=r+.00065,
+                depth=.0023, location=xyz((x, screw_y, shoulder-.0009)), rotation=(pi/2, 0, 0))
+            cutout(shell, bpy.context.object)
             clamp_z = shoulder - d['clampBehindShoulder']
             throat = .0078 if isolator else .0061
             cutout(shell, block_tool((x, side * (half - .004), clamp_z), (throat, .017, .0066)))
@@ -1964,27 +1969,41 @@ def module_shell(isolator):
 
 
 def module_grip(isolator):
-    # Origin is the hinge axis. Rotation about local X lifts or drops the whole grip.
-    material = GRIP_RED if isolator else GRIP_GREEN
-    rod('Moulded switch cam', (-.0058, 0, 0), (.0058, 0, 0), .0055, DEVICE_PC, sides=20)
-    box('Reinforced toggle neck', (0, -.00035, .0061), (.0094, .0043, .0086), DEVICE_PC, .00145, segments=2)
-    box('Rounded grip rim', (0, -.00035, .0102), (.0148, .0045, .0036), DEVICE_PC, .0013, segments=2)
-    box('Coloured grip insert', (0, -.00035, .012), (.0132, .0031, .00105), material, .00047, segments=2)
-    for i in range(7):
-        box('Raised grip rib', ((i - 3) * .00174, -.00035, .01257),
-            (.00062, .00195, .00053), material, .00023, segments=1)
+    # The MAX9 product photo shows a drum flowing into a broad curved paddle, with
+    # the coloured thumb insert at its lip. Keep the hinge origin shared by both throws.
+    grip = GRIP_RED if isolator else GRIP_GREEN
+    rod('Rounded rocker drum', (-.0059, 0, 0), (.0059, 0, 0), .0068, DEVICE_PC, sides=40)
+    # Cross sections from pivot to fingertip: depth, centre height, half-height and half-width.
+    contour = []
+    for z, y, h, w in ((.002, .0003, .0043, .0054), (.005, .0001, .0036, .0058),
+                        (.008, -.00035, .0027, .0062), (.0098, -.00065, .00245, .0075),
+                        (.0114, -.00065, .00235, .00805), (.0122, -.0006, .00205, .00785)):
+        ring = round_rect(w*2, h*2, min(.00095,h/2))
+        contour.append([(rx, y+ry, z) for rx,ry in ring])
+    pressed_sheet('Curved moulded thumb paddle', contour, DEVICE_PC, cap=True)
+    box('Coloured grip insert', (0, -.0006, .01222), (.01465, .00305, .00054),
+        grip, .00025, segments=3)
+    # Two staggered rows of moulded chevrons break up the glossy green face at grazing angles.
+    for row in (-1, 1):
+        for i in range(5):
+            x = (i-2)*.00252 + row*.00035
+            y = -.0006 + row*.00067
+            for side in (-1, 1):
+                ridge = box('Paddle traction chevron', (x+side*.00042,y,.01251),
+                    (.00114,.00031,.00020), DEVICE_PC, .00009, segments=1)
+                ridge.rotation_euler.y = side * row * .66
 
 
 def test_plunger():
     r = DIN_PROFILE['testSize'] / 2000
     cap = round_tool((0, 0, 0), .0032, r)
-    finish(cap, 'Satin test plunger', DEVICE_PC)
+    finish(cap, 'Green test plunger', GRIP_GREEN)
     bevel(cap, .00032, 2)
-    box('Recessed T stem', (0, -.00013, .001625), (.00023, .0015, .000075), TUNNEL, .00002, segments=1)
-    box('Recessed T top', (0, .00062, .001625), (.00124, .00023, .000075), TUNNEL, .00002, segments=1)
+    box('Test pad stem', (0, -.00012, .001625), (.00035, .00165, .000075), DEVICE_PC, .00002, segments=1)
+    box('Test pad crossbar', (0, .00065, .001625), (.00146, .00032, .000075), DEVICE_PC, .00002, segments=1)
 
 
-def bake_contact_shading(parts, layer_name, radius=.19, strength=.66, bias=.002):
+def bake_contact_shading(parts, layer_name, radius=.19, strength=.66, bias=.002, flat_area=None):
     """Bake short-range visibility within a rigid assembly for the phone renderer."""
     points = []
     faces = []
@@ -2003,8 +2022,15 @@ def bake_contact_shading(parts, layer_name, radius=.19, strength=.66, bias=.002)
         mesh = part.data
         colors = mesh.color_attributes.new(name=layer_name, type='BYTE_COLOR', domain='POINT')
         mesh.color_attributes.active_color = colors
+        # A shared vertex on a broad flat face must not spread a screw-well shadow
+        # across the entire triangle. Those exposed planes receive light in the scene.
+        flat = ({i for p in mesh.polygons if p.area > flat_area for i in p.vertices}
+                if flat_area is not None else set())
         values = []
         for v in mesh.vertices:
+            if v.index in flat:
+                values.extend((1, 1, 1, 1))
+                continue
             normal = v.normal.normalized()
             tangent = normal.orthogonal().normalized()
             bitangent = normal.cross(tangent)
@@ -2052,6 +2078,9 @@ def export_asset(name, build, placement):
         merged.append(batch[0])
     if name == 'sofa':
         bake_contact_shading(merged, 'Upholstery contact')
+    if name in ('rcbo-body', 'isolator-body'):
+        bake_contact_shading(merged, 'Terminal well contact', radius=.009, strength=.88,
+                             bias=.00014, flat_area=.000009)
     if name == 'dishwasher':
         door = next(part for part in merged if part.name == 'dishwasher-door')
         bake_contact_shading([part for part in merged if part != door], 'Tub contact', .42, .85, .0005)
@@ -2063,7 +2092,8 @@ def export_asset(name, build, placement):
                                         'dining-table', 'dining-chair', 'coffee-table') else 'AUTO'
     compress_geometry = name in ('sofa', 'portfolio-tablet', 'portfolio-hardware', 'publications-shelf',
                                  'window-curtain', 'window-joinery', 'room-mouldings', 'kitchen-island',
-                                 'dining-table', 'dining-chair', 'coffee-table')
+                                 'dining-table', 'dining-chair', 'coffee-table', 'rcbo-body', 'isolator-body',
+                                 'rcbo-toggle', 'isolator-toggle', 'rcbo-test')
     bpy.ops.export_scene.gltf(filepath=str(OUTPUT / (name + '.glb')), export_format='GLB',
                               use_selection=True, export_vertex_color='ACTIVE',
                               export_meshopt_compression_enable=compress_geometry,

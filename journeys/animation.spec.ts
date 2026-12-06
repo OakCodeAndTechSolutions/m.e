@@ -8,6 +8,7 @@ const layouts = [
   { name: 'tablet', width: 768, height: 1024, dpr: 2 },
   { name: 'compact desktop', width: 1024, height: 768, dpr: 1 },
   { name: 'desktop', width: 1440, height: 900, dpr: 1 },
+  { name: 'compact portrait', width: 622, height: 678, dpr: 1.25 },
 ];
 
 async function setAppearance(page: Page, theme: 'light' | 'dark') {
@@ -90,6 +91,11 @@ for (const [index, layout] of layouts.entries()) {
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(baseURL!);
       await page.evaluate(() => document.fonts.ready);
+      for (const action of await page
+        .locator('#immersive-hero a[href="#selected-work"], #explore')
+        .all()) {
+        await expect(action).toBeInViewport({ ratio: 1 });
+      }
       await expect(page.locator('[data-house-journey]')).toHaveAttribute(
         'data-house-stop',
         'Switchboard'
@@ -175,6 +181,20 @@ for (const [index, layout] of layouts.entries()) {
       await expect(
         page.getByRole('article', { name: 'Electrician Management App', exact: true })
       ).toHaveAttribute('data-pin', 'false');
+      for (const chapter of await page.locator('#selected-work [data-pin]').all()) {
+        const imageFits = await chapter.evaluate((article) => {
+          const image = article.querySelector('img')!;
+          const artboard = article.querySelector('a > div')!;
+          const picture = image.getBoundingClientRect();
+          const bounds = artboard.getBoundingClientRect();
+          return (
+            picture.height > 0 &&
+            picture.top >= bounds.top - 1 &&
+            picture.bottom <= bounds.bottom + 1
+          );
+        });
+        expect(imageFits, 'The static project image is visible from top to bottom').toBe(true);
+      }
       await expect(page.getByRole('link', { name: /Explore the house from the/ })).toHaveCount(0);
       const fallback = page.locator('#switchboard-view img');
       await fallback.evaluate((node) => (node as HTMLImageElement).decode());
@@ -246,9 +266,9 @@ test('the switchboard opens within the camera journey, holds a clear view and re
     return a.reduce((sum, value, index) => sum + Math.abs(value - b[index]), 0) / a.length;
   }
 
-  await scrollBoard(0.03);
+  await scrollBoard(0);
   const closed = await frame();
-  await scrollBoard(0.48);
+  await scrollBoard(0.3);
   await expect
     .poll(() => video.evaluate((node) => (node as HTMLVideoElement).currentTime))
     .toBeGreaterThan(closed.time + 0.1);
@@ -257,30 +277,41 @@ test('the switchboard opens within the camera journey, holds a clear view and re
     difference(closed.pixels, open.pixels),
     'The rendered door and cover should visibly open'
   ).toBeGreaterThan(1);
-  await scrollBoard(0.72);
+  await scrollBoard(0.62);
   await expect
     .poll(() => video.evaluate((node) => (node as HTMLVideoElement).currentTime))
     .toBeGreaterThan(open.time + 0.1);
+  const detail = await frame();
+  expect(
+    difference(open.pixels, detail.pixels),
+    'Scroll moves closer to the open RCBO row'
+  ).toBeGreaterThan(2);
+  await scrollBoard(0.8);
+  await expect
+    .poll(() => video.evaluate((node) => (node as HTMLVideoElement).currentTime))
+    .toBeGreaterThan(detail.time + 0.1);
   const held = await frame();
   expect(
-    difference(open.pixels, held.pixels),
+    difference(detail.pixels, held.pixels),
     'The open board should remain still for inspection'
   ).toBeLessThan(2);
-  await scrollBoard(0.03);
+  await scrollBoard(0);
   await expect
     .poll(() => video.evaluate((node) => (node as HTMLVideoElement).currentTime))
     .toBeLessThan(closed.time + 0.1);
-  const reversed = await frame();
-  expect(
-    difference(closed.pixels, reversed.pixels),
-    'Scrolling back should return to the same closed view'
-  ).toBeLessThan(2);
+  // A paused WebKit decoder can report seeked before it presents the frame to canvas.
+  await expect
+    .poll(async () => difference(closed.pixels, (await frame()).pixels), {
+      message: 'Scrolling back should present the same closed view',
+    })
+    .toBeLessThan(2);
   expect(await video.evaluate((node) => (node as HTMLVideoElement).paused)).toBe(true);
 });
 
 test('rotation, resizing and preference changes keep the camera and layout usable', async ({
   page,
 }) => {
+  test.setTimeout(60000);
   await page.goto('/');
   await page.getByRole('link', { name: 'View selected work', exact: true }).click();
   for (const viewport of [
@@ -298,8 +329,16 @@ test('rotation, resizing and preference changes keep the camera and layout usabl
       .getByRole('article', { name: 'Perri Electrics', exact: true })
       .getByRole('heading')
       .scrollIntoViewIfNeeded();
+    const aspect = viewport.width / viewport.height;
+    const framing = aspect <= 0.75 ? '-mobile' : aspect <= 1.4 ? '-square' : '';
+    await expect(page.locator('video')).toHaveAttribute(
+      'src',
+      new RegExp('/house-route' + framing + '\\.mp4\\?')
+    );
     try {
-      await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-mode', 'scrub');
+      await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-mode', 'scrub', {
+        timeout: 12000,
+      });
     } catch (error) {
       console.log(
         'Camera media state after rotation:',
@@ -327,8 +366,32 @@ test('rotation, resizing and preference changes keep the camera and layout usabl
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('video')).not.toHaveAttribute('src');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-mode', 'scrub');
+  await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-mode', 'scrub', {
+    timeout: 12000,
+  });
   await expect(page.getByRole('link', { name: 'Get a quote', exact: true })).toBeVisible();
+});
+
+test('a failed native decoder retries once at the current scroll position', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'View selected work', exact: true }).click();
+  const layer = page.locator('[data-house-mode]');
+  const video = layer.locator('video');
+  await expect(layer).toHaveAttribute('data-house-mode', 'scrub');
+  async function reportDecodeError() {
+    await video.evaluate((node) => {
+      node.dataset.failedPlayer = 'true';
+      Object.defineProperty(node, 'error', { value: { code: MediaError.MEDIA_ERR_DECODE } });
+      node.dispatchEvent(new Event('error'));
+    });
+  }
+  await reportDecodeError();
+  await expect(video).not.toHaveAttribute('data-failed-player');
+  await expect(layer).toHaveAttribute('data-house-mode', 'scrub', { timeout: 12000 });
+  expect(await video.evaluate((node) => (node as HTMLVideoElement).currentTime)).toBeGreaterThan(1);
+  await reportDecodeError();
+  await expect(layer).toHaveAttribute('data-house-failed', 'true');
+  await expect(page.locator('#switchboard-view img')).toBeVisible();
 });
 
 test('system appearance and forced colours retain readable navigation', async ({ page }) => {

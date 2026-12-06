@@ -19,6 +19,7 @@ export function ProjectStage({
     if (!section || !surface) return;
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
     const header = document.querySelector('body header');
+    const caption = surface.querySelector<HTMLElement>('[data-project-caption]');
     const supportsScroll = CSS.supports('animation-timeline: view()');
 
     function fit() {
@@ -30,10 +31,11 @@ export function ProjectStage({
       const available = (viewport?.clientHeight || window.innerHeight) - top - 16;
       section.style.setProperty('--stage-top', `${top}px`);
       section.style.setProperty('--stage-space', `${available}px`);
-      const caption = surface.querySelector<HTMLElement>('[data-project-caption]');
-      const art = available - (caption?.offsetHeight ?? 250);
-      const fits = art >= Math.min(220, available * 0.34);
-      section.style.setProperty('--stage-art', `${Math.max(180, art)}px`);
+      const scene = caption?.parentElement;
+      const gap = scene ? parseFloat(getComputedStyle(scene).rowGap) || 0 : 0;
+      const art = available - (caption?.offsetHeight ?? 250) - gap;
+      const fits = art >= Math.max(180, Math.min(220, available * 0.34));
+      section.style.setProperty('--stage-art', `${Math.max(0, art)}px`);
       // Pin only a complete, readable scene. Enlarged text and short screens use normal flow.
       const pin = String(supportsScroll && motion.matches && fits);
       if (section.dataset.pin !== pin) section.dataset.pin = pin;
@@ -41,6 +43,7 @@ export function ProjectStage({
 
     const observer = new ResizeObserver(fit);
     observer.observe(surface);
+    if (caption) observer.observe(caption);
     if (header) observer.observe(header);
     window.addEventListener('resize', fit);
     motion.addEventListener('change', fit);

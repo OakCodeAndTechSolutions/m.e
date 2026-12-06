@@ -1,21 +1,13 @@
 'use client';
 
 import { useRef, useState, type CSSProperties } from 'react';
-import Image from 'next/image';
+import { preload } from 'react-dom';
 import { ArrowUpRight, ChevronLeft, ChevronRight, MoveHorizontal } from 'lucide-react';
 import { RoomLaunchLink } from '@/components/ui/room-launch-link';
 import type { PortfolioStopId } from '@/lib/portfolio-tour';
 import styles from './room-panorama.module.css';
 
-// Square 90-degree camera views captured at one point in the portfolio's wired home.
-const faces = [
-  ['north', 'rotateY(0deg)'],
-  ['east', 'rotateY(-90deg)'],
-  ['south', 'rotateY(180deg)'],
-  ['west', 'rotateY(90deg)'],
-  ['up', 'rotateX(-90deg)'],
-  ['down', 'rotateX(90deg)'],
-];
+const roomPan = '/images/room-panorama/room-pan.webp';
 const corners: ReadonlyArray<{ name: string; yaw: number; stop?: PortfolioStopId }> = [
   { name: 'Switchboard', yaw: -54, stop: 'wired-home' },
   { name: 'Kitchen', yaw: 20 },
@@ -29,6 +21,7 @@ const control =
   'inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white';
 
 export function RoomPanorama() {
+  preload(roomPan, { as: 'image', fetchPriority: 'high' });
   const camera = useRef<HTMLDivElement>(null);
   const yaw = useRef(openingYaw);
   const drag = useRef<{ id: number; x: number; yaw: number } | null>(null);
@@ -39,7 +32,7 @@ export function RoomPanorama() {
     const element = camera.current;
     if (!element) return;
     element.dataset.snap = String(snap);
-    element.style.setProperty('--yaw', `${degrees}deg`);
+    element.style.setProperty('--turns', String(degrees / 360));
     const distance = (angle: number) => Math.abs(clockwise(angle - degrees + 180) - 180);
     const nearest = corners.reduce((a, b) => (distance(a.yaw) <= distance(b.yaw) ? a : b));
     setCorner(distance(nearest.yaw) < 34 ? nearest : undefined);
@@ -97,26 +90,10 @@ export function RoomPanorama() {
         <div
           ref={camera}
           className={styles.camera}
-          style={{ '--yaw': `${openingYaw}deg` } as CSSProperties}
+          style={{ '--turns': openingYaw / 360 } as CSSProperties}
           aria-hidden
         >
-          <div className={styles.scrollTurn}>
-            {faces.map(([face, rotation]) => (
-              <Image
-                key={face}
-                src={`/images/room-panorama/${face}.webp`}
-                alt=""
-                width={1152}
-                height={1152}
-                unoptimized
-                loading="eager"
-                fetchPriority={face === 'west' || face === 'north' ? 'high' : 'low'}
-                draggable={false}
-                className={styles.face}
-                style={{ transform: `${rotation} translateZ(-512px)` }}
-              />
-            ))}
-          </div>
+          <div className={styles.scrollTurn} style={{ backgroundImage: `url(${roomPan})` }} />
         </div>
       </div>
       <div aria-hidden className={styles.roomShade} />

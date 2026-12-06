@@ -1,6 +1,24 @@
 import type { PortfolioStopId } from './portfolio-tour';
 
 type Point = readonly [number, number, number];
+export type HouseFraming = 'landscape' | 'square' | 'portrait';
+export const HOUSE_ROUTE_FPS = 24;
+
+/** Seek inside the frame so forward and reverse scrubbing select the same picture. */
+export function houseFrameTime(progress: number, duration: number) {
+  if (!Number.isFinite(duration) || duration <= 0) return 0;
+  const lastFrame = Math.max(0, Math.round(duration * HOUSE_ROUTE_FPS) - 1);
+  const frame = Math.round(Math.min(1, Math.max(0, progress)) * lastFrame);
+  return Math.min(duration, (frame + 0.5) / HOUSE_ROUTE_FPS);
+}
+
+// The camera settles on the populated end of the rail after the escutcheon clears.
+const breakerDetail = {
+  position: [0.361, 1.591, 5.478],
+  target: [0.014, 1.504, 5.384],
+  fov: { landscape: 23, square: 29, portrait: 44 },
+  boardOpen: 1,
+} as const;
 
 // Camera positions use the existing room's metre-based layout and exhibit locations.
 // The same route drives the baked footage and the homepage's scroll chapters.
@@ -11,7 +29,7 @@ export const houseScrollStops: ReadonlyArray<{
   sectionProgress?: number;
   project?: boolean;
   boardOpen?: number;
-  fov?: number;
+  fov?: Record<HouseFraming, number>;
   position: Point;
   target: Point;
 }> = [
@@ -28,29 +46,33 @@ export const houseScrollStops: ReadonlyArray<{
     location: 'Switchboard',
     position: [0.63, 1.5, 5.48],
     target: [0.015, 1.53, 5.35],
-    fov: 46,
+    fov: { landscape: 46, square: 55, portrait: 65 },
   },
   {
     selector: '#switchboard-view',
-    sectionProgress: 0.38,
+    sectionProgress: 0.3,
     location: 'Inside the switchboard',
-    position: [0.63, 1.5, 5.48],
-    target: [0.015, 1.53, 5.35],
-    fov: 46,
+    position: [0.61, 1.53, 5.45],
+    target: [0.015, 1.517, 5.35],
+    fov: { landscape: 41, square: 43, portrait: 62 },
     boardOpen: 1,
+  },
+  {
+    selector: '#switchboard-view',
+    sectionProgress: 0.6,
+    location: 'Inside the switchboard',
+    ...breakerDetail,
   },
   {
     selector: '#switchboard-view',
     sectionProgress: 0.82,
     location: 'Inside the switchboard',
-    position: [0.63, 1.5, 5.48],
-    target: [0.015, 1.53, 5.35],
-    fov: 46,
-    boardOpen: 1,
+    ...breakerDetail,
   },
   {
     selector: '#selected-work',
     location: 'Kitchen',
+    boardOpen: 1,
     position: [1.2, 1.46, 3.5],
     target: [3.3, 1.1, 0.4],
   },
@@ -121,7 +143,7 @@ export function houseProgressAtScroll(scroll: number, anchors: readonly number[]
   return 1;
 }
 
-export function sampleHouseRoute(progress: number) {
+export function sampleHouseRoute(progress: number, framing: HouseFraming = 'landscape') {
   const scaled = Math.max(0, Math.min(1, progress)) * (houseScrollStops.length - 1);
   const segment = Math.min(houseScrollStops.length - 2, Math.floor(scaled));
   const t = scaled - segment;
@@ -167,7 +189,9 @@ export function sampleHouseRoute(progress: number) {
     position[1] + Math.sin(pitch),
     position[2] + Math.cos(yaw) * Math.cos(pitch),
   ];
-  const fov = (points[1].fov ?? 68) + ((points[2].fov ?? 68) - (points[1].fov ?? 68)) * eased;
+  const startFov = points[1].fov?.[framing] ?? 68;
+  const endFov = points[2].fov?.[framing] ?? 68;
+  const fov = startFov + (endFov - startFov) * eased;
   const boardOpen =
     (points[1].boardOpen ?? 0) + ((points[2].boardOpen ?? 0) - (points[1].boardOpen ?? 0)) * eased;
   return { position, target, fov, boardOpen };

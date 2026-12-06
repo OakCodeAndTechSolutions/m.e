@@ -11,18 +11,18 @@ export function useSwitchboardMaterials() {
   ]);
   return useMemo(() => {
     const enclosure = new MeshStandardMaterial({
-      color: '#e8e6e1',
-      roughness: 0.46,
+      color: '#dce0df',
+      roughness: 0.42,
       normalMap: resinNormal,
       normalScale: new Vector2(0.12, 0.12),
     });
     const enclosureInner = new MeshStandardMaterial({
-      color: '#d8d5cf',
-      // Stands in for light bounced inside the box; the downward-facing top was near black.
-      emissive: '#d8d5cf',
-      emissiveIntensity: 0.28,
-      roughness: 0.68,
-      metalness: 0.02,
+      color: '#c7cdcb',
+      // A little bounce inside the steel return keeps its downward face visible at dusk.
+      emissive: '#b6c2c6',
+      emissiveIntensity: 0.055,
+      roughness: 0.53,
+      metalness: 0.12,
     });
     const plasticGrey = new MeshStandardMaterial({
       color: '#d4d4d8',
@@ -55,6 +55,12 @@ export function useSwitchboardMaterials() {
       roughness: 1,
       roughnessMap: brushedRoughness,
       metalness: 0.96,
+    });
+    const chassis = new MeshStandardMaterial({
+      color: '#a6afaf',
+      roughness: 0.85,
+      roughnessMap: brushedRoughness,
+      metalness: 0.7,
     });
     const brass = new MeshStandardMaterial({
       color: '#cfb078',
@@ -118,6 +124,7 @@ export function useSwitchboardMaterials() {
       copper,
       plasticYellow,
       dinRail,
+      chassis,
       brass,
       brassChannel,
       screw,

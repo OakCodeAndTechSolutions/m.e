@@ -8,7 +8,7 @@ import styles from './selected-work.module.css';
 export default function SelectedWork() {
   return (
     <section id="selected-work" aria-labelledby="selected-work-heading" className={styles.work}>
-      <div className={`container ${styles.workIntro}`}>
+      <div className={styles.workIntro}>
         <header className={styles.header}>
           <h2 id="selected-work-heading">Selected work</h2>
           <div className={styles.navigation}>

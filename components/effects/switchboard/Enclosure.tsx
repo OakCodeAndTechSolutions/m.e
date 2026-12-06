@@ -163,23 +163,29 @@ export function Enclosure({ materials }: Props) {
       <mesh geometry={frame} castShadow receiveShadow material={materials.enclosure} />
 
       {/* Galvanised chassis plate and the two brackets that stand the rail off it. */}
-      <mesh position={[0, BOARD.railY + 0.25, back + WALL + 0.012]} receiveShadow>
+      <mesh
+        position={[0, BOARD.railY + 0.25, back + WALL + 0.012]}
+        receiveShadow
+        material={materials.chassis}
+      >
         <boxGeometry args={[w - 0.24, h * 0.62, 1.4 * MM]} />
-        <meshStandardMaterial color="#b9bdc1" roughness={0.42} metalness={0.75} />
       </mesh>
       {[-1, 1].map((side) => {
         const z0 = back + WALL + 0.02;
         const z1 = BOARD.railZ - 0.04;
         return (
           <group key={`br${side}`} position={[side * bracketX, BOARD.railY, (z0 + z1) / 2]}>
-            <mesh receiveShadow>
+            <mesh receiveShadow material={materials.chassis}>
               <boxGeometry args={[0.16, 0.42, z1 - z0]} />
-              <meshStandardMaterial color="#b9bdc1" roughness={0.42} metalness={0.75} />
             </mesh>
             {[-1, 1].map((flange) => (
-              <mesh key={flange} position={[side * 0.07, flange * 0.19, 0]} receiveShadow>
+              <mesh
+                key={flange}
+                position={[side * 0.07, flange * 0.19, 0]}
+                receiveShadow
+                material={materials.chassis}
+              >
                 <boxGeometry args={[0.02, 0.04, z1 - z0 + 0.002]} />
-                <meshStandardMaterial color="#a8acb1" roughness={0.45} metalness={0.75} />
               </mesh>
             ))}
           </group>

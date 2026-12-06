@@ -1,10 +1,7 @@
-.opening {
-  isolation: isolate;
-}
 .hero {
   position: relative;
   isolation: isolate;
-  min-height: max(48rem, calc(100svh - 3.5rem));
+  min-height: calc(100svh - 3.5rem - 1px - env(safe-area-inset-top));
   overflow: clip;
   view-timeline: --opening block;
 }
@@ -14,8 +11,8 @@
   display: flex;
   flex-direction: column;
   min-height: inherit;
-  padding-top: 1.5rem;
-  padding-bottom: 2.5rem;
+  padding-top: clamp(1rem, 3svh, 1.5rem);
+  padding-bottom: clamp(1.5rem, 4svh, 2.5rem);
   pointer-events: none;
 }
 .heroContent a {
@@ -35,7 +32,7 @@
 .headline {
   margin-top: auto;
   margin-bottom: 1.5rem;
-  padding-top: 16rem;
+  padding-top: clamp(5rem, 18svh, 12rem);
   font-family: var(--font-display), sans-serif;
   font-weight: 600;
   font-size: clamp(3.25rem, 14.3vw, 7rem);
@@ -66,13 +63,6 @@
   flex-wrap: wrap;
   gap: 0.625rem;
 }
-.primaryAction svg {
-  transition: transform 180ms ease-out;
-}
-.primaryAction:hover svg,
-.primaryAction:focus-visible svg {
-  transform: translateY(3px);
-}
 .stage {
   position: absolute;
   inset: 0 0 auto;
@@ -80,13 +70,12 @@
   overflow: hidden;
   container-type: size;
   background: hsl(var(--surface-1));
-  transform-origin: 65% 45%;
 }
 .view {
-  --focal: max(43cqw, 51cqh);
+  --pan-width: max(330cqw, 315cqh);
+  --pan-travel: 0px;
   position: absolute;
   inset: 0;
-  perspective: var(--focal);
   cursor: grab;
   touch-action: pan-y;
 }
@@ -95,24 +84,15 @@
 }
 .camera {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform-style: preserve-3d;
-  transform: translateZ(var(--focal)) rotateY(var(--yaw));
-}
-.face {
-  position: absolute;
-  width: 1025px;
-  height: 1025px;
-  max-width: none;
-  left: -512.5px;
-  top: -512.5px;
+  inset: 0;
   pointer-events: none;
-  user-select: none;
-  backface-visibility: hidden;
 }
 .scrollTurn {
-  transform-style: preserve-3d;
+  position: absolute;
+  inset: 0 calc(-1 * var(--pan-travel)) 0 0;
+  background-repeat: repeat-x;
+  background-position: calc(50% - var(--pan-travel) * 0.5 - var(--pan-width) * var(--turns)) center;
+  background-size: var(--pan-width) auto;
 }
 .roomShade {
   position: absolute;
@@ -135,18 +115,18 @@
   overflow-wrap: anywhere;
 }
 @media (min-width: 640px) {
+  .hero {
+    min-height: calc(100svh - 4rem - 1px - env(safe-area-inset-top));
+  }
   .heroContent {
     padding-top: 2rem;
     padding-bottom: 2rem;
   }
   .headline {
-    font-size: clamp(6rem, 12.5vw, 12rem);
+    font-size: clamp(4rem, min(12.5vw, 14svh), 12rem);
   }
 }
 @media (min-width: 1024px) {
-  .hero {
-    min-height: max(45rem, calc(100svh - 4rem));
-  }
   .heroContent {
     padding-top: 2.5rem;
     padding-bottom: 2.5rem;
@@ -170,9 +150,6 @@
     width: 100%;
     height: 100%;
   }
-  .view {
-    --focal: max(46cqw, 58cqh);
-  }
   .roomShade {
     background:
       linear-gradient(to top, hsl(var(--background)) 2%, transparent 65%),
@@ -188,9 +165,42 @@
     right: max(2rem, calc((100vw - 1280px) / 2));
   }
 }
+@media (min-width: 36em) and (max-height: 32em) {
+  .heroContent {
+    padding-block: 0.875rem 1.25rem;
+  }
+  .headline {
+    padding-top: 1.25rem;
+    margin-block: auto 0.875rem;
+    font-size: clamp(3.1rem, 12svh, 4.5rem);
+  }
+  .qualification {
+    margin-bottom: 0.25rem;
+  }
+  .heroDetails {
+    flex-direction: row;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .heroActions {
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .panoramaControls {
+    top: 0.75rem;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .camera[data-snap='true'] {
-    transition: transform 500ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  .primaryAction svg {
+    transition: transform 180ms ease-out;
+  }
+  .primaryAction:hover svg,
+  .primaryAction:focus-visible svg {
+    transform: translateY(3px);
+  }
+  .camera[data-snap='true'] .scrollTurn {
+    transition: background-position-x 500ms cubic-bezier(0.2, 0.75, 0.2, 1);
   }
   .headlineLine {
     animation: arrive 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -225,6 +235,9 @@
       animation: turn-toward-kitchen linear both;
       animation-timeline: scroll(root);
       animation-range: 0px 100svh;
+    }
+    .view {
+      --pan-travel: calc(var(--pan-width) * 0.15);
     }
   }
 }
@@ -262,9 +275,9 @@
 }
 @keyframes turn-toward-kitchen {
   from {
-    transform: rotateY(0deg);
+    transform: translateX(0);
   }
   to {
-    transform: rotateY(54deg);
+    transform: translateX(calc(-1 * var(--pan-travel)));
   }
 }

@@ -3,12 +3,19 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { RoomLaunchLink } from '@/components/ui/room-launch-link';
-import { houseProgressAtScroll, houseScrollStops } from '@/lib/house-scroll-route';
+import {
+  HOUSE_ROUTE_FPS,
+  houseFrameTime,
+  houseProgressAtScroll,
+  houseScrollStops,
+} from '@/lib/house-scroll-route';
 import styles from './immersive-journey.module.css';
 
 export function HouseScrollBackdrop() {
   const video = useRef<HTMLVideoElement>(null);
   const layer = useRef<HTMLDivElement>(null);
+  const retriedSource = useRef('');
+  const [decoder, setDecoder] = useState(0);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [poster, setPoster] = useState('/images/room-panorama/house-route-poster.webp');
@@ -23,17 +30,22 @@ export function HouseScrollBackdrop() {
     const portrait = window.matchMedia('(max-aspect-ratio: 3/4)');
     const compact = window.matchMedia('(max-aspect-ratio: 7/5)');
     let anchors: number[] = [];
-    let projectRanges: Array<{ start: number; end: number }> = [];
+    let projectRanges: Array<{ start: number; end: number; stopIndex: number }> = [];
     let frame = 0;
     let sourceFrame = 0;
     let disposed = false;
     let warmed = false;
-    let previousLocation: number | null = null;
+    let previousLocation: number | null | undefined;
     let desiredTime = 0;
+    let requestedTime = -1;
+    let seekAttempts = 0;
+    let waitingForSeek = false;
+    let seekTimeout = 0;
     let viewportHeight = surface.clientHeight || window.innerHeight;
     let boardRange = { start: 0, end: 0 };
     let currentSource = '';
     let shown = false;
+    let unavailable = false;
 
     function measure() {
       viewportHeight = surface!.clientHeight || window.innerHeight;
@@ -56,19 +68,19 @@ export function HouseScrollBackdrop() {
               : 0;
         return Math.max(0, rect.top + window.scrollY - top + arrival);
       });
-      projectRanges = houseScrollStops
-        .filter((stop) => stop.project)
-        .flatMap((stop) => {
-          const element = journey!.querySelector<HTMLElement>(stop.selector);
-          if (element?.dataset.pin !== 'true' || motion.matches) return [];
-          const rect = element.getBoundingClientRect();
-          return [
-            {
-              start: rect.top + window.scrollY - top,
-              end: rect.bottom + window.scrollY - viewportHeight + 16,
-            },
-          ];
-        });
+      projectRanges = houseScrollStops.flatMap((stop, stopIndex) => {
+        if (!stop.project) return [];
+        const element = journey!.querySelector<HTMLElement>(stop.selector);
+        if (element?.dataset.pin !== 'true' || motion.matches) return [];
+        const rect = element.getBoundingClientRect();
+        return [
+          {
+            stopIndex,
+            start: rect.top + window.scrollY - top,
+            end: rect.bottom + window.scrollY - viewportHeight + 16,
+          },
+        ];
+      });
       wake();
     }
     function warm() {
@@ -77,12 +89,12 @@ export function HouseScrollBackdrop() {
       changeSource();
     }
     function changeSource() {
-      if (!warmed || motion.matches) return;
+      if (disposed || !warmed || motion.matches) return;
       const next = portrait.matches
-        ? '/videos/house-route-mobile.mp4?v=4'
+        ? '/videos/house-route-mobile.mp4?v=5'
         : compact.matches
-          ? '/videos/house-route-square.mp4?v=4'
-          : '/videos/house-route.mp4?v=4';
+          ? '/videos/house-route-square.mp4?v=5'
+          : '/videos/house-route.mp4?v=5';
       if (currentSource === next) return;
       if (media!.readyState >= 2) {
         try {
@@ -99,40 +111,113 @@ export function HouseScrollBackdrop() {
         }
       }
       shown = false;
+      unavailable = false;
       setReady(false);
       setFailed(false);
+      if (currentSource) {
+        // WebKit's hardware decoder can reject a new aspect ratio while the old
+        // player is completing a seek. Keep the poster and mount a fresh player.
+        disposed = true;
+        retriedSource.current = '';
+        setDecoder((previous) => previous + 1);
+        return;
+      }
       currentSource = next;
-      releaseMedia();
-      // Release the old decoder before attaching a different aspect ratio. Replacing
-      // a source during a pending seek can leave WebKit's decoder in an error state.
       sourceFrame = requestAnimationFrame(() => {
         sourceFrame = 0;
         if (disposed || motion.matches || currentSource !== next) return;
         media!.preload = 'auto';
         media!.src = next;
-        media!.load();
         wake();
       });
       wake();
     }
     function releaseMedia() {
+      window.clearTimeout(seekTimeout);
       cancelAnimationFrame(sourceFrame);
       sourceFrame = 0;
+      requestedTime = -1;
+      seekAttempts = 0;
+      waitingForSeek = false;
+      if (!media!.hasAttribute('src')) return;
       media!.pause();
       media!.removeAttribute('src');
       media!.preload = 'none';
       media!.load();
     }
+    function recoverDecoder() {
+      if (disposed || motion.matches || !currentSource) return;
+      setReady(false);
+      if (retriedSource.current === currentSource) {
+        unavailable = true;
+        setFailed(true);
+        return;
+      }
+      retriedSource.current = currentSource;
+      disposed = true;
+      setDecoder((previous) => previous + 1);
+    }
+    function onMediaError() {
+      if (disposed || !media!.error || !media!.hasAttribute('src')) return;
+      if (media!.error.code === MediaError.MEDIA_ERR_DECODE) {
+        recoverDecoder();
+        return;
+      }
+      unavailable = true;
+      setReady(false);
+      setFailed(true);
+    }
+    function checkPendingSeek() {
+      if (disposed || !waitingForSeek) return;
+      if (!media!.seeking) {
+        onSeeked();
+        return;
+      }
+      // Allow slow connections to finish downloading the requested frame.
+      const buffered = media!.buffered;
+      for (let i = 0; !document.hidden && i < buffered.length; i++) {
+        if (buffered.start(i) <= requestedTime && requestedTime <= buffered.end(i)) {
+          recoverDecoder();
+          return;
+        }
+      }
+      seekTimeout = window.setTimeout(checkPendingSeek, 3000);
+    }
     function seek() {
       if (
         motion.matches ||
         media!.readyState < 2 ||
+        waitingForSeek ||
         media!.seeking ||
         !Number.isFinite(media!.duration)
       )
         return;
       if (!media!.currentSrc.endsWith(currentSource)) return;
-      if (Math.abs(media!.currentTime - desiredTime) > 0.025) media!.currentTime = desiredTime;
+      const distance = Math.abs(media!.currentTime - desiredTime);
+      if (requestedTime === desiredTime) {
+        // A cold native player may acknowledge a seek while still at time zero.
+        // Retry a missed jump, while accepting ordinary decoder rounding.
+        if (distance <= 2 / HOUSE_ROUTE_FPS) return;
+        if (seekAttempts >= 3) {
+          recoverDecoder();
+          return;
+        }
+      } else {
+        seekAttempts = 0;
+      }
+      requestedTime = desiredTime;
+      if (distance > 0.5 / HOUSE_ROUTE_FPS) {
+        seekAttempts++;
+        waitingForSeek = true;
+        media!.currentTime = desiredTime;
+        // Some native players drop seeked when the viewport changes mid-decode.
+        seekTimeout = window.setTimeout(checkPendingSeek, 3000);
+      }
+    }
+    function onSeeked() {
+      window.clearTimeout(seekTimeout);
+      waitingForSeek = false;
+      wake();
     }
     function update() {
       frame = 0;
@@ -147,11 +232,12 @@ export function HouseScrollBackdrop() {
         houseScrollStops.length - 1,
         Math.round(progress * (houseScrollStops.length - 1))
       );
-      const current =
-        !motion.matches &&
-        projectRanges.some(({ start, end }) => window.scrollY >= start && window.scrollY <= end)
-          ? stop
-          : null;
+      // A project link belongs to the pinned article, including while the camera
+      // is travelling between waypoints on either side of it.
+      const current = motion.matches
+        ? null
+        : (projectRanges.find(({ start, end }) => window.scrollY >= start && window.scrollY <= end)
+            ?.stopIndex ?? null);
       if (current !== previousLocation) {
         previousLocation = current;
         setLocation(current);
@@ -185,15 +271,17 @@ export function HouseScrollBackdrop() {
         journey!.dataset.boardView = String(boardActive);
       if (!motion.matches) {
         warm();
-        desiredTime =
-          progress * Math.max(0, (Number.isFinite(media!.duration) ? media!.duration : 0) - 0.045);
+        if (unavailable) return;
+        desiredTime = houseFrameTime(progress, media!.duration);
         seek();
         if (
           !shown &&
           media!.currentSrc.endsWith(currentSource) &&
           media!.readyState >= 2 &&
+          !waitingForSeek &&
           !media!.seeking &&
-          Math.abs(media!.currentTime - desiredTime) < 0.06
+          requestedTime === desiredTime &&
+          Math.abs(media!.currentTime - desiredTime) <= 2 / HOUSE_ROUTE_FPS
         ) {
           shown = true;
           setReady(true);
@@ -208,6 +296,7 @@ export function HouseScrollBackdrop() {
         warmed = false;
         shown = false;
         currentSource = '';
+        retriedSource.current = '';
         releaseMedia();
         setReady(false);
       }
@@ -221,7 +310,9 @@ export function HouseScrollBackdrop() {
     window.addEventListener('resize', measure);
     document.addEventListener('visibilitychange', wake);
     media.addEventListener('loadeddata', wake);
-    media.addEventListener('seeked', wake);
+    media.addEventListener('error', onMediaError);
+    media.addEventListener('timeupdate', wake);
+    media.addEventListener('seeked', onSeeked);
     motion.addEventListener('change', onMotion);
     portrait.addEventListener('change', changeSource);
     compact.addEventListener('change', changeSource);
@@ -235,13 +326,15 @@ export function HouseScrollBackdrop() {
       window.removeEventListener('resize', measure);
       document.removeEventListener('visibilitychange', wake);
       media.removeEventListener('loadeddata', wake);
-      media.removeEventListener('seeked', wake);
+      media.removeEventListener('error', onMediaError);
+      media.removeEventListener('timeupdate', wake);
+      media.removeEventListener('seeked', onSeeked);
       motion.removeEventListener('change', onMotion);
       portrait.removeEventListener('change', changeSource);
       compact.removeEventListener('change', changeSource);
       releaseMedia();
     };
-  }, []);
+  }, [decoder]);
 
   const stop = location === null ? null : houseScrollStops[location];
   return (
@@ -255,6 +348,7 @@ export function HouseScrollBackdrop() {
         >
           <Image src={poster} alt="" fill unoptimized className={styles.housePoster} />
           <video
+            key={decoder}
             ref={video}
             preload="none"
             muted
@@ -263,11 +357,6 @@ export function HouseScrollBackdrop() {
             aria-hidden
             className={styles.houseVideo}
             data-ready={ready}
-            onError={(event) => {
-              if (!event.currentTarget.error || !event.currentTarget.getAttribute('src')) return;
-              setReady(false);
-              setFailed(true);
-            }}
           />
         </div>
       </div>

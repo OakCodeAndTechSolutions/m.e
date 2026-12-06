@@ -11,12 +11,17 @@ import { GameInputProvider } from '@/components/effects/switchboard/learning-roo
 import { LearningScene } from '@/components/effects/switchboard/learning-room/LearningScene';
 import { DiningFurnishings } from '@/components/effects/switchboard/learning-room/FinishedInterior';
 import { RoomPortfolioObjects } from '@/components/effects/switchboard/learning-room/RoomPortfolio';
-import { sampleHouseRoute } from '@/lib/house-scroll-route';
+import {
+  HOUSE_ROUTE_FPS,
+  houseScrollStops,
+  sampleHouseRoute,
+  type HouseFraming,
+} from '@/lib/house-scroll-route';
 import { BOARD } from '@/components/effects/switchboard/circuit-data';
 
 const noop = () => {};
 type CaptureApi = {
-  render: (progress: number, format?: boolean | 'square') => string;
+  render: (progress: number, format?: HouseFraming) => string;
   board: (portrait: boolean) => string;
   openBoard: () => void;
   removeCover: () => void;
@@ -42,7 +47,7 @@ function CaptureBridge({ apiRef }: { apiRef: React.RefObject<CaptureApi | null> 
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
       gl.render(scene, camera);
-      return gl.domElement.toDataURL('image/jpeg', 0.91);
+      return gl.domElement.toDataURL('image/jpeg', 0.96);
     }
     apiRef.current = {
       prepare: async () => {
@@ -51,18 +56,21 @@ function CaptureBridge({ apiRef }: { apiRef: React.RefObject<CaptureApi | null> 
       },
       openBoard: requestCoverOpen,
       removeCover: toggleEscutcheon,
-      board: (portrait) =>
-        draw(
-          [0.63, 1.5, 5.48],
-          [0.015, 1.5, 5.35],
-          portrait ? 50 : 42,
+      board: (portrait) => {
+        // The static alternative shows the complete open board, including the wiring.
+        const pose = sampleHouseRoute(2 / (houseScrollStops.length - 1));
+        return draw(
+          pose.position,
+          pose.target,
+          portrait ? 52 : 39,
           portrait ? 1000 : 1600,
           portrait ? 1400 : 1000
-        ),
-      render: (progress, format = false) => {
-        const portrait = format === true;
+        );
+      },
+      render: (progress, format = 'landscape') => {
+        const portrait = format === 'portrait';
         const square = format === 'square';
-        const pose = sampleHouseRoute(progress);
+        const pose = sampleHouseRoute(progress, format);
         // Capture deterministic mechanical poses; normal walkthrough interaction is unchanged.
         const hinge = scene.getObjectByName('switchboard-door-hinge');
         const cover = scene.getObjectByName('switchboard-inner-cover');
@@ -80,7 +88,7 @@ function CaptureBridge({ apiRef }: { apiRef: React.RefObject<CaptureApi | null> 
         return draw(
           pose.position,
           pose.target,
-          pose.fov + (68 - pose.fov) * (portrait ? 19 / 22 : square ? 9 / 22 : 0),
+          pose.fov,
           square ? 960 : portrait ? 720 : 1280,
           square ? 960 : portrait ? 1280 : 720
         );
@@ -114,10 +122,10 @@ export default function HouseRouteCapture() {
     const frames: string[] = [];
     const portraitFrames: string[] = [];
     const squareFrames: string[] = [];
-    const count = 289;
+    const count = 36 * (houseScrollStops.length - 1) + 1;
     for (let i = 0; i < count; i++) {
       frames.push(apiRef.current.render(i / (count - 1)));
-      portraitFrames.push(apiRef.current.render(i / (count - 1), true));
+      portraitFrames.push(apiRef.current.render(i / (count - 1), 'portrait'));
       squareFrames.push(apiRef.current.render(i / (count - 1), 'square'));
       if (i % 15 === 0) {
         setPreview(frames.at(-1)!);
@@ -125,12 +133,15 @@ export default function HouseRouteCapture() {
       }
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
-    apiRef.current.render(2 / 8);
+    apiRef.current.render(2 / (houseScrollStops.length - 1));
     const board = { landscape: apiRef.current.board(false), portrait: apiRef.current.board(true) };
     const url = URL.createObjectURL(
-      new Blob([JSON.stringify({ fps: 24, frames, portraitFrames, squareFrames, board })], {
-        type: 'application/json',
-      })
+      new Blob(
+        [JSON.stringify({ fps: HOUSE_ROUTE_FPS, frames, portraitFrames, squareFrames, board })],
+        {
+          type: 'application/json',
+        }
+      )
     );
     setDownload(url);
     setStatus('Capture complete');

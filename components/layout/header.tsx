@@ -83,7 +83,6 @@ export default function Header() {
   }, [mobileOpen, moreOpen]);
 
   const isActive = (href: string) => {
-    if (href === '/#explore') return pathname === '/';
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 

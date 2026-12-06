@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { houseProgressAtScroll, houseScrollStops, sampleHouseRoute } from './house-scroll-route';
+import {
+  HOUSE_ROUTE_FPS,
+  houseFrameTime,
+  houseProgressAtScroll,
+  houseScrollStops,
+  sampleHouseRoute,
+} from './house-scroll-route';
 
 describe('the house scroll route', () => {
+  it('seeks to the centre of a captured frame, including at both ends', () => {
+    const duration = 325 / HOUSE_ROUTE_FPS;
+    for (const [progress, frame] of [
+      [-1, 0],
+      [0.5, 162],
+      [2, 324],
+    ]) {
+      expect(houseFrameTime(progress, duration) * HOUSE_ROUTE_FPS).toBe(frame + 0.5);
+    }
+    expect(houseFrameTime(0.5, Number.NaN)).toBe(0);
+  });
   it('maps uneven page sections to their matching camera stops in either direction', () => {
     const anchors = [0, 800, 1250, 2800, 4100, 6000];
     for (let i = 0; i < anchors.length; i++) {
@@ -26,21 +43,28 @@ describe('the house scroll route', () => {
     });
   });
 
-  it('opens the board before holding a stationary, unobstructed wiring view', () => {
-    const closed = sampleHouseRoute(1 / 8);
-    const opening = sampleHouseRoute(1.5 / 8);
-    const open = sampleHouseRoute(2 / 8);
-    const hold = sampleHouseRoute(2.7 / 8);
+  it('reveals the full board, moves in on the breakers and holds the inspection view', () => {
+    const intervals = houseScrollStops.length - 1;
+    const closed = sampleHouseRoute(1 / intervals);
+    const opening = sampleHouseRoute(1.5 / intervals);
+    const open = sampleHouseRoute(2 / intervals);
     expect(closed.boardOpen).toBe(0);
     expect(opening.boardOpen).toBeGreaterThan(0);
     expect(opening.boardOpen).toBeLessThan(1);
     expect(open.boardOpen).toBe(1);
-    expect(hold).toEqual(open);
-    const arrival = sampleHouseRoute(1 / 8 - 0.0001);
-    const departure = sampleHouseRoute(3 / 8 + 0.0001);
+    for (const framing of ['landscape', 'square', 'portrait'] as const) {
+      const detail = sampleHouseRoute(3 / intervals, framing);
+      expect(detail.boardOpen).toBe(1);
+      expect(detail.position[0]).toBeLessThan(open.position[0]);
+      expect(detail.fov).toBeLessThan(sampleHouseRoute(2 / intervals, framing).fov);
+      expect(sampleHouseRoute(3.7 / intervals, framing)).toEqual(detail);
+    }
+    const detail = sampleHouseRoute(3 / intervals);
+    const arrival = sampleHouseRoute(3 / intervals - 0.0001);
+    const departure = sampleHouseRoute(4 / intervals + 0.0001);
     for (const pose of [arrival, departure]) {
       expect(
-        Math.hypot(...pose.position.map((value, axis) => value - open.position[axis]))
+        Math.hypot(...pose.position.map((value, axis) => value - detail.position[axis]))
       ).toBeLessThan(0.00001);
     }
   });

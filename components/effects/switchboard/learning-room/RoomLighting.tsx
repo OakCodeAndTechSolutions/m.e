@@ -20,6 +20,7 @@ type Point = [number, number, number];
 
 const BOARD_TARGET: Point = [0, BOARD_MOUNT.y, BOARD_MOUNT.z];
 const BOARD_GUIDE: Point = [1.14, 1.94, BOARD_MOUNT.z + 0.16];
+const BOARD_SIDE_LIGHT: Point = [0.71, BOARD_MOUNT.y + 0.39, BOARD_MOUNT.z - 0.44];
 const KITCHEN_TARGET: Point = [
   FIXTURES.lightSwitch.x,
   FIXTURES.lightSwitch.y,
@@ -36,11 +37,15 @@ function LocatorLight({
   at,
   intensity,
   angle = 0.28,
+  boardOpen = false,
+  daylight = false,
 }: {
   from: Point;
   at: Point;
   intensity: number;
   angle?: number;
+  boardOpen?: boolean;
+  daylight?: boolean;
 }) {
   const target = useMemo(() => new Object3D(), []);
   return (
@@ -54,7 +59,13 @@ function LocatorLight({
         decay={2}
         distance={2.5}
         intensity={intensity}
-        color="#f6d7a6"
+        color={daylight ? '#f1f5ff' : '#f6d7a6'}
+        castShadow={boardOpen}
+        shadow-mapSize={[512, 512]}
+        shadow-camera-near={0.12}
+        shadow-camera-far={2.5}
+        shadow-bias={-0.00012}
+        shadow-normalBias={0.0002}
       />
     </>
   );
@@ -87,10 +98,12 @@ export function RoomLighting({
       : null;
   const guideFrom: Point = switchTarget
     ? [0.51, switchTarget[1] + 0.16, switchTarget[2]]
-    : BOARD_GUIDE;
+    : daylight && coverOpen
+      ? BOARD_SIDE_LIGHT
+      : BOARD_GUIDE;
   const guideIntensity = daylight
     ? coverOpen
-      ? 2.4
+      ? 0.94
       : 0
     : mode === 'board'
       ? 8.2
@@ -155,6 +168,8 @@ export function RoomLighting({
         at={switchTarget ?? BOARD_TARGET}
         intensity={guideIntensity}
         angle={switchTarget ? 0.28 : 0.32}
+        boardOpen={coverOpen}
+        daylight={daylight}
       />
       <Environment
         files="/models/learning-room/optimized/reference/walkthrough-interior.hdr"

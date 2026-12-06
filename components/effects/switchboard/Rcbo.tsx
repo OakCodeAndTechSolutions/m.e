@@ -58,9 +58,13 @@ export function Rcbo({ circuit, on, onToggle, onTest, onHover, disabled = false 
       name={'rcbo:' + circuit.id}
       position={[rcboX(circuit.index), BOARD.railY, moduleBodyZ()]}
     >
-      <mesh position={[0, NOSE_LAYOUT.label.y, nose + 0.08 * MM]} raycast={() => null}>
+      <mesh
+        position={[0, NOSE_LAYOUT.label.y, nose + 0.08 * MM]}
+        receiveShadow
+        raycast={() => null}
+      >
         <planeGeometry args={[BOARD.rcboWidth * 0.92, NOSE_LAYOUT.label.height]} />
-        <meshStandardMaterial map={face} transparent depthWrite={false} roughness={0.48} />
+        <meshStandardMaterial map={face} transparent depthWrite={false} roughness={0.84} />
       </mesh>
 
       <group name={'interact:' + circuit.id + ':toggle'} position={[0, NOSE_LAYOUT.toggle.y, nose]}>
