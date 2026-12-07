@@ -3,6 +3,7 @@ export type RoomTimeOfDay = 'daylight' | 'dusk';
 
 export function resolveRoomLighting({
   exploring,
+  timeOfDay,
   mainOn,
   kitchenCircuit,
   loungeCircuit,
@@ -10,6 +11,7 @@ export function resolveRoomLighting({
   loungeDimmer,
 }: {
   exploring: boolean;
+  timeOfDay: RoomTimeOfDay;
   mainOn: boolean;
   kitchenCircuit: boolean;
   loungeCircuit: boolean;
@@ -30,6 +32,7 @@ export function resolveRoomLighting({
 
   return {
     mode,
+    daylight: mode === 'preview' || (mode === 'lit' && timeOfDay === 'daylight'),
     kitchenOn,
     loungeLevel,
     guideKitchen: mode === 'switches' && kitchenAvailable,

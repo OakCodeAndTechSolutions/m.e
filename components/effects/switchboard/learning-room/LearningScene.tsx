@@ -45,7 +45,6 @@ function LearningSceneInner({
 }: Props) {
   const { liveById, mainOn } = useSwitchboard();
   const { play, dispatchRoom: dispatch } = useGameInput();
-  const daylight = !controlsEnabled || timeOfDay === 'daylight';
 
   const lightingLive = liveById[ROOM_LOADS.lighting] ?? false;
   const powerLive = liveById[ROOM_LOADS.power] ?? false;
@@ -57,12 +56,14 @@ function LearningSceneInner({
   const hobLive = inductionLive && play.isolatorOn;
   const light = resolveRoomLighting({
     exploring: controlsEnabled,
+    timeOfDay,
     mainOn,
     kitchenCircuit: lightingLive,
     loungeCircuit: loungeLightLive,
     kitchenSwitch: play.lightSwitchOn,
     loungeDimmer: play.loungeDimmer,
   });
+  const { daylight } = light;
   const live = useMemo<RoomLive>(
     () => ({ powerLive, hobLive, loungePowerLive }),
     [powerLive, hobLive, loungePowerLive]

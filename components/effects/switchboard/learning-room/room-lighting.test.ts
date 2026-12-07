@@ -3,6 +3,7 @@ import { resolveRoomLighting } from './room-lighting';
 
 const supplied = {
   exploring: true,
+  timeOfDay: 'daylight' as const,
   mainOn: true,
   kitchenCircuit: true,
   loungeCircuit: true,
@@ -18,6 +19,7 @@ describe('walkthrough lighting', () => {
     ]) {
       expect(resolveRoomLighting(state)).toEqual({
         mode: 'board',
+        daylight: false,
         kitchenOn: false,
         loungeLevel: 0,
         guideKitchen: false,
@@ -30,6 +32,7 @@ describe('walkthrough lighting', () => {
     const dark = { ...supplied, kitchenSwitch: false, loungeDimmer: 0 };
     expect(resolveRoomLighting(dark)).toMatchObject({
       mode: 'switches',
+      daylight: false,
       guideKitchen: true,
       guideLounge: true,
     });
@@ -45,11 +48,14 @@ describe('walkthrough lighting', () => {
   });
 
   it('keeps a daylight poster view and honors each switch and dimmer independently', () => {
-    expect(resolveRoomLighting({ ...supplied, exploring: false, mainOn: false }).mode).toBe(
-      'preview'
-    );
+    expect(resolveRoomLighting({ ...supplied, exploring: false, mainOn: false })).toMatchObject({
+      mode: 'preview',
+      daylight: true,
+    });
+    expect(resolveRoomLighting({ ...supplied, timeOfDay: 'dusk' }).daylight).toBe(false);
     expect(resolveRoomLighting({ ...supplied, kitchenCircuit: false })).toMatchObject({
       mode: 'lit',
+      daylight: true,
       kitchenOn: false,
       loungeLevel: 0.7,
       guideKitchen: false,
