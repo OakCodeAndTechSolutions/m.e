@@ -38,6 +38,7 @@ export function HouseScrollBackdrop() {
     let previousLocation: number | null | undefined;
     let desiredTime = 0;
     let requestedTime = -1;
+    let primedFor = -1;
     let seekAttempts = 0;
     let waitingForSeek = false;
     let seekTimeout = 0;
@@ -139,6 +140,7 @@ export function HouseScrollBackdrop() {
       cancelAnimationFrame(sourceFrame);
       sourceFrame = 0;
       requestedTime = -1;
+      primedFor = -1;
       seekAttempts = 0;
       waitingForSeek = false;
       if (!media!.hasAttribute('src')) return;
@@ -207,11 +209,21 @@ export function HouseScrollBackdrop() {
       } else {
         seekAttempts = 0;
       }
-      requestedTime = desiredTime;
-      if (distance > 0.5 / HOUSE_ROUTE_FPS) {
+      // On a discontinuous jump the native decoder can present the target with
+      // exposure carried over from the last frame. Decode its immediate neighbour
+      // first, then finish at the requested picture. Ordinary swipes seek directly.
+      const finalSeek = primedFor === desiredTime;
+      const prime =
+        !finalSeek &&
+        requestedTime !== desiredTime &&
+        distance > 6 / HOUSE_ROUTE_FPS &&
+        desiredTime >= 1 / HOUSE_ROUTE_FPS;
+      requestedTime = prime ? desiredTime - 1 / HOUSE_ROUTE_FPS : desiredTime;
+      primedFor = prime ? desiredTime : -1;
+      if (finalSeek || distance > 0.5 / HOUSE_ROUTE_FPS) {
         seekAttempts++;
         waitingForSeek = true;
-        media!.currentTime = desiredTime;
+        media!.currentTime = requestedTime;
         // Some native players drop seeked when the viewport changes mid-decode.
         seekTimeout = window.setTimeout(checkPendingSeek, 3000);
       }
