@@ -43,4 +43,18 @@ describe('frame budget', () => {
   it('adapts even when sustained rendering is slower than four frames per second', () => {
     expect(run(20, 3, createFrameBudget(1)).changes).toEqual([0.85, 0.7]);
   });
+
+  it('reduces resolution during repeated multi-second frames, including at startup', () => {
+    const sample = createFrameBudget(1);
+    expect([1.1, 0.9, 2.3].map((dt) => sampleFrameBudget(sample, dt))).toEqual([null, null, 0.85]);
+    expect(run(20, 0.5, sample).changes).toEqual([0.7]);
+  });
+
+  it('clears the stall count on a healthy frame or invalid timing sample', () => {
+    const sample = createFrameBudget(1);
+    for (const dt of [1, 1, 1 / 60, 2, 2, NaN, 3, 3, 1 / 60]) {
+      expect(sampleFrameBudget(sample, dt)).toBeNull();
+    }
+    expect(sample.level).toBe(1);
+  });
 });
