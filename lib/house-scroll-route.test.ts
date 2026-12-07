@@ -18,6 +18,10 @@ describe('the house scroll route', () => {
       expect(houseFrameTime(progress, duration) * HOUSE_ROUTE_FPS).toBe(frame + 0.5);
     }
     expect(houseFrameTime(0.5, Number.NaN)).toBe(0);
+    const held = houseFrameTime(3 / 9, duration);
+    expect(houseFrameTime(3.5 / 9, duration)).toBe(held);
+    expect(houseFrameTime(4 / 9, duration)).toBe(held);
+    expect(houseFrameTime(4.2 / 9, duration)).toBeGreaterThan(held);
   });
   it('maps uneven page sections to their matching camera stops in either direction', () => {
     const anchors = [0, 800, 1250, 2800, 4100, 6000];

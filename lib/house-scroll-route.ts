@@ -8,7 +8,14 @@ export const HOUSE_ROUTE_FPS = 24;
 export function houseFrameTime(progress: number, duration: number) {
   if (!Number.isFinite(duration) || duration <= 0) return 0;
   const lastFrame = Math.max(0, Math.round(duration * HOUSE_ROUTE_FPS) - 1);
-  const frame = Math.round(Math.min(1, Math.max(0, progress)) * lastFrame);
+  const bounded = Math.min(1, Math.max(0, progress));
+  // Reuse the already decoded close-up throughout the inspection hold. Seeking
+  // between identical source frames can flicker as the decoder changes keyframes.
+  const at =
+    bounded >= inspectionHold.start && bounded <= inspectionHold.end
+      ? inspectionHold.start
+      : bounded;
+  const frame = Math.round(at * lastFrame);
   return Math.min(duration, (frame + 0.5) / HOUSE_ROUTE_FPS);
 }
 
@@ -27,6 +34,7 @@ export const houseScrollStops: ReadonlyArray<{
   location: string;
   exhibit?: PortfolioStopId;
   sectionProgress?: number;
+  holdUntilNext?: boolean;
   project?: boolean;
   boardOpen?: number;
   fov?: Record<HouseFraming, number>;
@@ -60,6 +68,7 @@ export const houseScrollStops: ReadonlyArray<{
   {
     selector: '#switchboard-view',
     sectionProgress: 0.6,
+    holdUntilNext: true,
     location: 'Inside the switchboard',
     ...breakerDetail,
   },
@@ -108,6 +117,12 @@ export const houseScrollStops: ReadonlyArray<{
     target: [3.45, 1.2, 6.85],
   },
 ];
+
+const holdIndex = houseScrollStops.findIndex((stop) => stop.holdUntilNext);
+const inspectionHold = {
+  start: holdIndex / (houseScrollStops.length - 1),
+  end: (holdIndex + 1) / (houseScrollStops.length - 1),
+};
 
 function curve(
   a: number,
