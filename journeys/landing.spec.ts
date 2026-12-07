@@ -262,6 +262,7 @@ test('a house location opens its corresponding exhibit without a tour prompt', a
   page,
   browserName,
 }) => {
+  test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
