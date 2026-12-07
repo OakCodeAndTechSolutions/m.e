@@ -161,7 +161,15 @@ export function houseProgressAtScroll(scroll: number, anchors: readonly number[]
 export function sampleHouseRoute(progress: number, framing: HouseFraming = 'landscape') {
   const scaled = Math.max(0, Math.min(1, progress)) * (houseScrollStops.length - 1);
   const segment = Math.min(houseScrollStops.length - 2, Math.floor(scaled));
-  const t = scaled - segment;
+  // Let the camera settle on the closed door before it opens. Adjacent
+  // presentation frames then share that pose on forward and reverse scrubs.
+  const phase = scaled - segment;
+  const t =
+    segment === 0
+      ? Math.min(1, phase / 0.9)
+      : segment === 1
+        ? Math.max(0, (phase - 0.1) / 0.9)
+        : phase;
   const points = [-1, 0, 1, 2].map(
     (offset) =>
       houseScrollStops[Math.max(0, Math.min(houseScrollStops.length - 1, segment + offset))]
@@ -170,8 +178,8 @@ export function sampleHouseRoute(progress: number, framing: HouseFraming = 'land
     points[a].position.every((value, axis) => value === points[b].position[axis]);
   const samePosition = equalPosition(1, 2);
   // Stop and restart with zero velocity beside the inspection hold, without changing the rest of the spline.
-  const startStill = samePosition || equalPosition(0, 1);
-  const endStill = samePosition || equalPosition(2, 3);
+  const startStill = segment === 1 || samePosition || equalPosition(0, 1);
+  const endStill = segment === 0 || samePosition || equalPosition(2, 3);
   const sample = (key: 'position' | 'target'): [number, number, number] =>
     [0, 1, 2].map((axis) =>
       curve(

@@ -198,29 +198,27 @@ export function HouseScrollBackdrop() {
         return;
       if (!media!.currentSrc.endsWith(currentSource)) return;
       const distance = Math.abs(media!.currentTime - desiredTime);
-      if (requestedTime === desiredTime) {
-        // A cold native player may acknowledge a seek while still at time zero.
-        // Retry a missed jump, while accepting ordinary decoder rounding.
-        if (distance <= 2 / HOUSE_ROUTE_FPS) return;
-        if (seekAttempts >= 3) {
-          recoverDecoder();
-          return;
-        }
-      } else {
-        seekAttempts = 0;
+      if (requestedTime === desiredTime && distance <= 0.5 / HOUSE_ROUTE_FPS) return;
+      // Approach a distant target from the preceding picture on both forward
+      // and reverse jumps. Ordinary swipes need just one seek.
+      const neighbour = desiredTime - 1 / HOUSE_ROUTE_FPS;
+      // A newly loaded native player can emit seeked at zero. Verify the
+      // neighbour was decoded before advancing to the final picture.
+      const priming = primedFor === desiredTime;
+      const prime = priming
+        ? Math.abs(media!.currentTime - neighbour) > 0.5 / HOUSE_ROUTE_FPS
+        : requestedTime !== desiredTime &&
+          distance > 6 / HOUSE_ROUTE_FPS &&
+          desiredTime >= 1 / HOUSE_ROUTE_FPS;
+      const next = prime ? neighbour : desiredTime;
+      if (next !== requestedTime) seekAttempts = 0;
+      if (seekAttempts >= 3) {
+        recoverDecoder();
+        return;
       }
-      // On a discontinuous jump the native decoder can present the target with
-      // exposure carried over from the last frame. Decode its immediate neighbour
-      // first, then finish at the requested picture. Ordinary swipes seek directly.
-      const finalSeek = primedFor === desiredTime;
-      const prime =
-        !finalSeek &&
-        requestedTime !== desiredTime &&
-        distance > 6 / HOUSE_ROUTE_FPS &&
-        desiredTime >= 1 / HOUSE_ROUTE_FPS;
-      requestedTime = prime ? desiredTime - 1 / HOUSE_ROUTE_FPS : desiredTime;
+      requestedTime = next;
       primedFor = prime ? desiredTime : -1;
-      if (finalSeek || distance > 0.5 / HOUSE_ROUTE_FPS) {
+      if (priming || distance > 0.5 / HOUSE_ROUTE_FPS) {
         seekAttempts++;
         waitingForSeek = true;
         media!.currentTime = requestedTime;
@@ -298,7 +296,7 @@ export function HouseScrollBackdrop() {
           !waitingForSeek &&
           !media!.seeking &&
           requestedTime === desiredTime &&
-          Math.abs(media!.currentTime - desiredTime) <= 2 / HOUSE_ROUTE_FPS
+          Math.abs(media!.currentTime - desiredTime) <= 0.5 / HOUSE_ROUTE_FPS
         ) {
           shown = true;
           setReady(true);

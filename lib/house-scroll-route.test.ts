@@ -50,6 +50,12 @@ describe('the house scroll route', () => {
   it('reveals the full board, moves in on the breakers and holds the inspection view', () => {
     const intervals = houseScrollStops.length - 1;
     const closed = sampleHouseRoute(1 / intervals);
+    for (const offset of [-2, 2]) {
+      const besideClosed = sampleHouseRoute((1 + offset / 36) / intervals);
+      expect(besideClosed.position).toEqual(closed.position);
+      expect(besideClosed.fov).toBe(closed.fov);
+      expect(besideClosed.boardOpen).toBe(0);
+    }
     const opening = sampleHouseRoute(1.5 / intervals);
     const open = sampleHouseRoute(2 / intervals);
     expect(closed.boardOpen).toBe(0);
