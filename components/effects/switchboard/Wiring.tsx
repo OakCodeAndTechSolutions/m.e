@@ -3,10 +3,14 @@
 import { useEffect, useMemo } from 'react';
 import { CanvasTexture, MeshStandardMaterial, SRGBColorSpace } from 'three';
 import { CIRCUITS, circuitNumber, type Vec3 } from './circuit-data';
+import { useRoomTarget } from './learning-room/use-room-target';
+import { useGameInput } from './learning-room/GameInputContext';
 import { BOARD_METRES_PER_UNIT, MM } from './din';
 import type { SwitchboardMaterials } from './materials';
 import { useEarthStripeTexture } from './textures';
 import { CABLE_COLOR, CABLE_SIZE } from './wiring/board-cables';
+import { HardwareRow } from './parts/HardwareRow';
+import { tieBandGeometry } from './wiring/cable-geometry';
 import { Cable } from './wiring/Cable';
 import { sampleRoute } from './wiring/cable-route';
 import { buildWirePaths } from './wiring/wire-paths';
@@ -25,7 +29,29 @@ function sample(points: Vec3[], radius: number) {
 }
 
 /** A small identification tag wrapped around each jacket immediately inside the entry. */
-function JacketTag({ at, id, width }: { at: Vec3; id: string; width: number }) {
+function JacketTag({
+  at,
+  id,
+  width,
+  circuitId,
+}: {
+  at: Vec3;
+  id: string;
+  width: number;
+  circuitId: string;
+}) {
+  const { setTraceCircuit, setTraceDetail } = useGameInput();
+  const name =
+    CIRCUITS.find((c) => c.id === circuitId)
+      ?.label.replace(/^PROTECTED /, '')
+      .toLowerCase() ?? 'incoming supply';
+  const target = useRoomTarget({
+    prompt: 'Trace ' + name,
+    activate: () => {
+      setTraceDetail(false);
+      setTraceCircuit(circuitId);
+    },
+  });
   const map = useMemo(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 256;
@@ -47,10 +73,15 @@ function JacketTag({ at, id, width }: { at: Vec3; id: string; width: number }) {
   useEffect(() => () => map.dispose(), [map]);
 
   return (
-    <mesh position={at} raycast={() => null}>
-      <planeGeometry args={[width, 3.1 * MM]} />
-      <meshStandardMaterial map={map} roughness={0.7} />
-    </mesh>
+    <group position={at}>
+      <mesh raycast={() => null}>
+        <planeGeometry args={[width, 4.4 * MM]} />
+        <meshStandardMaterial map={map} roughness={0.72} />
+      </mesh>
+      <mesh visible={false} {...target}>
+        <boxGeometry args={[width + 5 * MM, 17 * MM, 3 * MM]} />
+      </mesh>
+    </group>
   );
 }
 
@@ -105,7 +136,7 @@ export function Wiring({
   }, []);
   useEffect(() => () => Object.values(sheath).forEach((mat) => mat.dispose()), [sheath]);
 
-  const { looms, links } = useMemo(() => {
+  const { looms, links, ties } = useMemo(() => {
     const paths = buildWirePaths();
     const sampleCore = (core: (typeof paths.links)[number]) => ({
       ...core,
@@ -128,11 +159,36 @@ export function Wiring({
         cores: cores.map(sampleCore),
       };
     });
-    return { looms, links: paths.links.map(sampleCore) };
+    const ties = paths.circuits.map(({ cores }) => {
+      const [active, neutral] = cores;
+      const a = active.points[2];
+      const n = neutral.points[2];
+      const width = Math.abs(a[0] - n[0]) + active.diameter;
+      const band = tieBandGeometry(
+        width * BOARD_METRES_PER_UNIT,
+        active.diameter * BOARD_METRES_PER_UNIT,
+        0.0024,
+        0.00065
+      );
+      band
+        .rotateX(Math.PI / 2)
+        .scale(1 / BOARD_METRES_PER_UNIT, 1 / BOARD_METRES_PER_UNIT, 1 / BOARD_METRES_PER_UNIT);
+      band.translate((a[0] + n[0]) / 2, 0.714, a[2]);
+      return { x: (a[0] + n[0]) / 2, band };
+    });
+    return { looms, links: paths.links.map(sampleCore), ties };
   }, []);
 
+  const tieXs = useMemo(() => ties.map(({ x }) => x), [ties]);
+  useEffect(() => () => ties.forEach(({ band }) => band.dispose()), [ties]);
   return (
     <group>
+      <HardwareRow xs={tieXs} y={0.714} z={-0.291} material={materials.plasticGrey}>
+        <boxGeometry args={[10 * MM, 6.7 * MM, 4.1 * MM]} />
+      </HardwareRow>
+      {ties.map(({ x, band }) => (
+        <mesh key={x} geometry={band} material={materials.plasticGrey} receiveShadow />
+      ))}
       {looms.map(({ circuitId, kind, cores, samples, width, thickness, tag, tagAt }) => {
         const highlighted = circuitId === traceCircuit;
         return (
@@ -143,7 +199,7 @@ export function Wiring({
               thickness={thickness}
               material={highlighted ? sheath.trace : sheath[kind]}
             />
-            <JacketTag id={tag} at={tagAt} width={width + 0.6 * MM} />
+            <JacketTag circuitId={circuitId} id={tag} at={tagAt} width={width + 0.6 * MM} />
             {cores.map((core) => (
               <Cable
                 key={core.kind}

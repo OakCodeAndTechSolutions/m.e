@@ -44,6 +44,8 @@ export function HouseScrollBackdrop() {
     let viewportHeight = surface.clientHeight || window.innerHeight;
     let boardRange = { start: 0, end: 0 };
     let currentSource = '';
+    let lastReveal = -1;
+    let lastFocus = -1;
     let shown = false;
     let unavailable = false;
 
@@ -91,10 +93,10 @@ export function HouseScrollBackdrop() {
     function changeSource() {
       if (disposed || !warmed || motion.matches) return;
       const next = portrait.matches
-        ? '/videos/house-route-mobile.mp4?v=5'
+        ? '/videos/house-route-mobile.mp4?v=6'
         : compact.matches
-          ? '/videos/house-route-square.mp4?v=5'
-          : '/videos/house-route.mp4?v=5';
+          ? '/videos/house-route-square.mp4?v=6'
+          : '/videos/house-route.mp4?v=6';
       if (currentSource === next) return;
       if (media!.readyState >= 2) {
         try {
@@ -242,19 +244,19 @@ export function HouseScrollBackdrop() {
         previousLocation = current;
         setLocation(current);
       }
-      journey!.style.setProperty(
-        '--house-reveal',
-        String(
-          Math.max(
-            0,
-            Math.min(
-              1,
-              (window.scrollY - (anchors[1] ?? 0) + viewportHeight * 0.85) / (viewportHeight * 0.85)
-            )
-          )
+      const reveal = Math.max(
+        0,
+        Math.min(
+          1,
+          (window.scrollY - (anchors[1] ?? 0) + viewportHeight * 0.85) / (viewportHeight * 0.85)
         )
       );
-      journey!.dataset.houseStop = houseScrollStops[stop].location;
+      if (reveal !== lastReveal) {
+        journey!.style.setProperty('--house-reveal', String(reveal));
+        lastReveal = reveal;
+      }
+      const stopName = houseScrollStops[stop].location;
+      if (journey!.dataset.houseStop !== stopName) journey!.dataset.houseStop = stopName;
       const boardActive =
         window.scrollY >= boardRange.start &&
         window.scrollY < boardRange.end - viewportHeight * 0.25;
@@ -266,7 +268,10 @@ export function HouseScrollBackdrop() {
           (boardRange.end - window.scrollY) / (viewportHeight * 0.75)
         )
       );
-      journey!.style.setProperty('--board-focus', String(boardFocus));
+      if (boardFocus !== lastFocus) {
+        journey!.style.setProperty('--board-focus', String(boardFocus));
+        lastFocus = boardFocus;
+      }
       if (journey!.dataset.boardView !== String(boardActive))
         journey!.dataset.boardView = String(boardActive);
       if (!motion.matches) {

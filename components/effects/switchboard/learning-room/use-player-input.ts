@@ -236,14 +236,15 @@ export function usePlayerInput({
         if (dx * dx + dy * dy >= PULL_PX * PULL_PX) look.pulled = true;
         return;
       }
+      const direction = e.pointerType === 'touch' ? -1 : 1;
       if (latest.current.coverOpen) {
-        latest.current.onBoardLook(dx, dy);
+        latest.current.onBoardLook(dx * direction, dy * direction);
         look.x = e.clientX;
         look.y = e.clientY;
         return;
       }
-      // Dragging right turns the view right; dragging down looks down.
-      const sens = e.pointerType === 'touch' ? 0.004 : 0.0028;
+      // Touch drags the pictured surface, as in the landing panorama. Mouse steers the camera.
+      const sens = e.pointerType === 'touch' ? -0.004 : 0.0028;
       pose.current.yaw -= dx * sens;
       pose.current.pitch = MathUtils.clamp(
         pose.current.pitch - dy * sens,

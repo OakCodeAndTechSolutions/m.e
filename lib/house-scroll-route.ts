@@ -14,8 +14,8 @@ export function houseFrameTime(progress: number, duration: number) {
 
 // The camera settles on the populated end of the rail after the escutcheon clears.
 const breakerDetail = {
-  position: [0.361, 1.591, 5.478],
-  target: [0.014, 1.504, 5.384],
+  position: [0.337, 1.664, 5.505],
+  target: [0.014, 1.534, 5.382],
   fov: { landscape: 23, square: 29, portrait: 44 },
   boardOpen: 1,
 } as const;
@@ -52,8 +52,8 @@ export const houseScrollStops: ReadonlyArray<{
     selector: '#switchboard-view',
     sectionProgress: 0.3,
     location: 'Inside the switchboard',
-    position: [0.61, 1.53, 5.45],
-    target: [0.015, 1.517, 5.35],
+    position: [0.585, 1.61, 5.475],
+    target: [0.015, 1.515, 5.35],
     fov: { landscape: 41, square: 43, portrait: 62 },
     boardOpen: 1,
   },

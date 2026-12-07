@@ -124,7 +124,10 @@ export function mountJourneyField(
   let bottom = offset + root.offsetHeight;
 
   function resize() {
-    const ratio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1 : 1.25);
+    // This translucent, soft field sits behind the full-resolution room footage.
+    const ratio = window.matchMedia('(pointer: coarse)').matches
+      ? 0.625
+      : Math.min(window.devicePixelRatio || 1, 1.25);
     viewHeight = canvas.clientHeight || window.innerHeight;
     canvas.width = Math.round(window.innerWidth * ratio);
     canvas.height = Math.round(viewHeight * ratio);

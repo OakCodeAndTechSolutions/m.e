@@ -49,3 +49,30 @@
     visibility: visible;
   }
 }
+
+.inspect {
+  position: absolute;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 1.15rem;
+  border: 1px solid #ffffff59;
+  border-radius: 2rem;
+  background: #17201deb;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.inspect:focus-visible {
+  outline: 3px solid #ffc46b;
+  outline-offset: 3px;
+}
+@media (scripting: none) {
+  .inspect {
+    display: none;
+  }
+}

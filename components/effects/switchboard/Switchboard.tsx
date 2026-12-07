@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { ExtrudeGeometry, Group, MathUtils, Path, Shape } from 'three';
 import {
@@ -12,14 +12,17 @@ import {
   moduleBodyZ,
   rcboX,
 } from './circuit-data';
+import { useMediaQuery } from '@/lib/hooks';
+import { positionInnerCover } from './parts/cover-motion';
 import { DeviceRow } from './devices/DeviceRow';
 import { CombBus } from './CombBus';
 import { DinRail } from './DinRail';
-import { DIN, DIN_Z, MM } from './din';
+import { BOARD_METRES_PER_UNIT, DIN, DIN_Z, MM } from './din';
 import { Enclosure } from './Enclosure';
 import { EnclosureCover } from './EnclosureCover';
 import { useGameInput } from './learning-room/GameInputContext';
 import { useRoomTarget } from './learning-room/use-room-target';
+import { HouseModel } from './learning-room/HouseModel';
 import { MainSwitch } from './MainSwitch';
 import { useSwitchboardMaterials } from './materials';
 import { TripFlash } from './parts/TripFlash';
@@ -168,22 +171,19 @@ function CoverScrew({ x, y }: { x: number; y: number }) {
   );
 }
 
-function Escutcheon({ removed, onToggle }: { removed: boolean; onToggle: () => void }) {
+function Escutcheon({
+  removed,
+  onToggle,
+  panel,
+}: {
+  removed: boolean;
+  onToggle: () => void;
+  panel: RefObject<Group | null>;
+}) {
   const geometry = useEscutcheonGeometry();
-  const panel = useRef<Group>(null);
-  const removal = useRef(0);
   const target = useRoomTarget({
     activate: onToggle,
     prompt: removed ? 'Refit inner cover' : 'Remove inner cover',
-  });
-  useFrame((_, delta) => {
-    if (!panel.current) return;
-    const group = panel.current;
-    removal.current = MathUtils.damp(removal.current, removed ? 1 : 0, 7, delta);
-    const sideways = Math.max(0, (removal.current - 0.35) / 0.65);
-    group.position.z = Math.min(1, removal.current / 0.35) * 0.55;
-    group.position.x = sideways * (BOARD.width + 0.15);
-    group.rotation.y = sideways * -0.2;
   });
   const sx = ESC.width / 2 - 9 * MM;
   const sy = ESC.height / 2 - 9 * MM;
@@ -240,21 +240,35 @@ export function Switchboard() {
   } = useSwitchboard();
 
   const boardUnlocked = coverOpen;
-  const cutaway = boardUnlocked && escutcheonRemoved;
+  const interior = useRef<Group>(null);
+  const panel = useRef<Group>(null);
+  const removal = useRef(0);
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  useFrame((_, delta) => {
+    if (!panel.current || !interior.current) return;
+    const target = escutcheonRemoved ? 1 : 0;
+    removal.current = reducedMotion ? target : MathUtils.damp(removal.current, target, 7, delta);
+    interior.current.visible = removal.current > 0.001;
+    positionInnerCover(panel.current, removal.current);
+  });
 
   return (
     <group>
       <Enclosure materials={materials} />
       <group visible={boardUnlocked}>
-        {cutaway ? (
-          <>
-            <DinRail materials={materials} />
-            <TerminalBars materials={materials} />
-            <CombBus materials={materials} />
-            <Wiring materials={materials} traceCircuit={traceCircuit} />
-          </>
-        ) : null}
-        <Escutcheon removed={escutcheonRemoved} onToggle={toggleEscutcheon} />
+        <group name="switchboard-connections" ref={interior}>
+          <HouseModel asset="board-chassis" at={[0, 0, 0]} scale={1 / BOARD_METRES_PER_UNIT} />
+          {boardUnlocked && (
+            <>
+              <DinRail materials={materials} />
+              <TerminalBars materials={materials} />
+              <CombBus materials={materials} />
+              <Wiring materials={materials} traceCircuit={traceCircuit} />
+              <LabelStrip onEscutcheon={false} />
+            </>
+          )}
+        </group>
+        <Escutcheon removed={escutcheonRemoved} onToggle={toggleEscutcheon} panel={panel} />
 
         {flashCircuit && (
           <TripFlash x={rcboX(flashCircuit.index)} active={tripFlashId === flashCircuit.id} />
@@ -279,7 +293,6 @@ export function Switchboard() {
             disabled={!boardUnlocked}
           />
         ))}
-        {cutaway && <LabelStrip onEscutcheon={false} />}
       </group>
 
       <EnclosureCover open={coverOpen} onRequestOpen={requestCoverOpen} onClose={closeCover} />

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { ExtrudeGeometry, Path, Shape } from 'three';
-import { BOARD, CIRCUITS } from './circuit-data';
+import { BOARD } from './circuit-data';
 import { BOARD_METRES_PER_UNIT, MM } from './din';
 import type { SwitchboardMaterials } from './materials';
 import { BOARD_CABLE_ENTRIES, CABLE_SIZE } from './wiring/board-cables';
@@ -115,9 +115,6 @@ export function Enclosure({ materials }: Props) {
     [top, frame, sleeves]
   );
 
-  // Under the rail ends, clear of the tub walls.
-  const bracketX = (CIRCUITS.length + 1) * BOARD.rcboWidth * 0.5 + 0.02;
-
   return (
     <group>
       {/* Tub: back, floor, top and sides. */}
@@ -161,36 +158,6 @@ export function Enclosure({ materials }: Props) {
       ))}
 
       <mesh geometry={frame} castShadow receiveShadow material={materials.enclosure} />
-
-      {/* Galvanised chassis plate and the two brackets that stand the rail off it. */}
-      <mesh
-        position={[0, BOARD.railY + 0.25, back + WALL + 0.012]}
-        receiveShadow
-        material={materials.chassis}
-      >
-        <boxGeometry args={[w - 0.24, h * 0.62, 1.4 * MM]} />
-      </mesh>
-      {[-1, 1].map((side) => {
-        const z0 = back + WALL + 0.02;
-        const z1 = BOARD.railZ - 0.04;
-        return (
-          <group key={`br${side}`} position={[side * bracketX, BOARD.railY, (z0 + z1) / 2]}>
-            <mesh receiveShadow material={materials.chassis}>
-              <boxGeometry args={[0.16, 0.42, z1 - z0]} />
-            </mesh>
-            {[-1, 1].map((flange) => (
-              <mesh
-                key={flange}
-                position={[side * 0.07, flange * 0.19, 0]}
-                receiveShadow
-                material={materials.chassis}
-              >
-                <boxGeometry args={[0.02, 0.04, z1 - z0 + 0.002]} />
-              </mesh>
-            ))}
-          </group>
-        );
-      })}
 
       {/* Bonded steel tub: washer, ring lug and hex nut on the chassis stud. */}
       <group position={ENCLOSURE_BOND} rotation-x={Math.PI / 2}>

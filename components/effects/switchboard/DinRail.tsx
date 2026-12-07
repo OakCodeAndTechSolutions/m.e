@@ -1,6 +1,6 @@
 'use client';
 
-import { BOARD, CIRCUITS } from './circuit-data';
+import { BOARD } from './circuit-data';
 import { MM } from './din';
 import type { SwitchboardMaterials } from './materials';
 
@@ -16,7 +16,7 @@ const STEEL = 1 * MM;
 
 /** Rail under the device row, with a clamp-type end stop at each end. */
 export function DinRail({ materials }: Props) {
-  const length = (CIRCUITS.length + 1) * BOARD.rcboWidth + 0.14;
+  const length = BOARD.width - 8 * MM;
   // Device rear faces sit on the rail's front web.
   const front = BOARD.railZ + 0.03;
   const back = front - RAIL_DEPTH;
@@ -64,7 +64,14 @@ export function DinRail({ materials }: Props) {
             rotation={[Math.PI / 2, 0, 0]}
             material={materials.screw}
           >
-            <cylinderGeometry args={[2.4 * MM, 2.4 * MM, 1 * MM, 14]} />
+            <cylinderGeometry args={[2.8 * MM, 3.2 * MM, 1.3 * MM, 16]} />
+          </mesh>
+          <mesh
+            position={[0, 14 * MM, 13.8 * MM]}
+            rotation-z={side * 0.4}
+            material={materials.plasticDark}
+          >
+            <boxGeometry args={[3.8 * MM, 0.65 * MM, 0.15 * MM]} />
           </mesh>
         </group>
       ))}

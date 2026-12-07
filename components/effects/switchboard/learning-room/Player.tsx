@@ -503,7 +503,8 @@ export function Player({ enabled, onExit, play, portfolioStop, portfolioPaused =
     if (
       jump ||
       reducedMotion ||
-      (!coverOpen && (isLookDragActive() || cameraTransition.current === 0))
+      isLookDragActive() ||
+      (!coverOpen && cameraTransition.current === 0)
     ) {
       camera.position.copy(dummy.position);
       look.current.x = anchor.lookX;

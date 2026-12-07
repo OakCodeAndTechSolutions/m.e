@@ -2,9 +2,16 @@
 
 import { RoundedBox } from '@react-three/drei';
 import { CIRCUITS, moduleNeutralTerminal, moduleTopTerminal, rcboX } from './circuit-data';
+import { HardwareRow } from './parts/HardwareRow';
 import { MM } from './din';
 import type { SwitchboardMaterials } from './materials';
 import { COMB_FEED } from './wiring/wire-paths';
+
+const pinXs = CIRCUITS.flatMap((c) => [
+  moduleTopTerminal(rcboX(c.index))[0],
+  moduleNeutralTerminal(rcboX(c.index))[0],
+]);
+const poleXs = CIRCUITS.map((c) => rcboX(c.index));
 
 /** Insulated two-pole comb with enclosed metal and shrouded pin roots. */
 export function CombBus({ materials }: { materials: SwitchboardMaterials }) {
@@ -37,19 +44,15 @@ export function CombBus({ materials }: { materials: SwitchboardMaterials }) {
           material={materials.plasticYellow}
         />
       ))}
-      {CIRCUITS.flatMap((c) => [
-        moduleTopTerminal(rcboX(c.index)),
-        moduleNeutralTerminal(rcboX(c.index)),
-      ]).map(([x, mouthY, mouthZ]) => (
-        <group key={x}>
-          <mesh position={[x, mouthY + 1.38 * MM, mouthZ]} material={materials.enclosure}>
-            <boxGeometry args={[2.9 * MM, 3.1 * MM, 3.55 * MM]} />
-          </mesh>
-          <mesh position={[x, mouthY - 1.1 * MM, mouthZ]} material={materials.copper}>
-            <boxGeometry args={[1.8 * MM, 2.7 * MM, 1 * MM]} />
-          </mesh>
-        </group>
-      ))}
+      <HardwareRow xs={pinXs} y={terminalY + 2.3 * MM} z={z} material={materials.enclosure}>
+        <boxGeometry args={[3.1 * MM, 2.8 * MM, 3.55 * MM]} />
+      </HardwareRow>
+      <HardwareRow xs={pinXs} y={terminalY - 0.45 * MM} z={z} material={materials.copper}>
+        <boxGeometry args={[2.05 * MM, 3.5 * MM, 1.2 * MM]} />
+      </HardwareRow>
+      <HardwareRow xs={poleXs} y={y - 1.15 * MM} z={z + 3.3 * MM} material={materials.plasticGrey}>
+        <boxGeometry args={[0.7 * MM, 2.45 * MM, 0.5 * MM]} />
+      </HardwareRow>
       {Object.entries(COMB_FEED).map(([id, port]) => (
         <group key={id} position={port}>
           <RoundedBox
