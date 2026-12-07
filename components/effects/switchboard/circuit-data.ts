@@ -188,7 +188,7 @@ export const BAR_PORTS = { neutral: 3, earth: ROOM_CIRCUIT_IDS.size + 2 } as con
 
 function barPort(cx: number, width: number, count: number, i: number): Vec3 {
   const usable = width - 0.12;
-  return [cx - usable / 2 + (usable * i) / (count - 1), BOARD.barY, BOARD.barZ + 0.046];
+  return [cx - usable / 2 + (usable * i) / (count - 1), BOARD.barY, BOARD.barZ + 0.018];
 }
 
 /** Front-facing tunnels, from the supply at port zero to the bond at the far end. */

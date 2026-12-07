@@ -1,5 +1,6 @@
 'use client';
 
+import { useMediaQuery } from '@/lib/hooks';
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CanvasTexture, MathUtils, SRGBColorSpace, type Group } from 'three';
@@ -25,6 +26,7 @@ const DOOR_DEPTH = 6 * MM;
  */
 export function EnclosureCover({ open, onRequestOpen, onClose }: Props) {
   const hingeRef = useRef<Group>(null);
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const angle = useRef(open ? OPEN_ANGLE : 0);
 
   const doorW = BOARD.width + 6 * MM;
@@ -33,7 +35,7 @@ export function EnclosureCover({ open, onRequestOpen, onClose }: Props) {
 
   useFrame((_, delta) => {
     const target = open ? OPEN_ANGLE : 0;
-    angle.current = MathUtils.damp(angle.current, target, 6, delta);
+    angle.current = reducedMotion ? target : MathUtils.damp(angle.current, target, 6, delta);
     if (hingeRef.current) hingeRef.current.rotation.y = angle.current;
   });
 

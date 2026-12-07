@@ -125,14 +125,14 @@ function outgoing(): Loom[] {
     const tail = (core: 'active' | 'neutral', at: Vec3, order: -1 | 1): Core => {
       const start = breakout(cut, kind, order);
       const [tx, ty, tz] = at;
-      const low = ty - 0.195 - (i % 2) * 0.023;
+      const low = ty - 0.20 - (i % 3) * 0.023 - (order === 1 ? 0.018 : 0);
       return wire(core, diameter, [
         start,
         [start[0] + order * 0.01, cut[1] - 0.07, DRESS_PLANE],
         [tx, 0.78, DRESS_PLANE],
-        [tx, low + 0.075, DRESS_PLANE],
-        [tx, low, -0.065],
-        [tx, low + 0.024, tz - 0.035],
+        [tx, low + 0.13, DRESS_PLANE],
+        [tx + order * 0.009, low, -0.072],
+        [tx + order * 0.007, low + 0.016, tz - 0.084],
         [tx, ty - 0.063, tz],
         insideTerminal(at, -1),
       ]);

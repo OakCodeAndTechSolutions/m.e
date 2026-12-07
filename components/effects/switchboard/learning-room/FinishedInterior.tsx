@@ -1,5 +1,7 @@
 'use client';
 
+import { useSwitchboard } from '../SwitchboardContext';
+
 import { useTexture } from '@react-three/drei';
 import { Suspense, useLayoutEffect, useMemo } from 'react';
 import { useCoarsePointer } from '@/lib/hooks';
@@ -245,6 +247,7 @@ export function CeilingLights({
   kitchenOn: boolean;
   loungeLevel: number;
 }) {
+  const { coverOpen } = useSwitchboard();
   return (
     <group>
       <Suspense fallback={null}>
@@ -283,7 +286,7 @@ export function CeilingLights({
           </mesh>
         </group>
       ))}
-      {/* Aim beams from the actual lenses. Only one fitting per pair casts a shadow map. */}
+      {/* Aim beams from the actual lenses. The board inspection light takes over the lounge shadow slot while the door is open. */}
       {[
         { z: 1.5, level: kitchenOn ? 1 : 0 },
         { z: 5.5, level: loungeLevel },
@@ -297,7 +300,7 @@ export function CeilingLights({
             level={level}
             angle={0.71}
             intensity={11}
-            shadow={index === 0}
+            shadow={index === 0 && (z === 1.5 || !coverOpen)}
           />
         ))
       )}

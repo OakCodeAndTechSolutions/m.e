@@ -35,6 +35,8 @@ export default defineConfig({
         browserName: 'firefox',
         isMobile: false,
         hasTouch: false,
+        // On the Linux runner Firefox needs the virtual display for the 3D room.
+        headless: !(process.platform === 'linux' && process.env.CI && process.env.DISPLAY),
         launchOptions: { executablePath: patchedFirefox.executablePath() },
       },
     },

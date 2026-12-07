@@ -18,6 +18,10 @@ describe('the house scroll route', () => {
       expect(houseFrameTime(progress, duration) * HOUSE_ROUTE_FPS).toBe(frame + 0.5);
     }
     expect(houseFrameTime(0.5, Number.NaN)).toBe(0);
+    const held = houseFrameTime(3 / 9, duration);
+    expect(houseFrameTime(3.5 / 9, duration)).toBe(held);
+    expect(houseFrameTime(4 / 9, duration)).toBe(held);
+    expect(houseFrameTime(4.2 / 9, duration)).toBeGreaterThan(held);
   });
   it('maps uneven page sections to their matching camera stops in either direction', () => {
     const anchors = [0, 800, 1250, 2800, 4100, 6000];
@@ -46,6 +50,12 @@ describe('the house scroll route', () => {
   it('reveals the full board, moves in on the breakers and holds the inspection view', () => {
     const intervals = houseScrollStops.length - 1;
     const closed = sampleHouseRoute(1 / intervals);
+    for (const offset of [-2, 2]) {
+      const besideClosed = sampleHouseRoute((1 + offset / 36) / intervals);
+      expect(besideClosed.position).toEqual(closed.position);
+      expect(besideClosed.fov).toBe(closed.fov);
+      expect(besideClosed.boardOpen).toBe(0);
+    }
     const opening = sampleHouseRoute(1.5 / intervals);
     const open = sampleHouseRoute(2 / intervals);
     expect(closed.boardOpen).toBe(0);

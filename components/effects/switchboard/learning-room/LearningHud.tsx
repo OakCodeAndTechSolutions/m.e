@@ -218,9 +218,8 @@ export function LearningHud({ visible }: { visible: boolean }) {
         </div>
       )}
       {canOpenBoard && !showTrace ? (
-        <button
+        <TouchButton
           type="button"
-          aria-haspopup="dialog"
           className={cn(
             BUTTON,
             'absolute left-1/2 -translate-x-1/2 touch-manipulation',
@@ -229,7 +228,7 @@ export function LearningHud({ visible }: { visible: boolean }) {
           onClick={requestCoverOpen}
         >
           {OPEN_SWITCHBOARD_PROMPT}
-        </button>
+        </TouchButton>
       ) : hintText && !showTrace ? (
         <p
           role={hint ? 'status' : undefined}

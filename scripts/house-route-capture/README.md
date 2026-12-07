@@ -11,4 +11,4 @@ To regenerate the footage after a room or camera change:
 3. Choose **Download frames**. With Python's Pillow and imageio-ffmpeg packages available, run `python scripts/house-route-capture/encode.py <downloaded-json-path>` from this checkout. The encoder writes all three H.264 MP4s, the room poster and both open-board stills into `public/`.
 4. Remove the temporary route from `app/` before the final build. The capture tool is not a public site page.
 
-The H.264 exports use a quarter-second keyframe interval at 24 fps and no B-frames. This bounds the decoding needed for reverse seeks and leaves more of the file budget for fine details. The footage is silent and follows native scrolling.
+The H.264 exports use a maximum six-frame keyframe interval at 24 fps (four frames on phones) and no B-frames. This bounds the decoding needed for reverse seeks and leaves more of the file budget for fine details. The portrait encode downsamples the capture to 576×1024. The footage is silent and follows native scrolling.

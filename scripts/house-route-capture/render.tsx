@@ -17,7 +17,7 @@ import {
   sampleHouseRoute,
   type HouseFraming,
 } from '@/lib/house-scroll-route';
-import { BOARD } from '@/components/effects/switchboard/circuit-data';
+import { positionInnerCover } from '@/components/effects/switchboard/parts/cover-motion';
 
 const noop = () => {};
 type CaptureApi = {
@@ -77,12 +77,12 @@ function CaptureBridge({ apiRef }: { apiRef: React.RefObject<CaptureApi | null> 
         const door = Math.min(1, pose.boardOpen / 0.55);
         const removal = Math.max(0, (pose.boardOpen - 0.45) / 0.55);
         if (hinge) hinge.rotation.y = -1.9 * door;
-        if (cover) {
-          const sideways = Math.max(0, (removal - 0.35) / 0.65);
-          cover.position.z = Math.min(1, removal / 0.35) * 0.55;
-          cover.position.x = sideways * (BOARD.width + 0.15);
-          cover.rotation.y = sideways * -0.2;
+        if (cover) positionInnerCover(cover, removal);
+        const connections = scene.getObjectByName('switchboard-connections');
+        if (!connections?.parent?.visible || connections.children.length < 3) {
+          throw new Error('The populated switchboard must be open before rendering the route.');
         }
+        connections.visible = removal > 0.001;
         scene.updateMatrixWorld(true);
         gl.shadowMap.needsUpdate = true;
         return draw(
@@ -179,7 +179,7 @@ export default function HouseRouteCapture() {
             >
               <Suspense fallback={null}>
                 <LearningScene
-                  controlsEnabled={false}
+                  controlsEnabled
                   onExit={noop}
                   onReady={() => setReady(true)}
                   onDprChange={noop}

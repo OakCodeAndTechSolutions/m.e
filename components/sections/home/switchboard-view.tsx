@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { RoomLaunchLink } from '@/components/ui/room-launch-link';
 import styles from './switchboard-view.module.css';
 
 export default function SwitchboardView() {
@@ -28,6 +29,9 @@ export default function SwitchboardView() {
             />
           </picture>
         </div>
+        <RoomLaunchLink stop="wired-home" className={styles.inspect}>
+          Inspect switchboard
+        </RoomLaunchLink>
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useProgress } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useSwitchboard } from '../SwitchboardContext';
@@ -35,6 +35,13 @@ export function ScenePerformance({
       shadowMap.autoUpdate = previous;
     };
   }, [gl]);
+
+  // A newly shadow-casting spotlight needs a depth texture before the first
+  // colour pass. The delayed refreshes below follow the moving cover.
+  useLayoutEffect(() => {
+    renderer.current.shadowMap.needsUpdate = true;
+    invalidate();
+  }, [coverOpen, invalidate]);
 
   useEffect(() => {
     settleUntil.current = performance.now() + 1000;

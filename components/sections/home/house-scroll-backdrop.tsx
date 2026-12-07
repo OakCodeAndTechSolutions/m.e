@@ -38,12 +38,15 @@ export function HouseScrollBackdrop() {
     let previousLocation: number | null | undefined;
     let desiredTime = 0;
     let requestedTime = -1;
+    let primedFor = -1;
     let seekAttempts = 0;
     let waitingForSeek = false;
     let seekTimeout = 0;
     let viewportHeight = surface.clientHeight || window.innerHeight;
     let boardRange = { start: 0, end: 0 };
     let currentSource = '';
+    let lastReveal = -1;
+    let lastFocus = -1;
     let shown = false;
     let unavailable = false;
 
@@ -91,10 +94,10 @@ export function HouseScrollBackdrop() {
     function changeSource() {
       if (disposed || !warmed || motion.matches) return;
       const next = portrait.matches
-        ? '/videos/house-route-mobile.mp4?v=5'
+        ? '/videos/house-route-mobile.mp4?v=6'
         : compact.matches
-          ? '/videos/house-route-square.mp4?v=5'
-          : '/videos/house-route.mp4?v=5';
+          ? '/videos/house-route-square.mp4?v=6'
+          : '/videos/house-route.mp4?v=6';
       if (currentSource === next) return;
       if (media!.readyState >= 2) {
         try {
@@ -137,6 +140,7 @@ export function HouseScrollBackdrop() {
       cancelAnimationFrame(sourceFrame);
       sourceFrame = 0;
       requestedTime = -1;
+      primedFor = -1;
       seekAttempts = 0;
       waitingForSeek = false;
       if (!media!.hasAttribute('src')) return;
@@ -194,22 +198,30 @@ export function HouseScrollBackdrop() {
         return;
       if (!media!.currentSrc.endsWith(currentSource)) return;
       const distance = Math.abs(media!.currentTime - desiredTime);
-      if (requestedTime === desiredTime) {
-        // A cold native player may acknowledge a seek while still at time zero.
-        // Retry a missed jump, while accepting ordinary decoder rounding.
-        if (distance <= 2 / HOUSE_ROUTE_FPS) return;
-        if (seekAttempts >= 3) {
-          recoverDecoder();
-          return;
-        }
-      } else {
-        seekAttempts = 0;
+      if (requestedTime === desiredTime && distance <= 0.5 / HOUSE_ROUTE_FPS) return;
+      // Approach a distant target from the preceding picture on both forward
+      // and reverse jumps. Ordinary swipes need just one seek.
+      const neighbour = desiredTime - 1 / HOUSE_ROUTE_FPS;
+      // A newly loaded native player can emit seeked at zero. Verify the
+      // neighbour was decoded before advancing to the final picture.
+      const priming = primedFor === desiredTime;
+      const prime = priming
+        ? Math.abs(media!.currentTime - neighbour) > 0.5 / HOUSE_ROUTE_FPS
+        : requestedTime !== desiredTime &&
+          distance > 6 / HOUSE_ROUTE_FPS &&
+          desiredTime >= 1 / HOUSE_ROUTE_FPS;
+      const next = prime ? neighbour : desiredTime;
+      if (next !== requestedTime) seekAttempts = 0;
+      if (seekAttempts >= 3) {
+        recoverDecoder();
+        return;
       }
-      requestedTime = desiredTime;
-      if (distance > 0.5 / HOUSE_ROUTE_FPS) {
+      requestedTime = next;
+      primedFor = prime ? desiredTime : -1;
+      if (priming || distance > 0.5 / HOUSE_ROUTE_FPS) {
         seekAttempts++;
         waitingForSeek = true;
-        media!.currentTime = desiredTime;
+        media!.currentTime = requestedTime;
         // Some native players drop seeked when the viewport changes mid-decode.
         seekTimeout = window.setTimeout(checkPendingSeek, 3000);
       }
@@ -242,19 +254,19 @@ export function HouseScrollBackdrop() {
         previousLocation = current;
         setLocation(current);
       }
-      journey!.style.setProperty(
-        '--house-reveal',
-        String(
-          Math.max(
-            0,
-            Math.min(
-              1,
-              (window.scrollY - (anchors[1] ?? 0) + viewportHeight * 0.85) / (viewportHeight * 0.85)
-            )
-          )
+      const reveal = Math.max(
+        0,
+        Math.min(
+          1,
+          (window.scrollY - (anchors[1] ?? 0) + viewportHeight * 0.85) / (viewportHeight * 0.85)
         )
       );
-      journey!.dataset.houseStop = houseScrollStops[stop].location;
+      if (reveal !== lastReveal) {
+        journey!.style.setProperty('--house-reveal', String(reveal));
+        lastReveal = reveal;
+      }
+      const stopName = houseScrollStops[stop].location;
+      if (journey!.dataset.houseStop !== stopName) journey!.dataset.houseStop = stopName;
       const boardActive =
         window.scrollY >= boardRange.start &&
         window.scrollY < boardRange.end - viewportHeight * 0.25;
@@ -266,7 +278,10 @@ export function HouseScrollBackdrop() {
           (boardRange.end - window.scrollY) / (viewportHeight * 0.75)
         )
       );
-      journey!.style.setProperty('--board-focus', String(boardFocus));
+      if (boardFocus !== lastFocus) {
+        journey!.style.setProperty('--board-focus', String(boardFocus));
+        lastFocus = boardFocus;
+      }
       if (journey!.dataset.boardView !== String(boardActive))
         journey!.dataset.boardView = String(boardActive);
       if (!motion.matches) {
@@ -281,7 +296,7 @@ export function HouseScrollBackdrop() {
           !waitingForSeek &&
           !media!.seeking &&
           requestedTime === desiredTime &&
-          Math.abs(media!.currentTime - desiredTime) <= 2 / HOUSE_ROUTE_FPS
+          Math.abs(media!.currentTime - desiredTime) <= 0.5 / HOUSE_ROUTE_FPS
         ) {
           shown = true;
           setReady(true);

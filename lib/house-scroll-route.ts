@@ -8,14 +8,21 @@ export const HOUSE_ROUTE_FPS = 24;
 export function houseFrameTime(progress: number, duration: number) {
   if (!Number.isFinite(duration) || duration <= 0) return 0;
   const lastFrame = Math.max(0, Math.round(duration * HOUSE_ROUTE_FPS) - 1);
-  const frame = Math.round(Math.min(1, Math.max(0, progress)) * lastFrame);
+  const bounded = Math.min(1, Math.max(0, progress));
+  // Reuse the already decoded close-up throughout the inspection hold. Seeking
+  // between identical source frames can flicker as the decoder changes keyframes.
+  const at =
+    bounded >= inspectionHold.start && bounded <= inspectionHold.end
+      ? inspectionHold.start
+      : bounded;
+  const frame = Math.round(at * lastFrame);
   return Math.min(duration, (frame + 0.5) / HOUSE_ROUTE_FPS);
 }
 
 // The camera settles on the populated end of the rail after the escutcheon clears.
 const breakerDetail = {
-  position: [0.361, 1.591, 5.478],
-  target: [0.014, 1.504, 5.384],
+  position: [0.337, 1.664, 5.505],
+  target: [0.014, 1.534, 5.382],
   fov: { landscape: 23, square: 29, portrait: 44 },
   boardOpen: 1,
 } as const;
@@ -27,6 +34,7 @@ export const houseScrollStops: ReadonlyArray<{
   location: string;
   exhibit?: PortfolioStopId;
   sectionProgress?: number;
+  holdUntilNext?: boolean;
   project?: boolean;
   boardOpen?: number;
   fov?: Record<HouseFraming, number>;
@@ -52,14 +60,15 @@ export const houseScrollStops: ReadonlyArray<{
     selector: '#switchboard-view',
     sectionProgress: 0.3,
     location: 'Inside the switchboard',
-    position: [0.61, 1.53, 5.45],
-    target: [0.015, 1.517, 5.35],
+    position: [0.585, 1.61, 5.475],
+    target: [0.015, 1.515, 5.35],
     fov: { landscape: 41, square: 43, portrait: 62 },
     boardOpen: 1,
   },
   {
     selector: '#switchboard-view',
     sectionProgress: 0.6,
+    holdUntilNext: true,
     location: 'Inside the switchboard',
     ...breakerDetail,
   },
@@ -109,6 +118,12 @@ export const houseScrollStops: ReadonlyArray<{
   },
 ];
 
+const holdIndex = houseScrollStops.findIndex((stop) => stop.holdUntilNext);
+const inspectionHold = {
+  start: holdIndex / (houseScrollStops.length - 1),
+  end: (holdIndex + 1) / (houseScrollStops.length - 1),
+};
+
 function curve(
   a: number,
   b: number,
@@ -146,7 +161,15 @@ export function houseProgressAtScroll(scroll: number, anchors: readonly number[]
 export function sampleHouseRoute(progress: number, framing: HouseFraming = 'landscape') {
   const scaled = Math.max(0, Math.min(1, progress)) * (houseScrollStops.length - 1);
   const segment = Math.min(houseScrollStops.length - 2, Math.floor(scaled));
-  const t = scaled - segment;
+  // Let the camera settle on the closed door before it opens. Adjacent
+  // presentation frames then share that pose on forward and reverse scrubs.
+  const phase = scaled - segment;
+  const t =
+    segment === 0
+      ? Math.min(1, phase / 0.9)
+      : segment === 1
+        ? Math.max(0, (phase - 0.1) / 0.9)
+        : phase;
   const points = [-1, 0, 1, 2].map(
     (offset) =>
       houseScrollStops[Math.max(0, Math.min(houseScrollStops.length - 1, segment + offset))]
@@ -155,8 +178,8 @@ export function sampleHouseRoute(progress: number, framing: HouseFraming = 'land
     points[a].position.every((value, axis) => value === points[b].position[axis]);
   const samePosition = equalPosition(1, 2);
   // Stop and restart with zero velocity beside the inspection hold, without changing the rest of the spline.
-  const startStill = samePosition || equalPosition(0, 1);
-  const endStill = samePosition || equalPosition(2, 3);
+  const startStill = segment === 1 || samePosition || equalPosition(0, 1);
+  const endStill = segment === 0 || samePosition || equalPosition(2, 3);
   const sample = (key: 'position' | 'target'): [number, number, number] =>
     [0, 1, 2].map((axis) =>
       curve(

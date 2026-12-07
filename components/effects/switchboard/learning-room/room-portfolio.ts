@@ -44,7 +44,7 @@ export const ROOM_EXHIBITS: Record<PortfolioStopId, Exhibit> = {
   },
   'wired-home': {
     label: 'How this house was wired',
-    marker: [0.12, BOARD_MOUNT.y + 0.35, BOARD_MOUNT.z],
+    marker: [0.12, BOARD_MOUNT.y + 0.035, BOARD_MOUNT.z],
     stand: [0.95, BOARD_MOUNT.z],
   },
   gallery: {

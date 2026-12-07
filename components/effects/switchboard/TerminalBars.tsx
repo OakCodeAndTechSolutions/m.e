@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from 'react';
 import { ExtrudeGeometry, Path, Shape } from 'three';
 import { BAR_PORTS, barLayout, earthBarTerminal, neutralBarTerminal } from './circuit-data';
+import { HardwareRow } from './parts/HardwareRow';
 import { MM } from './din';
 import type { SwitchboardMaterials } from './materials';
 
@@ -60,19 +61,21 @@ function TerminalBar({
         <boxGeometry args={[width, HEIGHT, 1.1 * MM]} />
       </mesh>
       <mesh geometry={body} material={materials.brass} castShadow receiveShadow />
-      {ports.map((x) => (
-        <group key={x} position={[x, HEIGHT / 2, 0]}>
-          <mesh material={materials.brassChannel}>
-            <cylinderGeometry args={[1.95 * MM, 2.15 * MM, 0.66 * MM, 14]} />
-          </mesh>
-          <mesh position={[0, 0.58 * MM, 0]} material={materials.screw}>
-            <cylinderGeometry args={[1.57 * MM, 1.63 * MM, 0.65 * MM, 16]} />
-          </mesh>
-          <mesh position={[0, 0.92 * MM, 0]} rotation-y={x * 8} material={materials.plasticDark}>
-            <boxGeometry args={[2.34 * MM, 0.1 * MM, 0.34 * MM]} />
-          </mesh>
-        </group>
-      ))}
+      <HardwareRow xs={ports} y={HEIGHT / 2} z={0} material={materials.brassChannel}>
+        <cylinderGeometry args={[2.25 * MM, 2.4 * MM, 1.1 * MM, 16]} />
+      </HardwareRow>
+      <HardwareRow xs={ports} y={HEIGHT / 2 + 0.95 * MM} z={0} material={materials.screw}>
+        <cylinderGeometry args={[1.92 * MM, 2 * MM, 1.15 * MM, 16]} />
+      </HardwareRow>
+      <HardwareRow
+        xs={ports}
+        y={HEIGHT / 2 + 1.53 * MM}
+        z={0}
+        material={materials.plasticDark}
+        turnSlots
+      >
+        <boxGeometry args={[3.1 * MM, 0.1 * MM, 0.46 * MM]} />
+      </HardwareRow>
     </group>
   );
 }

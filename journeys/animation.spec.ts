@@ -287,9 +287,10 @@ test('the switchboard opens within the camera journey, holds a clear view and re
     'Scroll moves closer to the open RCBO row'
   ).toBeGreaterThan(2);
   await scrollBoard(0.8);
+  // The hold reuses one decoded frame, even as native scrolling continues.
   await expect
     .poll(() => video.evaluate((node) => (node as HTMLVideoElement).currentTime))
-    .toBeGreaterThan(detail.time + 0.1);
+    .toBeCloseTo(detail.time, 3);
   const held = await frame();
   expect(
     difference(detail.pixels, held.pixels),

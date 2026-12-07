@@ -73,6 +73,7 @@ The original fitted dishwasher model follows the recessed grip, steel door, dark
 - The original joinery layout was informed by [Laminex and MJ Harris Group's Marden Street kitchen photographs](https://www.laminex.com.au/article/Project_Feature_Marden_St).
 - Flush enclosure finish and hardware from the [Clipsal Resi MAX product photo](https://agmelectrical.com.au/clipsal-schneider-special-order-in-only-products/plastic-resi-max/product-4873.html).
 - Breaker dimensions, screw recesses, toggle profiles and terminal positions from the [Clipsal MAX9 slim RCBO product gallery](https://www.clipsal.com/products/circuit-protection/max9/residual-current-breaker-with-overcurrent-protection-rcbo-1pn-20a-30ma-c-curve-6000a-a-type-mx9r3120?itemno=MX9R3120) and [single-module instruction sheet](https://download.se.com/files?p_Doc_Ref=JYT3818100).
+- The folded carrier, fixing screws, knockout discs and moulded supports are original Blender geometry. Rebuild the three material batches with `blender --background --python scripts/blender/build_board_chassis.py`. The [Australian MAX9 backplate product photo](https://shop.sherriff.com.au/electrical-distribution/load-centre/p/CLIE2115FBPI45) informed the metalwork.
 - Insulated comb, end caps and internal conductor dressing from [Clipsal's open MAX9 switchboard photos](https://www.clipsal.com/max9).
 - Exposed framing and cable dressing from [Sydney residential electrical project photos](https://localelectricalsolutions.com.au/projects).
 
