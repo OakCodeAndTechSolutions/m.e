@@ -1,12 +1,14 @@
 'use client';
 
 import { Environment } from '@react-three/drei';
+import { useThree } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Object3D, type RectAreaLight } from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { useSwitchboard } from '../SwitchboardContext';
 import { BOARD_MOUNT, FIXTURES, ROOM } from './room-layout';
 import type { RoomLightMode } from './room-lighting';
+import { MINIMUM_DPR } from './frame-budget';
 
 RectAreaLightUniformsLib.init();
 
@@ -86,6 +88,8 @@ export function RoomLighting({
   const sunTarget = useMemo(() => new Object3D(), []);
   const windowLight = useRef<RectAreaLight>(null);
   const { coverOpen } = useSwitchboard();
+  const constrained = useThree((state) => state.viewport.dpr <= MINIMUM_DPR);
+  const sunMapSize = constrained ? 1024 : 2048;
   const lit = mode === 'lit';
   const sky = daylight ? '#d7e0e6' : '#253747';
   const switchTarget =
@@ -143,7 +147,7 @@ export function RoomLighting({
         intensity={daylight ? 2.25 : 0}
         color="#fff7ed"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[sunMapSize, sunMapSize]}
         shadow-radius={4}
         shadow-camera-near={2}
         shadow-camera-far={20}

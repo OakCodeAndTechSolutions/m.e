@@ -5,7 +5,7 @@ import { useProgress } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useSwitchboard } from '../SwitchboardContext';
 import { useGameInput } from './GameInputContext';
-import { createFrameBudget, sampleFrameBudget } from './frame-budget';
+import { MINIMUM_DPR, createFrameBudget, sampleFrameBudget } from './frame-budget';
 
 /** Static shadows while walking; refresh when geometry arrives or a door moves. */
 export function ScenePerformance({
@@ -16,8 +16,9 @@ export function ScenePerformance({
   onDprChange: (dpr: number) => void;
 }) {
   const { gl, invalidate } = useThree();
+  const constrained = useThree((state) => state.viewport.dpr <= MINIMUM_DPR);
   const renderer = useRef(gl);
-  const { play, traceCircuit } = useGameInput();
+  const { play } = useGameInput();
   const { coverOpen, escutcheonRemoved, mainOn, rcboOn } = useSwitchboard();
   // Poll the loader store from the frame loop. Subscribing here would synchronously
   // set React state when a newly revealed useTexture starts loading during render.
@@ -41,7 +42,7 @@ export function ScenePerformance({
   useLayoutEffect(() => {
     renderer.current.shadowMap.needsUpdate = true;
     invalidate();
-  }, [coverOpen, invalidate]);
+  }, [coverOpen, constrained, invalidate]);
 
   useEffect(() => {
     settleUntil.current = performance.now() + 1000;
@@ -70,7 +71,6 @@ export function ScenePerformance({
     escutcheonRemoved,
     mainOn,
     rcboOn,
-    traceCircuit,
   ]);
 
   useFrame((state, delta) => {

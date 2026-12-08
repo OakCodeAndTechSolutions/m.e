@@ -1,6 +1,7 @@
 import {
   BAR_PORTS,
   CIRCUITS,
+  LINK_TILT,
   ROOM_CIRCUIT_IDS,
   earthBarTerminal,
   mainTerminal,
@@ -60,6 +61,10 @@ function insideTerminal(at: Vec3, side: 1 | -1): Vec3 {
   return [at[0], at[1] - side * 2.5 * MM, at[2]];
 }
 
+function belowLink(at: Vec3, mm: number): Vec3 {
+  return [at[0], at[1] - Math.sin(LINK_TILT) * mm * MM, at[2] + Math.cos(LINK_TILT) * mm * MM];
+}
+
 /** Cores emerge side by side across the long axis of the flat jacket. */
 function breakout(end: Vec3, kind: CableKind, lane: -1 | 0 | 1): Vec3 {
   return [
@@ -89,15 +94,18 @@ function submain(): Loom {
       ]),
       wire('neutral', 6.1, [
         breakout(cut, 'submain', 0),
-        [neutral[0], 1.22, -0.04],
-        [neutral[0], neutral[1], neutral[2] + 0.085],
+        [cut[0], 1.2, DRESS_PLANE],
+        [neutral[0] - 0.09, 0.86, DRESS_PLANE],
+        [neutral[0], 0.83, -0.095],
+        belowLink(neutral, 9),
         neutral,
       ]),
       wire('earth', 4.5, [
         breakout(cut, 'submain', 1),
-        [cut[0] + 0.07, 1.24, -0.11],
-        [earth[0] - 0.1, 1.205, 0.012],
-        [earth[0], 1.09, 0.01],
+        [cut[0] + 0.07, 1.24, DRESS_PLANE],
+        [earth[0] - 0.14, 0.82, DRESS_PLANE],
+        [earth[0] - 0.025, 0.79, -0.095],
+        belowLink(earth, 9),
         earth,
       ]),
     ],
@@ -110,6 +118,29 @@ const CORE_DIAMETER = {
   cooking: [4.45, 3.1],
 } as const;
 
+// Millimetres from the centreline and below the device. The outer pairs sweep
+// furthest under the row, leaving the shorter inner pairs room to turn.
+const SIDE_RUNS: Record<string, readonly [lane: number, drop: number]> = {
+  'hot-plates': [-129, 21],
+  'wall-oven': [-138, 30],
+  'power-1': [-145, 42],
+  'power-2': [148, 46],
+  'light-1': [141.7, 33],
+  'light-2': [136, 25],
+  fridge: [129.6, 17],
+};
+
+/** Sample a hand-formed bend, retaining the straight tangents at both ends. */
+function bend(start: Vec3, first: Vec3, second: Vec3, end: Vec3): Vec3[] {
+  return Array.from({ length: 7 }, (_, index) => {
+    const t = (index + 1) / 7;
+    const s = 1 - t;
+    const axis = (i: number) =>
+      s ** 3 * start[i] + 3 * s * s * t * first[i] + 3 * s * t * t * second[i] + t ** 3 * end[i];
+    return [axis(0), axis(1), axis(2)];
+  });
+}
+
 function outgoing(): Loom[] {
   return CIRCUITS.filter((c) => ROOM_CIRCUIT_IDS.has(c.id)).map((c, i) => {
     const entry = BOARD_CABLE_ENTRIES.find((e) => e.circuitId === c.id);
@@ -121,19 +152,24 @@ function outgoing(): Loom[] {
     const [diameter, earthDiameter] = CORE_DIAMETER[kind];
     const earth = earthBarTerminal(i + 1);
 
-    // Parallel drops behind the rail. The exposed ends sweep forward as short pairs.
+    const [laneMm, dropMm] = SIDE_RUNS[c.id];
     const tail = (core: 'active' | 'neutral', at: Vec3, order: -1 | 1): Core => {
       const start = breakout(cut, kind, order);
       const [tx, ty, tz] = at;
-      const low = ty - 0.20 - (i % 3) * 0.023 - (order === 1 ? 0.018 : 0);
+      const side = Math.sign(laneMm);
+      const lane = (laneMm - order * diameter * 0.52) * MM;
+      const low = ty - (dropMm - side * order * diameter * 0.52) * MM;
+      const sweep = tx - lane;
+      const descent: Vec3 = [lane, ty + 0.04, DRESS_PLANE];
+      const mid: Vec3 = [lane + sweep * 0.55, low, (DRESS_PLANE + tz) / 2];
+      const upturn: Vec3 = [tx, ty - 0.048, tz];
       return wire(core, diameter, [
         start,
-        [start[0] + order * 0.01, cut[1] - 0.07, DRESS_PLANE],
-        [tx, 0.78, DRESS_PLANE],
-        [tx, low + 0.13, DRESS_PLANE],
-        [tx + order * 0.009, low, -0.072],
-        [tx + order * 0.007, low + 0.016, tz - 0.084],
-        [tx, ty - 0.063, tz],
+        [start[0] + side * 0.035, cut[1] - 0.073, DRESS_PLANE],
+        [lane, 0.89, DRESS_PLANE],
+        descent,
+        ...bend(descent, [lane, low, DRESS_PLANE], [lane + sweep * 0.22, low, mid[2] - 0.07], mid),
+        ...bend(mid, [lane + sweep * 0.88, low, mid[2] + 0.07], [tx, low, tz], upturn),
         insideTerminal(at, -1),
       ]);
     };
@@ -147,9 +183,10 @@ function outgoing(): Loom[] {
         tail('neutral', moduleBottomNeutralTerminal(x), -1),
         wire('earth', earthDiameter, [
           breakout(cut, kind, 0),
-          [cut[0], cut[1] - 0.055, -0.085],
-          [earth[0], 1.17 + (i % 2) * 0.016, 0.01],
-          [earth[0], earth[1] + 0.025, earth[2] + 0.092],
+          [cut[0], cut[1] - 0.06, DRESS_PLANE],
+          [earth[0] + (cut[0] - earth[0]) * 0.32, 0.92, DRESS_PLANE],
+          [earth[0], 0.845 - (i % 3) * 0.017, -0.12],
+          belowLink(earth, 8),
           earth,
         ]),
       ],
@@ -182,17 +219,12 @@ export function buildWirePaths() {
       ]),
       wire('neutral', 6.1, [
         neutral,
-        [neutral[0], neutral[1], neutral[2] + 0.1],
+        belowLink(neutral, 11),
         [neutralFeed[0] + 0.14, 0.84, 0.17],
         [neutralFeed[0], 0.66, neutralFeed[2] + 0.065],
         neutralFeed,
       ]),
-      wire('earth', 3.3, [
-        bond,
-        [bond[0], bond[1], bond[2] + 0.07],
-        [1.13, 0.95, -0.095],
-        ENCLOSURE_BOND,
-      ]),
+      wire('earth', 3.3, [bond, belowLink(bond, 10), [1.13, 0.875, -0.095], ENCLOSURE_BOND]),
     ],
   };
 }

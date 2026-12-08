@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { HOUSE_GLB, ROOM_GLB, diningModelPaths, preloadRoomModelPaths } from './room-assets';
+import {
+  HOUSE_GLB,
+  ROOM_GLB,
+  boardEntryModelPaths,
+  diningModelPaths,
+  preloadRoomModelPaths,
+} from './room-assets';
 
 describe('preloadRoomModelPaths', () => {
   it('loads the closed board and appliances before the chassis and dining furnishings', () => {
@@ -14,6 +20,16 @@ describe('preloadRoomModelPaths', () => {
     expect(new Set([...initial, ...diningModelPaths, HOUSE_GLB['board-chassis']])).toEqual(
       new Set([...Object.values(ROOM_GLB), ...Object.values(HOUSE_GLB)])
     );
+  });
+
+  it('only preloads models that belong to the board view when entering at the switchboard', () => {
+    expect(boardEntryModelPaths).toContain(HOUSE_GLB['board-door']);
+    expect(boardEntryModelPaths).toContain(HOUSE_GLB['rcbo-toggle']);
+    expect(boardEntryModelPaths).toContain(ROOM_GLB.switch);
+    expect(boardEntryModelPaths).not.toContain(HOUSE_GLB['board-chassis']);
+    expect(boardEntryModelPaths).not.toContain(ROOM_GLB.fridge);
+    expect(boardEntryModelPaths).not.toContain(HOUSE_GLB.sofa);
+    expect(boardEntryModelPaths.every((path) => preloadRoomModelPaths().includes(path))).toBe(true);
   });
 
   it('serves a local GLB for every registered room object', () => {

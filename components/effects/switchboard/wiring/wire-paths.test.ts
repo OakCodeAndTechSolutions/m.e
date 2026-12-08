@@ -68,4 +68,19 @@ describe('dressed switchboard conductors', () => {
       expect(z).toBeLessThan(BOARD.frontZ);
     }
   });
+
+  it('keeps both side bundles clear of the rail brackets and each other', () => {
+    const packed = circuits
+      .flatMap(({ cores }) => cores.slice(0, 2))
+      .map(({ points, diameter }) => {
+        const x = points[2][0];
+        expect(points[3][0]).toBe(x);
+        expect(Math.abs(x) - diameter / 2).toBeGreaterThan(123 * MM);
+        return { left: x - diameter / 2, right: x + diameter / 2 };
+      })
+      .sort((a, b) => a.left - b.left);
+    for (let i = 1; i < packed.length; i++) {
+      expect(packed[i].left).toBeGreaterThanOrEqual(packed[i - 1].right);
+    }
+  });
 });

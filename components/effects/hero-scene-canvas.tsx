@@ -12,7 +12,11 @@ import { LearningHud } from './switchboard/learning-room/LearningHud';
 import { LearningScene } from './switchboard/learning-room/LearningScene';
 import { MobileControls } from './switchboard/learning-room/MobileControls';
 import { ShockOverlay } from './switchboard/learning-room/ShockOverlay';
-import { diningModelPaths, preloadRoomModelPaths } from './switchboard/learning-room/room-assets';
+import {
+  boardEntryModelPaths,
+  diningModelPaths,
+  preloadRoomModelPaths,
+} from './switchboard/learning-room/room-assets';
 import { DiningFurnishings } from './switchboard/learning-room/FinishedInterior';
 import { preloadKeptGltf } from './switchboard/learning-room/useKeptGltf';
 import { IDLE_CAMERA, ROOM } from './switchboard/learning-room/room-layout';
@@ -26,9 +30,6 @@ import { RoomPoster } from './room-poster';
 import { COARSE_POINTER_QUERY } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 
-for (const path of preloadRoomModelPaths()) {
-  preloadKeptGltf(path);
-}
 const CONTACT_AREA: [number, number] = [ROOM.width, ROOM.depth];
 const CONTACT_CENTRE: [number, number, number] = [ROOM.width / 2, 0.018, ROOM.depth / 2];
 
@@ -55,10 +56,7 @@ function RoomLoadingOverlay({
 
   useEffect(() => {
     if (!sceneReady || active || revealed) return;
-    const timer = window.setTimeout(() => {
-      void prepare();
-    }, 100);
-    return () => window.clearTimeout(timer);
+    void prepare();
   }, [sceneReady, active, revealed, prepare]);
 
   useEffect(() => {
@@ -118,6 +116,7 @@ function LearningCanvasScene({
   onReady,
   onDprChange,
   enhancedEffects,
+  boardEntry,
   revealed,
   portfolioStop,
   portfolioPaused,
@@ -129,13 +128,25 @@ function LearningCanvasScene({
   onReady: () => void;
   onDprChange: (dpr: number) => void;
   enhancedEffects: boolean;
+  boardEntry: boolean;
   revealed: boolean;
   markerElements?: PortfolioMarkerRefs;
 } & Pick<RoomPortfolioControls, 'portfolioStop' | 'portfolioPaused' | 'timeOfDay'>) {
+  const [furnish, setFurnish] = useState(!boardEntry);
+  const onDepart = useCallback(() => {
+    preloadRoomModelPaths().forEach(preloadKeptGltf);
+    setFurnish(true);
+  }, []);
+  useEffect(() => {
+    if (revealed && furnish) diningModelPaths.forEach(preloadKeptGltf);
+  }, [revealed, furnish]);
   return (
     <>
       <CanvasPointerGate controlsEnabled={controlsEnabled && !portfolioPaused} />
       <LearningScene
+        furnish={furnish}
+        progressive={boardEntry}
+        onLeaveBoard={revealed && !furnish ? onDepart : undefined}
         controlsEnabled={controlsEnabled}
         onExit={onExit}
         onDprChange={onDprChange}
@@ -144,23 +155,24 @@ function LearningCanvasScene({
         portfolioPaused={portfolioPaused}
         timeOfDay={timeOfDay}
         markerElements={markerElements}
-      />
-      {revealed && (
-        <Suspense fallback={null}>
-          <DiningFurnishings />
-          <ContactShadows
-            position={CONTACT_CENTRE}
-            scale={CONTACT_AREA}
-            opacity={0.43}
-            color="#2b251e"
-            far={0.72}
-            resolution={512}
-            blur={1.9}
-            frames={1}
-            smooth={false}
-          />
-        </Suspense>
-      )}
+      >
+        {revealed && furnish && (
+          <Suspense fallback={null}>
+            <DiningFurnishings />
+            <ContactShadows
+              position={CONTACT_CENTRE}
+              scale={CONTACT_AREA}
+              opacity={0.43}
+              color="#2b251e"
+              far={0.72}
+              resolution={512}
+              blur={1.9}
+              frames={1}
+              smooth={false}
+            />
+          </Suspense>
+        )}
+      </LearningScene>
       {enhancedEffects && <RoomPostFx />}
     </>
   );
@@ -176,6 +188,10 @@ export default function HeroSceneCanvas({
   movementButtons = false,
   timeOfDay,
 }: HeroSceneCanvasProps) {
+  const [boardEntry] = useState(() => portfolioStop?.id === 'wired-home');
+  useEffect(() => {
+    (boardEntry ? boardEntryModelPaths : preloadRoomModelPaths()).forEach(preloadKeptGltf);
+  }, [boardEntry]);
   const [ready, setReady] = useState(false);
   const [rendering, setRendering] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -210,9 +226,6 @@ export default function HeroSceneCanvas({
     }
   }, []);
   const onReveal = useCallback(() => setRevealed(true), []);
-  useEffect(() => {
-    if (revealed) diningModelPaths.forEach(preloadKeptGltf);
-  }, [revealed]);
   const inputEnabled = controlsEnabled && !portfolioPaused;
   return (
     <SwitchboardProvider>
@@ -270,6 +283,7 @@ export default function HeroSceneCanvas({
               onReady={onReady}
               onDprChange={setDpr}
               enhancedEffects={!compact && dpr >= 1}
+              boardEntry={boardEntry}
               revealed={revealed}
               portfolioStop={portfolioStop}
               portfolioPaused={portfolioPaused}

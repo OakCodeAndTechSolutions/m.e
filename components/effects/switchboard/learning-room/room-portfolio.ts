@@ -74,6 +74,14 @@ export const ROOM_EXHIBIT_IDS = (Object.keys(ROOM_EXHIBITS) as PortfolioStopId[]
   (id) => id !== 'wired-home'
 );
 
+// The board entry faces the -X wall. Start loading the furniture on the first
+// ten degrees of a turn or the first step away from that viewing position.
+const BOARD_FACING = -Math.cos(Math.PI / 18);
+export function hasLeftBoardView(pose: { x: number; z: number; yaw: number }) {
+  const [x, z] = ROOM_EXHIBITS['wired-home'].stand;
+  return Math.sin(pose.yaw) > BOARD_FACING || pose.x > x + 0.12 || Math.abs(pose.z - z) > 0.12;
+}
+
 /** A tour stop moves the player to a walkable position, aimed at its existing exhibit. */
 export function roomPortfolioPose(id: PortfolioStopId) {
   const { marker, stand } = ROOM_EXHIBITS[id];

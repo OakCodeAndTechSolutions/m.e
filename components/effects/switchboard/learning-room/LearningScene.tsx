@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, type ReactNode } from 'react';
 import { Switchboard } from '../Switchboard';
 import { useSwitchboard } from '../SwitchboardContext';
 import { AboutPortraits } from './AboutPortraits';
@@ -8,7 +8,7 @@ import { Fixtures } from './Fixtures';
 import { KitchenRun } from './KitchenRun';
 import { KitchenIsland } from './KitchenIsland';
 import { LearningRoom } from './LearningRoom';
-import { LoungeRun } from './LoungeRun';
+import { LoungeLighting, LoungeRun } from './LoungeRun';
 import { Player } from './Player';
 import { ExposedWallWiring } from './ExposedWallWiring';
 import { BOARD_MOUNT, ROOM_LOADS, type RoomInteractId } from './room-layout';
@@ -27,14 +27,27 @@ import type { RoomPortfolioControls } from './room-portfolio';
 
 type Props = {
   controlsEnabled: boolean;
+  children?: ReactNode;
+  onLeaveBoard?: () => void;
+  furnish?: boolean;
+  progressive?: boolean;
   onExit: () => void;
   onReady: () => void;
   onDprChange: (dpr: number) => void;
   markerElements?: PortfolioMarkerRefs;
 } & Pick<RoomPortfolioControls, 'portfolioStop' | 'portfolioPaused' | 'timeOfDay'>;
 
+// Each area can become interactive while another area is still loading its models.
+function FurnishingArea({ progressive, children }: { progressive: boolean; children: ReactNode }) {
+  return progressive ? <Suspense fallback={null}>{children}</Suspense> : children;
+}
+
 function LearningSceneInner({
   controlsEnabled,
+  children,
+  onLeaveBoard,
+  furnish = true,
+  progressive = false,
   onExit,
   onReady,
   onDprChange,
@@ -69,8 +82,7 @@ function LearningSceneInner({
     [powerLive, hobLive, loungePowerLive]
   );
 
-  // The primary room shares a Suspense boundary so every light and appliance is mounted
-  // before preparing its shader programs. A late light would invalidate every material.
+  // The active entry view is ready when its enclosing Suspense boundary commits.
   useEffect(onReady, [onReady]);
 
   useEffect(() => {
@@ -94,6 +106,55 @@ function LearningSceneInner({
 
   const toggleOpen = (id: RoomInteractId) => onInteract(id);
 
+  const furnishings = (
+    <>
+      <FurnishingArea progressive={progressive}>
+        <KitchenIsland openById={play.openById} onToggle={toggleOpen} />
+        <KitchenRun
+          powerLive={powerLive}
+          dishwasherLive={powerLive && play.dishwasherSocketOn}
+          socketOn={play.kitchenSocketOn}
+          onToggleSocket={() => onInteract('gpoDouble')}
+          lightsOn={light.kitchenOn}
+          fridgeLive={fridgeLive}
+          ovenLive={ovenLive}
+          hobLive={hobLive}
+          isolatorOn={play.isolatorOn}
+          fridgeOpen={play.fridgeOpen}
+          toasterPop={play.toasterPop}
+          dishwasherRunning={play.dishwasherRunning}
+          sinkOn={play.sinkOn}
+          boiling={play.boiling}
+          openById={play.openById}
+          onToggle={toggleOpen}
+          onToggleToaster={() => onInteract('toaster')}
+          onToggleIsolator={() => onInteract('cookIsolator')}
+          onToggleSink={() => onInteract('sink')}
+          onToggleBoil={() => onInteract('cooktop')}
+        />
+      </FurnishingArea>
+      <FurnishingArea progressive={progressive}>
+        <LoungeRun
+          powerLive={loungePowerLive}
+          socketOn={play.loungeSocketOn}
+          onToggleSocket={() => onInteract('tvGpo')}
+          tvOn={play.tvOn}
+          onToggleTv={() => onInteract('tv')}
+          onToggleDrawer={onInteract}
+        />
+        {children}
+      </FurnishingArea>
+      <Suspense fallback={null}>
+        <AboutPortraits />
+      </Suspense>
+      {markerElements && (
+        <Suspense fallback={null}>
+          <RoomPortfolioObjects />
+        </Suspense>
+      )}
+    </>
+  );
+
   return (
     <>
       <ScenePerformance daylight={daylight} onDprChange={onDprChange} />
@@ -104,6 +165,7 @@ function LearningSceneInner({
         guideLounge={light.guideLounge}
       />
       <LearningRoom
+        furnish={furnish}
         daylight={daylight}
         lightLevel={((light.kitchenOn ? 1 : 0) + light.loungeLevel) / 2}
       />
@@ -117,49 +179,14 @@ function LearningSceneInner({
       <ExposedWallWiring />
       <CeilingLights kitchenOn={light.kitchenOn} loungeLevel={light.loungeLevel} />
       <Fixtures lightSwitchOn={play.lightSwitchOn} onToggleSwitch={() => onInteract('switch')} />
-      <KitchenIsland openById={play.openById} onToggle={toggleOpen} />
-      <KitchenRun
-        powerLive={powerLive}
-        dishwasherLive={powerLive && play.dishwasherSocketOn}
-        socketOn={play.kitchenSocketOn}
-        onToggleSocket={() => onInteract('gpoDouble')}
-        lightsOn={light.kitchenOn}
-        fridgeLive={fridgeLive}
-        ovenLive={ovenLive}
-        hobLive={hobLive}
-        isolatorOn={play.isolatorOn}
-        fridgeOpen={play.fridgeOpen}
-        toasterPop={play.toasterPop}
-        dishwasherRunning={play.dishwasherRunning}
-        sinkOn={play.sinkOn}
-        boiling={play.boiling}
-        openById={play.openById}
-        onToggle={toggleOpen}
-        onToggleToaster={() => onInteract('toaster')}
-        onToggleIsolator={() => onInteract('cookIsolator')}
-        onToggleSink={() => onInteract('sink')}
-        onToggleBoil={() => onInteract('cooktop')}
-      />
-      <LoungeRun
-        powerLive={loungePowerLive}
-        socketOn={play.loungeSocketOn}
-        onToggleSocket={() => onInteract('tvGpo')}
+      <LoungeLighting
         lightLive={loungeLightLive}
         dimmer={play.loungeDimmer}
-        tvOn={play.tvOn}
-        onCycleDimmer={() => onInteract('loungeDimmerA')}
-        onToggleTv={() => onInteract('tv')}
-        onToggleDrawer={onInteract}
+        onCycle={() => onInteract('loungeDimmerA')}
       />
-      <Suspense fallback={null}>
-        <AboutPortraits />
-      </Suspense>
-      {markerElements && (
-        <Suspense fallback={null}>
-          <RoomPortfolioObjects />
-        </Suspense>
-      )}
+      {furnish && furnishings}
       <Player
+        onLeaveBoard={onLeaveBoard}
         enabled={controlsEnabled}
         onExit={onExit}
         play={play}

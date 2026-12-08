@@ -30,7 +30,33 @@ jobs:
       - run: npm exec -- playwright install --with-deps --no-shell chromium webkit
       - run: npm exec -- playwright install-deps firefox
       - run: npm rebuild @playwright/browser-firefox
-      - run: xvfb-run -a npm run test:journeys -- --grep-invert 'switchboard\.spec\.ts'
-      # Give physical taps and shadow-map rendering the runner's full CPU.
-      - run: xvfb-run -a npm run test:journeys -- switchboard.spec.ts --workers=1
+      - run: xvfb-run -a npm run test:journeys -- --grep-invert '(room|switchboard)\.spec\.ts'
       - run: npm audit --audit-level=high
+
+  room:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.22.2'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+        env:
+          PORTFOLIO_HTTP_PREVIEW: '1'
+      - if: matrix.browser != 'firefox'
+        run: npm exec -- playwright install --with-deps --no-shell ${{ matrix.browser }}
+      - if: matrix.browser == 'firefox'
+        run: |
+          npm exec -- playwright install-deps firefox
+          npm rebuild @playwright/browser-firefox
+      # Each software renderer has the runner to itself during real 3D input.
+      - run: xvfb-run -a npm run test:journeys -- room.spec.ts switchboard.spec.ts --project=${{ matrix.browser }} --workers=1

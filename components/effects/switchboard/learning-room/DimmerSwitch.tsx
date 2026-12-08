@@ -5,7 +5,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { MathUtils, type Object3D } from 'three';
 import { RoomHit } from './RoomHit';
 import { ROOM_GLB } from './room-assets';
-import { preloadKeptGltf, useKeptGltf } from './useKeptGltf';
+import { useKeptGltf } from './useKeptGltf';
 import { cloneWallFitting } from './type-i-plastic';
 
 type Props = {
@@ -54,5 +54,3 @@ export function DimmerSwitch({ position, wall, level, onCycle }: Props) {
     </group>
   );
 }
-
-preloadKeptGltf(ROOM_GLB.dimmer);

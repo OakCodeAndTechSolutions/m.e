@@ -21,7 +21,6 @@ import { RoomHit } from './RoomHit';
 import { OUTLET_PLUG, SwitchedPowerPoint } from './SwitchedPowerPoint';
 import { WallLight } from './WallLight';
 import { useRepeatingPbr } from './room-textures';
-import { preloadKeptGltf } from './useKeptGltf';
 
 function TvScreen({ on, width, height }: { on: boolean; width: number; height: number }) {
   const map = useMemo(() => {
@@ -242,14 +241,41 @@ function LoungeSconces({ lightsOn, dimmer }: { lightsOn: boolean; dimmer: number
   );
 }
 
+export function LoungeLighting({
+  lightLive,
+  dimmer,
+  onCycle,
+}: {
+  lightLive: boolean;
+  dimmer: number;
+  onCycle: () => void;
+}) {
+  const lightsOn = lightLive && dimmer > 0.04;
+  return (
+    <>
+      <DimmerSwitch
+        position={[FIXTURES.loungeDimmerA.x, FIXTURES.loungeDimmerA.y, FIXTURES.loungeDimmerA.z]}
+        wall="board"
+        level={dimmer}
+        onCycle={onCycle}
+      />
+      <DimmerSwitch
+        position={[FIXTURES.loungeDimmerB.x, FIXTURES.loungeDimmerB.y, FIXTURES.loungeDimmerB.z]}
+        wall="lounge"
+        level={dimmer}
+        onCycle={onCycle}
+      />
+
+      <LoungeSconces lightsOn={lightsOn} dimmer={dimmer} />
+    </>
+  );
+}
+
 type Props = {
   socketOn: boolean;
   onToggleSocket: () => void;
   powerLive: boolean;
-  lightLive: boolean;
-  dimmer: number;
   tvOn: boolean;
-  onCycleDimmer: () => void;
   onToggleTv: () => void;
   onToggleDrawer: (id: MediaDrawerId) => void;
 };
@@ -258,10 +284,7 @@ export function LoungeRun({
   powerLive,
   socketOn,
   onToggleSocket,
-  lightLive,
-  dimmer,
   tvOn,
-  onCycleDimmer,
   onToggleTv,
   onToggleDrawer,
 }: Props) {
@@ -269,7 +292,6 @@ export function LoungeRun({
     () => new MeshStandardMaterial({ color: '#1c1d20', roughness: 0.64, metalness: 0.06 }),
     []
   );
-  const lightsOn = lightLive && dimmer > 0.04;
   const screenOn = powerLive && socketOn && tvOn;
   const cab = LOUNGE.cab;
   const gpo = FIXTURES.loungeGpo;
@@ -308,23 +330,6 @@ export function LoungeRun({
         oval={1}
         soft={false}
       />
-
-      <DimmerSwitch
-        position={[FIXTURES.loungeDimmerA.x, FIXTURES.loungeDimmerA.y, FIXTURES.loungeDimmerA.z]}
-        wall="board"
-        level={dimmer}
-        onCycle={onCycleDimmer}
-      />
-      <DimmerSwitch
-        position={[FIXTURES.loungeDimmerB.x, FIXTURES.loungeDimmerB.y, FIXTURES.loungeDimmerB.z]}
-        wall="lounge"
-        level={dimmer}
-        onCycle={onCycleDimmer}
-      />
-
-      <LoungeSconces lightsOn={lightsOn} dimmer={dimmer} />
     </group>
   );
 }
-
-preloadKeptGltf(ROOM_GLB.television);

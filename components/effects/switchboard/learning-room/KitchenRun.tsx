@@ -40,7 +40,7 @@ import {
 } from './KitchenJoinery';
 import { HOUSE_GLB, POLYHAVEN, ROOM_GLB } from './room-assets';
 import { useRepeatingPbr } from './room-textures';
-import { preloadKeptGltf, useKeptGltf } from './useKeptGltf';
+import { useKeptGltf } from './useKeptGltf';
 import { WallSwitch } from './WallSwitch';
 import { FIXTURES, KITCHEN, KITCHEN_BAYS, ROOM, type RoomInteractId } from './room-layout';
 import { RoomHit } from './RoomHit';
@@ -928,10 +928,3 @@ export function KitchenRun({
     </group>
   );
 }
-
-preloadKeptGltf(ROOM_GLB.oven);
-preloadKeptGltf(ROOM_GLB.cooktop);
-preloadKeptGltf(ROOM_GLB.toaster);
-preloadKeptGltf(ROOM_GLB.hood);
-preloadKeptGltf(HOUSE_GLB.casserole);
-preloadKeptGltf(HOUSE_GLB['bread-slice']);

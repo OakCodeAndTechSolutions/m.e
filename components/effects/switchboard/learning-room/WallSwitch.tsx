@@ -5,7 +5,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { MathUtils, type Object3D } from 'three';
 import { RoomHit } from './RoomHit';
 import { ROOM_GLB } from './room-assets';
-import { preloadKeptGltf, useKeptGltf } from './useKeptGltf';
+import { useKeptGltf } from './useKeptGltf';
 import { cloneWallFitting, useFittingLegend } from './type-i-plastic';
 
 type Props = {
@@ -57,6 +57,3 @@ export function WallSwitch({ position, wall, on, onToggle, isolator = false }: P
     </group>
   );
 }
-
-preloadKeptGltf(ROOM_GLB.switch);
-preloadKeptGltf(ROOM_GLB.isolator);

@@ -33,9 +33,9 @@ export const HOUSE_GLB = {
   pendant: house('pendant', 3),
   'potted-plant': reference('potted-plant'),
   'board-door': house('board-door', 3),
-  'board-chassis': house('board-chassis', 2),
-  'rcbo-body': house('rcbo-body', 3),
-  'isolator-body': house('isolator-body', 3),
+  'board-chassis': house('board-chassis', 3),
+  'rcbo-body': house('rcbo-body', 4),
+  'isolator-body': house('isolator-body', 4),
   'rcbo-toggle': house('rcbo-toggle', 3),
   'isolator-toggle': house('isolator-toggle', 3),
   'rcbo-test': house('rcbo-test', 3),
@@ -51,6 +51,20 @@ export const diningModelPaths: string[] = [
   HOUSE_GLB['potted-plant'],
   HOUSE_GLB['dining-table'],
   HOUSE_GLB['dining-chair'],
+];
+
+// At the board the visitor can reach the door, switch and dimmer before turning
+// to face the furniture. Keep the breaker bodies ready for an immediate tap.
+export const boardEntryModelPaths: readonly string[] = [
+  HOUSE_GLB['board-door'],
+  HOUSE_GLB['rcbo-body'],
+  HOUSE_GLB['isolator-body'],
+  HOUSE_GLB['rcbo-toggle'],
+  HOUSE_GLB['isolator-toggle'],
+  HOUSE_GLB['rcbo-test'],
+  HOUSE_GLB['hardwood-floor'],
+  ROOM_GLB.switch,
+  ROOM_GLB.dimmer,
 ];
 
 export function preloadRoomModelPaths(): string[] {

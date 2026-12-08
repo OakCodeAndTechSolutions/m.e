@@ -9,7 +9,6 @@ import { BOARD_METRES_PER_UNIT, MM } from './din';
 import type { SwitchboardMaterials } from './materials';
 import { useEarthStripeTexture } from './textures';
 import { CABLE_COLOR, CABLE_SIZE } from './wiring/board-cables';
-import { HardwareRow } from './parts/HardwareRow';
 import { tieBandGeometry } from './wiring/cable-geometry';
 import { Cable } from './wiring/Cable';
 import { sampleRoute } from './wiring/cable-route';
@@ -159,35 +158,35 @@ export function Wiring({
         cores: cores.map(sampleCore),
       };
     });
-    const ties = paths.circuits.map(({ cores }) => {
-      const [active, neutral] = cores;
-      const a = active.points[2];
-      const n = neutral.points[2];
-      const width = Math.abs(a[0] - n[0]) + active.diameter;
+    const loadCores = paths.circuits.flatMap(({ cores }) => cores.slice(0, 2));
+    const ties = [-1, 1].map((side) => {
+      const trunk = loadCores.filter((core) => Math.sign(core.points[2][0]) === side);
+      const left = Math.min(...trunk.map((c) => c.points[2][0] - c.diameter / 2));
+      const right = Math.max(...trunk.map((c) => c.points[2][0] + c.diameter / 2));
+      const thickness = Math.max(...trunk.map((c) => c.diameter));
+      const x = (left + right) / 2;
+      const y = side < 0 ? 0.53 : 0.62;
+      const z = trunk[0].points[2][2];
       const band = tieBandGeometry(
-        width * BOARD_METRES_PER_UNIT,
-        active.diameter * BOARD_METRES_PER_UNIT,
-        0.0024,
-        0.00065
+        (right - left) * BOARD_METRES_PER_UNIT,
+        thickness * BOARD_METRES_PER_UNIT,
+        0.0025,
+        0.0007
       );
       band
         .rotateX(Math.PI / 2)
         .scale(1 / BOARD_METRES_PER_UNIT, 1 / BOARD_METRES_PER_UNIT, 1 / BOARD_METRES_PER_UNIT);
-      band.translate((a[0] + n[0]) / 2, 0.714, a[2]);
-      return { x: (a[0] + n[0]) / 2, band };
+      band.translate(x, y, z);
+      return { side, band };
     });
     return { looms, links: paths.links.map(sampleCore), ties };
   }, []);
 
-  const tieXs = useMemo(() => ties.map(({ x }) => x), [ties]);
   useEffect(() => () => ties.forEach(({ band }) => band.dispose()), [ties]);
   return (
     <group>
-      <HardwareRow xs={tieXs} y={0.714} z={-0.291} material={materials.plasticGrey}>
-        <boxGeometry args={[10 * MM, 6.7 * MM, 4.1 * MM]} />
-      </HardwareRow>
-      {ties.map(({ x, band }) => (
-        <mesh key={x} geometry={band} material={materials.plasticGrey} receiveShadow />
+      {ties.map(({ side, band }) => (
+        <mesh key={side} geometry={band} material={materials.plasticDark} receiveShadow />
       ))}
       {looms.map(({ circuitId, kind, cores, samples, width, thickness, tag, tagAt }) => {
         const highlighted = circuitId === traceCircuit;

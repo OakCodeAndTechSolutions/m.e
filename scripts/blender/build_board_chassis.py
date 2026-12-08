@@ -3,11 +3,12 @@
 The carrier, rail and terminal insulators share this static mesh. The linked
 terminal coordinates and moving switchgear live in the interactive scene.
 """
-from math import cos, pi, sin
+from math import cos, pi, sin, sqrt
 from pathlib import Path
 
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'public/models/learning-room/optimized/house/board-chassis.glb'
@@ -150,6 +151,7 @@ for x in (-103, -73, -45, 26, 112):
 edge(disc(113.3, 86.8, 32.1, 5.3, 2.25, zinc), .55)
 
 # Collapse static parts by finish and bake the real-world metre scale into vertices.
+ao_width, ao_height = 140, 152
 for material in (zinc, steel, insulator):
     parts = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.active_material == material]
     bpy.ops.object.select_all(action='DESELECT')
@@ -168,6 +170,10 @@ for material in (zinc, steel, insulator):
     if material == zinc:
         # Continuous sheet grain across the back and independent UVs on the returns.
         uv = obj.data.uv_layers.active or obj.data.uv_layers.new(name='Sheet UV')
+        grain_name = uv.name
+        obj.data.uv_layers.new(name='Carrier visibility')
+        uv = obj.data.uv_layers[grain_name]
+        ao_uv = obj.data.uv_layers['Carrier visibility']
         for poly in obj.data.polygons:
             normal = poly.normal
             axes = (0, 2) if abs(normal.y) >= max(abs(normal.x), abs(normal.z)) else (
@@ -175,12 +181,64 @@ for material in (zinc, steel, insulator):
             for loop in poly.loop_indices:
                 at = obj.data.vertices[obj.data.loops[loop].vertex_index].co
                 uv.data[loop].uv = (at[axes[0]] / .22, at[axes[1]] / .22)
+                # The other folded surfaces share an unoccluded border texel.
+                ao_uv.data[loop].uv = ((at.x / .28 + .5, (at.z + .14) / .304)
+                    if at.y > .0324 and normal.y < -.95 else (.5 / ao_width, .5 / ao_height))
+        obj.data.uv_layers.active = uv
 
 nodes = zinc.node_tree.nodes
 image = nodes.new('ShaderNodeTexImage')
 image.image = bpy.data.images.load(str(ROOT / 'public/models/learning-room/optimized/reference/brushed-steel/grain.jpg'))
 # A desaturated photographic metal grain keeps the sheet distinct from painted steel.
 zinc.node_tree.links.new(image.outputs['Color'], nodes.get('Principled BSDF').inputs['Base Color'])
+
+# Bake the fixed rail, terminal feet and populated DIN row against the rear sheet.
+# This relief remains visible on a handset with screen-space occlusion disabled.
+proxies = [box((0, -.011, 0), (.233, .04, .093), None),
+           box((-.089, .013, .111), (.051, .009, .008), None),
+           box((.032, .013, .111), (.172, .009, .008), None)]
+vertices, faces = [], []
+bpy.context.view_layer.update()
+for part in bpy.context.scene.objects:
+    offset = len(vertices)
+    vertices.extend(part.matrix_world @ v.co for v in part.data.vertices)
+    faces.extend(tuple(offset + i for i in face.vertices) for face in part.data.polygons)
+surface = BVHTree.FromPolygons(vertices, faces)
+for proxy in proxies:
+    bpy.data.objects.remove(proxy, do_unlink=True)
+
+rays = []
+for i in range(48):
+    r = sqrt((i + .5) / 48)
+    azimuth = i * pi * (3 - sqrt(5))
+    rays.append(Vector((r*cos(azimuth), -sqrt(1 - r*r), r*sin(azimuth))))
+pixels = []
+for row in range(ao_height):
+    for col in range(ao_width):
+        origin = Vector((((col + .5) / ao_width - .5) * .28, .0325,
+                         (row + .5) / ao_height * .304 - .14))
+        blocked = 0
+        if 0 < row < ao_height-1 and 0 < col < ao_width-1:
+            for direction in rays:
+                distance = surface.ray_cast(origin, direction, .075)[3]
+                if distance is not None:
+                    blocked += 1 - distance / .075
+        value = 1 - .92 * blocked / len(rays)
+        pixels.extend((value, value, value, 1))
+contact = bpy.data.images.new('Carrier contact', ao_width, ao_height, alpha=False)
+contact.colorspace_settings.name = 'Non-Color'
+contact.pixels.foreach_set(pixels)
+contact.pack()
+uv_node = nodes.new('ShaderNodeUVMap')
+uv_node.uv_map = 'Carrier visibility'
+ao = nodes.new('ShaderNodeTexImage')
+ao.image = contact
+zinc.node_tree.links.new(uv_node.outputs['UV'], ao.inputs['Vector'])
+settings = bpy.data.node_groups.new('glTF Material Output', 'ShaderNodeTree')
+settings.interface.new_socket(name='Occlusion', in_out='INPUT', socket_type='NodeSocketFloat')
+output = nodes.new('ShaderNodeGroup')
+output.node_tree = settings
+zinc.node_tree.links.new(ao.outputs['Color'], output.inputs['Occlusion'])
 
 bpy.ops.export_scene.gltf(filepath=str(OUT), export_format='GLB',
     export_meshopt_compression_enable=True, export_texcoords=True)

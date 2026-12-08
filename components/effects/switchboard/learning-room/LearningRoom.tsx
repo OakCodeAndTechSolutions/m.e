@@ -32,7 +32,15 @@ function HardwoodFloor() {
 }
 
 /** Floor, ceiling, the open board wall and the three finished walls. */
-export function LearningRoom({ daylight, lightLevel }: { daylight: boolean; lightLevel: number }) {
+export function LearningRoom({
+  daylight,
+  lightLevel,
+  furnish,
+}: {
+  daylight: boolean;
+  lightLevel: number;
+  furnish: boolean;
+}) {
   return (
     <group>
       <Suspense fallback={null}>
@@ -57,7 +65,7 @@ export function LearningRoom({ daylight, lightLevel }: { daylight: boolean; ligh
       </mesh>
 
       <ExposedWall />
-      <FinishedInterior daylight={daylight} />
+      <FinishedInterior daylight={daylight} furnish={furnish} />
     </group>
   );
 }
