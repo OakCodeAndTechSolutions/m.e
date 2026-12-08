@@ -1,4 +1,5 @@
-import { DIN, DIN_Z } from './din';
+import { DIN, DIN_Z, MM } from './din';
+import enclosure from './enclosure-profile.json';
 
 export type Vec3 = [number, number, number];
 
@@ -19,15 +20,11 @@ export type CircuitPole = {
 const POLE_COUNT = 13; // 1 main + 12 RCBOs
 const RCBO_WIDTH = 0.17;
 const MODULE_PITCH = RCBO_WIDTH;
-/** Tight box: small equal side margins so poles fill the enclosure */
-const SIDE_MARGIN = 0.16;
 const POLE_SPAN = (POLE_COUNT - 1) * MODULE_PITCH;
-const BOARD_HEIGHT = 3.35;
-const BOARD_WIDTH = POLE_SPAN + RCBO_WIDTH + SIDE_MARGIN * 2;
 
 export const BOARD = {
-  width: BOARD_WIDTH,
-  height: BOARD_HEIGHT,
+  width: enclosure.tubWidth * MM,
+  height: enclosure.tubHeight * MM,
   /** Nominal tub depth. The front flange projects just past the studs. */
   depth: 0.72,
   railY: 0,
@@ -112,6 +109,8 @@ export function rcboX(index: number): number {
 export function moduleBodyZ(): number {
   return BOARD.railZ + 0.03 - DIN_Z.rear;
 }
+
+export const ESCUTCHEON_BACK_Z = moduleBodyZ() + DIN_Z.shoulder + 0.3 * MM;
 
 /**
  * Terminal clamps in module-local space: cables enter the top/bottom faces directly

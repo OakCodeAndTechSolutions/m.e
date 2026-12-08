@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useProgress, ContactShadows } from '@react-three/drei';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { NeutralToneMapping, PCFShadowMap, PerspectiveCamera } from 'three';
+import { MathUtils, NeutralToneMapping, PCFShadowMap, PerspectiveCamera } from 'three';
 import { SwitchboardProvider } from '@/components/effects/switchboard/SwitchboardContext';
 import { useSwitchboard } from '@/components/effects/switchboard/SwitchboardContext';
 import { GameInputProvider } from '@/components/effects/switchboard/learning-room/GameInputContext';
@@ -74,8 +74,8 @@ function CaptureBridge({ apiRef }: { apiRef: React.RefObject<CaptureApi | null> 
         // Capture deterministic mechanical poses; normal walkthrough interaction is unchanged.
         const hinge = scene.getObjectByName('switchboard-door-hinge');
         const cover = scene.getObjectByName('switchboard-inner-cover');
-        const door = Math.min(1, pose.boardOpen / 0.55);
-        const removal = Math.max(0, (pose.boardOpen - 0.45) / 0.55);
+        const door = MathUtils.smoothstep(pose.boardOpen, 0, 0.38);
+        const removal = MathUtils.smoothstep(pose.boardOpen, 0.60, 1);
         if (hinge) hinge.rotation.y = -1.9 * door;
         if (cover) positionInnerCover(cover, removal);
         const connections = scene.getObjectByName('switchboard-connections');

@@ -94,10 +94,10 @@ export function HouseScrollBackdrop() {
     function changeSource() {
       if (disposed || !warmed || motion.matches) return;
       const next = portrait.matches
-        ? '/videos/house-route-mobile.mp4?v=6'
+        ? '/videos/house-route-mobile.mp4?v=7'
         : compact.matches
-          ? '/videos/house-route-square.mp4?v=6'
-          : '/videos/house-route.mp4?v=6';
+          ? '/videos/house-route-square.mp4?v=7'
+          : '/videos/house-route.mp4?v=7';
       if (currentSource === next) return;
       if (media!.readyState >= 2) {
         try {

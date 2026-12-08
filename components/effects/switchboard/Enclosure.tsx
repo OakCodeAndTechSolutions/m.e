@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo } from 'react';
 import { ExtrudeGeometry, Path, Shape } from 'three';
-import { BOARD } from './circuit-data';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { BOARD, ESCUTCHEON_BACK_Z } from './circuit-data';
 import { BOARD_METRES_PER_UNIT, MM } from './din';
+import profile from './enclosure-profile.json';
 import type { SwitchboardMaterials } from './materials';
 import { BOARD_CABLE_ENTRIES, CABLE_SIZE } from './wiring/board-cables';
 import { tieBandGeometry } from './wiring/cable-geometry';
@@ -15,8 +17,6 @@ type Props = {
 
 /** Sheet steel, drawn a little heavier than 1 mm so edges catch the light. */
 const WALL = 2.5 * MM;
-/** Flush-mount frame: overlaps the plaster cut by this much on every side. */
-const FRAME_LAP = 16 * MM;
 const FRAME_T = 2 * MM;
 
 function roundedRect(shape: Shape | Path, w: number, h: number, r: number) {
@@ -31,24 +31,43 @@ function roundedRect(shape: Shape | Path, w: number, h: number, r: number) {
   shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
 }
 
-/** Front frame: a rounded steel ring around the tub opening, sitting on the plaster. */
+/** Moulded surround, recessed side walls and the ledge the removable plate seats on. */
 function useFrameGeometry() {
   return useMemo(() => {
-    const outer = new Shape();
-    roundedRect(outer, BOARD.width + FRAME_LAP * 2, BOARD.height + FRAME_LAP * 2, 6 * MM);
-    const hole = new Path();
-    roundedRect(hole, BOARD.width - WALL * 2, BOARD.height - WALL * 2, 2 * MM);
-    outer.holes.push(hole);
-    const g = new ExtrudeGeometry(outer, {
-      depth: FRAME_T,
-      bevelEnabled: true,
-      bevelThickness: 0.8 * MM,
-      bevelSize: 0.8 * MM,
-      bevelSegments: 2,
-      curveSegments: 8,
-    });
-    g.translate(0, 0, BOARD.frontZ - FRAME_T - 0.8 * MM);
-    return g;
+    const w = profile.apertureWidth;
+    const h = profile.apertureHeight;
+    const shoulder = BOARD.frontZ - FRAME_T - 0.8 * MM;
+    const seat = ESCUTCHEON_BACK_Z - 0.35 * MM;
+    function ring(
+      outerW: number,
+      outerH: number,
+      innerW: number,
+      innerH: number,
+      z: number,
+      depth: number
+    ) {
+      const outer = new Shape();
+      const hole = new Path();
+      roundedRect(outer, outerW * MM, outerH * MM, 6 * MM);
+      roundedRect(hole, innerW * MM, innerH * MM, 4 * MM);
+      outer.holes.push(hole);
+      return new ExtrudeGeometry(outer, {
+        depth,
+        bevelEnabled: true,
+        bevelThickness: 0.35 * MM,
+        bevelSize: 0.35 * MM,
+        bevelSegments: 2,
+        curveSegments: 5,
+      }).translate(0, 0, z);
+    }
+    const rings = [
+      ring(profile.flangeWidth, profile.flangeHeight, w, h, shoulder, FRAME_T),
+      ring(w + 5, h + 5, w, h, seat, shoulder - seat),
+      ring(w + 5, h + 5, w - 26, h - 8, seat - FRAME_T, FRAME_T),
+    ];
+    const frame = mergeGeometries(rings);
+    rings.forEach((part) => part.dispose());
+    return frame;
   }, []);
 }
 
@@ -172,16 +191,12 @@ export function Enclosure({ materials }: Props) {
         </mesh>
       </group>
 
-      {/* Door catches on the latch side. */}
-      {[0.9, -0.9].map((y) => (
-        <mesh
-          key={y}
-          position={[w / 2 - WALL - 0.02, y, BOARD.frontZ - 0.06]}
-          material={materials.plasticGrey}
-        >
-          <boxGeometry args={[0.04, 0.12, 0.05]} />
-        </mesh>
-      ))}
+      <mesh
+        position={[(profile.apertureWidth / 2 - 2) * MM, 0, BOARD.frontZ - 4 * MM]}
+        material={materials.enclosure}
+      >
+        <boxGeometry args={[6 * MM, 14 * MM, 7 * MM]} />
+      </mesh>
     </group>
   );
 }

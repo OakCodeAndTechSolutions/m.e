@@ -32,8 +32,8 @@ export const HOUSE_GLB = {
   'media-console': reference('media-console', 6),
   pendant: house('pendant', 3),
   'potted-plant': reference('potted-plant'),
-  'board-door': house('board-door', 2),
-  'board-chassis': house('board-chassis'),
+  'board-door': house('board-door', 3),
+  'board-chassis': house('board-chassis', 2),
   'rcbo-body': house('rcbo-body', 3),
   'isolator-body': house('isolator-body', 3),
   'rcbo-toggle': house('rcbo-toggle', 3),
@@ -55,7 +55,7 @@ export const diningModelPaths: string[] = [
 
 export function preloadRoomModelPaths(): string[] {
   return [...Object.values(ROOM_GLB), ...Object.values(HOUSE_GLB)].filter(
-    (path) => !diningModelPaths.includes(path)
+    (path) => path !== HOUSE_GLB['board-chassis'] && !diningModelPaths.includes(path)
   );
 }
 

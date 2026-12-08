@@ -4,13 +4,14 @@ import path from 'node:path';
 import { HOUSE_GLB, ROOM_GLB, diningModelPaths, preloadRoomModelPaths } from './room-assets';
 
 describe('preloadRoomModelPaths', () => {
-  it('loads the board and appliances before the dining furnishings', () => {
+  it('loads the closed board and appliances before the chassis and dining furnishings', () => {
     const initial = preloadRoomModelPaths();
     expect(initial).toContain(ROOM_GLB.fridge);
     expect(initial).toContain(HOUSE_GLB.dishwasher);
     expect(initial).toContain(HOUSE_GLB['board-door']);
+    expect(initial).not.toContain(HOUSE_GLB['board-chassis']);
     expect(diningModelPaths.every((file) => !initial.includes(file))).toBe(true);
-    expect(new Set([...initial, ...diningModelPaths])).toEqual(
+    expect(new Set([...initial, ...diningModelPaths, HOUSE_GLB['board-chassis']])).toEqual(
       new Set([...Object.values(ROOM_GLB), ...Object.values(HOUSE_GLB)])
     );
   });
