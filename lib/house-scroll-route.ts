@@ -60,7 +60,7 @@ export const houseScrollStops: ReadonlyArray<{
     selector: '#switchboard-view',
     sectionProgress: 0.3,
     location: 'Inside the switchboard',
-    position: [0.60, 1.53, 5.455],
+    position: [0.6, 1.53, 5.455],
     target: [0.015, 1.515, 5.35],
     fov: { landscape: 41, square: 43, portrait: 62 },
     boardOpen: 1,

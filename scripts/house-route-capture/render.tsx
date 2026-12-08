@@ -9,6 +9,8 @@ import { SwitchboardProvider } from '@/components/effects/switchboard/Switchboar
 import { useSwitchboard } from '@/components/effects/switchboard/SwitchboardContext';
 import { GameInputProvider } from '@/components/effects/switchboard/learning-room/GameInputContext';
 import { LearningScene } from '@/components/effects/switchboard/learning-room/LearningScene';
+import { HOUSE_GLB } from '@/components/effects/switchboard/learning-room/room-assets';
+import { loadKeptGltf } from '@/components/effects/switchboard/learning-room/useKeptGltf';
 import { DiningFurnishings } from '@/components/effects/switchboard/learning-room/FinishedInterior';
 import { RoomPortfolioObjects } from '@/components/effects/switchboard/learning-room/RoomPortfolio';
 import {
@@ -113,6 +115,7 @@ export default function HouseRouteCapture() {
     if (!apiRef.current || active || rendering) return;
     setRendering(true);
     setStatus('Preparing');
+    await loadKeptGltf(HOUSE_GLB['board-chassis']);
     await apiRef.current.prepare();
     apiRef.current.openBoard();
     await new Promise((resolve) => setTimeout(resolve, 1800));
