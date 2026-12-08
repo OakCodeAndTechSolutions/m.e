@@ -118,6 +118,15 @@ export const houseScrollStops: ReadonlyArray<{
   },
 ];
 
+const closedArrival = 0.9;
+const openingStart = 0.1;
+
+/** The camera and both covers stay still across the first board waypoint. */
+export function atClosedBoardPose(progress: number) {
+  const position = progress * (houseScrollStops.length - 1);
+  return position >= closedArrival && position <= 1 + openingStart;
+}
+
 const holdIndex = houseScrollStops.findIndex((stop) => stop.holdUntilNext);
 const inspectionHold = {
   start: holdIndex / (houseScrollStops.length - 1),
@@ -166,9 +175,9 @@ export function sampleHouseRoute(progress: number, framing: HouseFraming = 'land
   const phase = scaled - segment;
   const t =
     segment === 0
-      ? Math.min(1, phase / 0.9)
+      ? Math.min(1, phase / closedArrival)
       : segment === 1
-        ? Math.max(0, (phase - 0.1) / 0.9)
+        ? Math.max(0, (phase - openingStart) / (1 - openingStart))
         : phase;
   const points = [-1, 0, 1, 2].map(
     (offset) =>

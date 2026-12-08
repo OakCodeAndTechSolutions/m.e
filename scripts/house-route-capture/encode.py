@@ -49,9 +49,10 @@ for name, directory in [('house-route', frames), ('house-route-mobile', portrait
     ], check=True)
     print(destination.relative_to(repo), destination.stat().st_size, 'bytes')
 
-Image.open(frames / 'frame-0036.jpg').save(
-    repo / 'public/images/room-panorama/house-route-poster.webp', quality=82
-)
+for directory, suffix in [(frames, ''), (portrait, '-portrait'), (square, '-square')]:
+    Image.open(directory / 'frame-0036.jpg').save(
+        repo / f'public/images/room-panorama/house-route-poster{suffix}.webp', quality=85
+    )
 if 'board' in data:
     import io
     for mode, name in [('landscape', 'open-switchboard'), ('portrait', 'open-switchboard-portrait')]:

@@ -6,10 +6,13 @@ import { RoomLaunchLink } from '@/components/ui/room-launch-link';
 import {
   HOUSE_ROUTE_FPS,
   houseFrameTime,
+  atClosedBoardPose,
   houseProgressAtScroll,
   houseScrollStops,
 } from '@/lib/house-scroll-route';
 import styles from './immersive-journey.module.css';
+
+const closedPoster = '/images/room-panorama/house-route-poster.webp';
 
 export function HouseScrollBackdrop() {
   const video = useRef<HTMLVideoElement>(null);
@@ -18,7 +21,7 @@ export function HouseScrollBackdrop() {
   const [decoder, setDecoder] = useState(0);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [poster, setPoster] = useState('/images/room-panorama/house-route-poster.webp');
+  const [poster, setPoster] = useState(closedPoster);
   const [location, setLocation] = useState<number | null>(null);
 
   useEffect(() => {
@@ -49,10 +52,6 @@ export function HouseScrollBackdrop() {
     let lastFocus = -1;
     let shown = false;
     let unavailable = false;
-    let presentedTime = -1;
-    let presentationRequest = 0;
-    let revealTimeout = 0;
-    let revealTimedOut = false;
 
     function measure() {
       viewportHeight = surface!.clientHeight || window.innerHeight;
@@ -141,12 +140,6 @@ export function HouseScrollBackdrop() {
     }
     function releaseMedia() {
       window.clearTimeout(seekTimeout);
-      window.clearTimeout(revealTimeout);
-      if (presentationRequest) media!.cancelVideoFrameCallback(presentationRequest);
-      presentationRequest = 0;
-      presentedTime = -1;
-      revealTimeout = 0;
-      revealTimedOut = false;
       cancelAnimationFrame(sourceFrame);
       sourceFrame = 0;
       requestedTime = -1;
@@ -241,14 +234,6 @@ export function HouseScrollBackdrop() {
       waitingForSeek = false;
       wake();
     }
-    function trackFirstPicture() {
-      if (shown || presentationRequest || !media!.requestVideoFrameCallback) return;
-      presentationRequest = media!.requestVideoFrameCallback((_, picture) => {
-        presentationRequest = 0;
-        presentedTime = picture.mediaTime;
-        wake();
-      });
-    }
     function update() {
       frame = 0;
       if (
@@ -258,6 +243,9 @@ export function HouseScrollBackdrop() {
       )
         return;
       const progress = houseProgressAtScroll(window.scrollY, anchors);
+      const closed = atClosedBoardPose(progress) && !motion.matches;
+      if (surface!.dataset.closedPose !== String(closed))
+        surface!.dataset.closedPose = String(closed);
       const stop = Math.min(
         houseScrollStops.length - 1,
         Math.round(progress * (houseScrollStops.length - 1))
@@ -306,7 +294,6 @@ export function HouseScrollBackdrop() {
         warm();
         if (unavailable) return;
         desiredTime = houseFrameTime(progress, media!.duration);
-        if (currentSource) trackFirstPicture();
         seek();
         if (
           !shown &&
@@ -317,23 +304,9 @@ export function HouseScrollBackdrop() {
           requestedTime === desiredTime &&
           Math.abs(media!.currentTime - desiredTime) <= 0.5 / HOUSE_ROUTE_FPS
         ) {
-          // A native paused player can report the seek before it paints the target.
-          // Keep the poster in place until the compositor presents that first picture.
-          if (
-            !media!.requestVideoFrameCallback ||
-            revealTimedOut ||
-            Math.abs(presentedTime - desiredTime) < 1 / HOUSE_ROUTE_FPS
-          ) {
-            shown = true;
-            window.clearTimeout(revealTimeout);
-            setReady(true);
-          } else if (!revealTimeout) {
-            // Some paused decoders only send callbacks while playing.
-            revealTimeout = window.setTimeout(() => {
-              revealTimedOut = true;
-              wake();
-            }, 220);
-          }
+          shown = true;
+          setPoster(closedPoster);
+          setReady(true);
         }
       }
     }
@@ -395,7 +368,21 @@ export function HouseScrollBackdrop() {
           data-house-mode={ready ? 'scrub' : 'poster'}
           data-house-failed={failed}
         >
-          <Image src={poster} alt="" fill unoptimized className={styles.housePoster} />
+          <picture>
+            {poster === closedPoster && (
+              <>
+                <source
+                  media="(max-aspect-ratio: 3/4)"
+                  srcSet="/images/room-panorama/house-route-poster-portrait.webp"
+                />
+                <source
+                  media="(max-aspect-ratio: 7/5)"
+                  srcSet="/images/room-panorama/house-route-poster-square.webp"
+                />
+              </>
+            )}
+            <Image src={poster} alt="" fill unoptimized className={styles.housePoster} />
+          </picture>
           <video
             key={decoder}
             ref={video}
