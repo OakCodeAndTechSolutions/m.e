@@ -3,9 +3,23 @@ import { Vector3 } from 'three';
 import { portfolioStops } from '@/lib/portfolio-tour';
 import { playingCameraAnchor } from './player-motion';
 import { resolvePlayerPosition } from './room-layout';
-import { ROOM_EXHIBITS, roomPortfolioPose } from './room-portfolio';
+import { ROOM_EXHIBITS, hasLeftBoardView, roomPortfolioPose } from './room-portfolio';
 
 describe('portfolio tour stops', () => {
+  it('keeps the wall ready for inspection and streams the room on a turn, step or exhibit jump', () => {
+    const board = roomPortfolioPose('wired-home');
+    expect(hasLeftBoardView(board)).toBe(false);
+    expect(hasLeftBoardView({ ...board, x: board.x - 0.2 })).toBe(false);
+    for (const yaw of [-0.2, 0.2]) {
+      expect(hasLeftBoardView({ ...board, yaw: board.yaw + yaw })).toBe(true);
+    }
+    expect(hasLeftBoardView({ ...board, x: board.x + 0.2 })).toBe(true);
+    expect(hasLeftBoardView({ ...board, z: board.z + 0.2 })).toBe(true);
+    for (const { id } of portfolioStops.filter((stop) => stop.id !== 'wired-home')) {
+      expect(hasLeftBoardView(roomPortfolioPose(id))).toBe(true);
+    }
+  });
+
   it.each(portfolioStops)('lands on walkable ground facing the $location exhibit', ({ id }) => {
     const pose = roomPortfolioPose(id);
     expect(resolvePlayerPosition(pose.x, pose.z)).toEqual({ x: pose.x, z: pose.z });

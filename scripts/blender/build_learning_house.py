@@ -1969,6 +1969,13 @@ def module_shell(isolator):
             bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=r-.00012, radius2=r+.00065,
                 depth=.0023, location=xyz((x, screw_y, shoulder-.0009)), rotation=(pi/2, 0, 0))
             cutout(shell, bpy.context.object)
+            # The lip rolls into the counterbore. Intermediate rings let the baked
+            # contact falloff stay inside the well even on the low-detail renderer.
+            rings = [(r+.00072, .00002), (r+.00053, .00023), (r+.00026, .00013),
+                     (r-.00004, -.00053), (r-.00016, -.00145), (r-.00019, -.00225)]
+            pressed_sheet('Rolled edge of screw well', [
+                [(x+radius*cos(2*pi*j/24), screw_y+radius*sin(2*pi*j/24), shoulder+depth)
+                 for j in range(24)] for radius, depth in rings], DEVICE_PC)
             clamp_z = shoulder - d['clampBehindShoulder']
             throat = .0078 if isolator else .0061
             cutout(shell, block_tool((x, side * (half - .004), clamp_z), (throat, .017, .0066)))
@@ -1978,16 +1985,24 @@ def module_shell(isolator):
                     (.00065, .007, .0054), CLAMP, .00012, segments=1)
             box('Serrated terminal clamp bed', (x, side * (half - .0055), clamp_z - .00255),
                 (throat - .001, .007, .00065), CLAMP, .00012, segments=1)
+            box('Captive pressure plate', (x, screw_y, clamp_z + .0022),
+                (throat - .0013, .00435, .00082), CLAMP, .00028, segments=2)
+            shaft = round_tool((x, screw_y, shoulder - .0072), .0058, r * .52)
+            finish(shaft, 'Clamp screw shank', TERMINAL_STEEL)
             for tooth in range(4):
                 box('Terminal clamp serration', (x, side * (half - .0033 - tooth * .00125), clamp_z - .0021),
                     (throat - .0014, .00038, .00035), CLAMP, .00008, segments=1)
-            screw = round_tool((x, screw_y, shoulder - .0038), .0026, r - .0006)
+            screw = round_tool((x, screw_y, shoulder - .0042), .0026, r - .00044)
             finish(screw, 'Recessed combination screw', TERMINAL_STEEL)
-            for dims in ((r * 1.55, .00102, .002), (.00093, r * 1.12, .002)):
-                cutout(screw, block_tool((x, screw_y, shoulder - .00245), dims))
-                box('Drive recess floor', (x, screw_y, shoulder - .00341),
+            angle = (.58 if x >= 0 else -.31) + side * .39
+            for dims in ((r * 1.64, .00097, .0022), (.00092, r * 1.17, .0022)):
+                drive = block_tool((x, screw_y, shoulder - .0029), dims)
+                drive.rotation_euler.y = angle
+                cutout(screw, drive)
+                floor = box('Drive recess floor', (x, screw_y, shoulder - .00397),
                     (dims[0] * .96, dims[1] * .94, .00011), RECESS_STEEL, .00002, segments=1)
-            bevel(screw, .00018, 1)
+                floor.rotation_euler.y = angle
+            bevel(screw, .00024, 2)
 
     # Case weld lines, small tooling bosses and a clipped-on rail latch are separate parts.
     for side in (-1, 1):

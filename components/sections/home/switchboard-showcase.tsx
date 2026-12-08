@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, Briefcase, DoorOpen, HelpCircle, Map, Moon, Sun } from 'lucide-react';
+import { ArrowRight, Briefcase, DoorOpen, HelpCircle, Map, Menu, Moon, Sun } from 'lucide-react';
 import { HeroScene } from '@/components/effects/hero-scene';
 import type { RoomTimeOfDay } from '@/components/effects/switchboard/learning-room/room-lighting';
 import { Button } from '@/components/ui/button';
@@ -36,6 +36,7 @@ export default function SwitchboardShowcase() {
   const currentStop = portfolioStops[stopIndex];
   const currentExhibit = currentStop && panelForStop(currentStop.id);
   const nextStop = portfolioStops[stopIndex + 1];
+  const inspecting = stop?.id === 'wired-home' && !guiding;
 
   const enter = useCallback((opener?: HTMLElement | null) => {
     openerRef.current = opener ?? document.getElementById('explore');
@@ -44,7 +45,7 @@ export default function SwitchboardShowcase() {
     setExplore(true);
     setPanel(null);
     const destination = portfolioStops.find(({ id }) => id === opener?.dataset.roomStop);
-    setGuiding(Boolean(destination));
+    setGuiding(Boolean(destination && destination.id !== 'wired-home'));
     if (destination) {
       setStop((previous) => ({ id: destination.id, sequence: (previous?.sequence ?? 0) + 1 }));
       setVisited((previous) => new Set([...previous, destination.id]));
@@ -232,7 +233,10 @@ export default function SwitchboardShowcase() {
           <div
             role="group"
             aria-label="Room navigation"
-            className="pointer-events-none fixed inset-x-0 top-0 z-[70] grid grid-cols-4 gap-1 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] sm:flex sm:justify-end sm:gap-1.5 sm:pl-[max(0.75rem,env(safe-area-inset-left))] sm:pr-[max(0.75rem,env(safe-area-inset-right))] sm:pt-[max(0.75rem,env(safe-area-inset-top))]"
+            className={cn(
+              'pointer-events-none fixed inset-x-0 top-0 z-[70] gap-1 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] sm:flex sm:justify-end sm:gap-1.5 sm:pl-[max(0.75rem,env(safe-area-inset-left))] sm:pr-[max(0.75rem,env(safe-area-inset-right))] sm:pt-[max(0.75rem,env(safe-area-inset-top))]',
+              inspecting ? 'flex justify-end' : 'grid grid-cols-4'
+            )}
           >
             <Button
               ref={tourRef}
@@ -241,30 +245,44 @@ export default function SwitchboardShowcase() {
               variant="outline"
               className={roomButton}
               aria-haspopup="dialog"
-              onClick={(event) => showPanel({ view: 'tour' }, event.currentTarget)}
+              onClick={(event) =>
+                showPanel({ view: inspecting ? 'menu' : 'tour' }, event.currentTarget)
+              }
             >
-              <Map size={15} aria-hidden /> Tour
+              {inspecting ? (
+                <>
+                  <Menu size={15} aria-hidden /> Room menu
+                </>
+              ) : (
+                <>
+                  <Map size={15} aria-hidden /> Tour
+                </>
+              )}
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className={roomButton}
-              aria-haspopup="dialog"
-              onClick={(event) => browseWork(event.currentTarget)}
-            >
-              <Briefcase size={15} aria-hidden /> Work
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className={roomButton}
-              aria-haspopup="dialog"
-              onClick={(event) => showPanel({ view: 'help' }, event.currentTarget)}
-            >
-              <HelpCircle size={15} aria-hidden /> Help
-            </Button>
+            {!inspecting && (
+              <>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className={roomButton}
+                  aria-haspopup="dialog"
+                  onClick={(event) => browseWork(event.currentTarget)}
+                >
+                  <Briefcase size={15} aria-hidden /> Work
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className={roomButton}
+                  aria-haspopup="dialog"
+                  onClick={(event) => showPanel({ view: 'help' }, event.currentTarget)}
+                >
+                  <HelpCircle size={15} aria-hidden /> Help
+                </Button>
+              </>
+            )}
             <Button type="button" size="sm" variant="outline" className={roomButton} onClick={exit}>
               <DoorOpen size={15} aria-hidden /> Exit
             </Button>
@@ -310,7 +328,7 @@ export default function SwitchboardShowcase() {
                   {nextStop && <ArrowRight className="hidden sm:block" size={14} aria-hidden />}
                 </Button>
               </>
-            ) : (
+            ) : !inspecting ? (
               <Button
                 type="button"
                 size="sm"
@@ -326,7 +344,7 @@ export default function SwitchboardShowcase() {
                 )}
                 <span aria-live="polite">{timeOfDay === 'daylight' ? 'Daylight' : 'Dusk'}</span>
               </Button>
-            )}
+            ) : null}
           </div>
           {panel && (
             <RoomPortfolioPanel

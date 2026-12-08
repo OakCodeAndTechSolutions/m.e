@@ -185,9 +185,17 @@ export function barLayout() {
 
 export const BAR_PORTS = { neutral: 3, earth: ROOM_CIRCUIT_IDS.size + 2 } as const;
 
+// Tilt the link to present the screw drives to the opening and its cable
+// tunnels to the space underneath. Coordinates below are inside each bore.
+export const LINK_TILT = (77 * Math.PI) / 180;
+
 function barPort(cx: number, width: number, count: number, i: number): Vec3 {
   const usable = width - 0.12;
-  return [cx - usable / 2 + (usable * i) / (count - 1), BOARD.barY, BOARD.barZ + 0.018];
+  return [
+    cx - usable / 2 + (usable * i) / (count - 1),
+    BOARD.barY - Math.sin(LINK_TILT) * 0.018,
+    BOARD.barZ + Math.cos(LINK_TILT) * 0.018,
+  ];
 }
 
 /** Front-facing tunnels, from the supply at port zero to the bond at the far end. */

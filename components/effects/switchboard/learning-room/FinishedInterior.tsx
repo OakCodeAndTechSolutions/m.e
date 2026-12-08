@@ -72,7 +72,7 @@ function Plaster({ at, size }: { at: V3; size: V3 }) {
  * Lined walls. The kitchen and lounge linings run on into the corners behind the open
  * board wall's end studs, as they would on site.
  */
-export function FinishedInterior({ daylight }: { daylight: boolean }) {
+export function FinishedInterior({ daylight, furnish }: { daylight: boolean; furnish: boolean }) {
   const { width: w, depth: d, height: h } = ROOM;
   const lined = w - FRAME.back;
   return (
@@ -86,11 +86,17 @@ export function FinishedInterior({ daylight }: { daylight: boolean }) {
       <Plaster at={[w + 0.025, 0.36, 3.4]} size={[0.08, 0.72, 4.16]} />
       <Plaster at={[w + 0.025, 2.52, 3.4]} size={[0.08, 0.36, 4.16]} />
       <group position={[w - 0.015, 1.53, 3.4]} rotation={[0, -Math.PI / 2, 0]}>
-        <Suspense fallback={null}>
-          <HouseModel asset="window-joinery" at={[0, 0, 0]} />
-          <HouseModel asset="window-curtain" at={[-1.82, 1.132, 0.158]} scale={[1.2, 1, 0.87]} />
-          <HouseModel asset="window-curtain" at={[2.025, 1.132, 0.158]} scale={[-0.85, 1, 1.08]} />
-        </Suspense>
+        {furnish && (
+          <Suspense fallback={null}>
+            <HouseModel asset="window-joinery" at={[0, 0, 0]} />
+            <HouseModel asset="window-curtain" at={[-1.82, 1.132, 0.158]} scale={[1.2, 1, 0.87]} />
+            <HouseModel
+              asset="window-curtain"
+              at={[2.025, 1.132, 0.158]}
+              scale={[-0.85, 1, 1.08]}
+            />
+          </Suspense>
+        )}
         {[-1.533, -0.522, 0.522, 1.533].map((centre) => (
           <mesh
             key={centre}
@@ -111,10 +117,12 @@ export function FinishedInterior({ daylight }: { daylight: boolean }) {
           </mesh>
         ))}
       </group>
-      <Suspense fallback={null}>
-        <GardenBackdrop daylight={daylight} />
-        <HouseModel asset="room-mouldings" at={[0, 0, 0]} />
-      </Suspense>
+      {furnish && (
+        <Suspense fallback={null}>
+          <GardenBackdrop daylight={daylight} />
+          <HouseModel asset="room-mouldings" at={[0, 0, 0]} />
+        </Suspense>
+      )}
     </group>
   );
 }

@@ -37,11 +37,12 @@ import {
 import { boardControlTarget, roomTargetAtPointer, roomTargetAtView } from './room-target';
 import type { RoomPlayState } from './room-play';
 import { emptyKeys, usePlayerInput, type Zoom } from './use-player-input';
-import { roomPortfolioPose, type RoomPortfolioControls } from './room-portfolio';
+import { hasLeftBoardView, roomPortfolioPose, type RoomPortfolioControls } from './room-portfolio';
 
 type Props = {
   enabled: boolean;
   onExit: () => void;
+  onLeaveBoard?: () => void;
   play: RoomPlayState;
 } & Pick<RoomPortfolioControls, 'portfolioStop' | 'portfolioPaused'>;
 
@@ -61,7 +62,14 @@ const wallDirections = [
 const FOV_BOARD = BOARD_INSPECT.fov;
 const BOARD_DEVICES = ['main', ...CIRCUITS.map((circuit) => circuit.id)];
 
-export function Player({ enabled, onExit, play, portfolioStop, portfolioPaused = false }: Props) {
+export function Player({
+  enabled,
+  onExit,
+  onLeaveBoard,
+  play,
+  portfolioStop,
+  portfolioPaused = false,
+}: Props) {
   const { gl, events, invalidate, scene, camera, size } = useThree();
   const portrait = size.width / size.height < 0.72;
   const entryTarget = portrait ? IDLE_CAMERA.portraitTarget : IDLE_CAMERA.target;
@@ -368,6 +376,7 @@ export function Player({ enabled, onExit, play, portfolioStop, portfolioPaused =
         visitedStop.current = tourJump.sequence;
         pose.current = roomPortfolioPose(tourJump.id);
       }
+      if (onLeaveBoard && hasLeftBoardView(pose.current)) onLeaveBoard();
       zoomRef.current = { hold: false, amount: 0 };
       cameraTransition.current = 0;
       shake.current = 0;
@@ -420,6 +429,7 @@ export function Player({ enabled, onExit, play, portfolioStop, portfolioPaused =
         }
       );
       pose.current = next;
+      if (!boardLocked && onLeaveBoard && hasLeftBoardView(next)) onLeaveBoard();
       if (stunned && !reducedMotion) shake.current = Math.max(shake.current, 0.35);
 
       const boardNear = coverOpen || nearBoard(next.x, next.z);

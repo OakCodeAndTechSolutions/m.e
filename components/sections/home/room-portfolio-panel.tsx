@@ -11,10 +11,11 @@ import { operatedPublications } from '@/lib/operated-sites';
 import { cn } from '@/lib/utils';
 
 export type RoomPanel =
-  | { view: 'tour' | 'gallery' | 'help' | 'intro' | 'publications' }
+  | { view: 'menu' | 'tour' | 'gallery' | 'help' | 'intro' | 'publications' }
   | { view: 'story'; slug: string; fromGallery?: boolean };
 
 const titles = {
+  menu: 'Room menu',
   tour: 'Tour the wired home',
   gallery: 'Selected work',
   help: 'Room controls',
@@ -123,6 +124,15 @@ export function RoomPortfolioPanel({
       </div>
 
       <div className="space-y-4 py-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:space-y-5 sm:px-7 sm:py-5">
+        {panel.view === 'menu' && (
+          <nav aria-label="Room options" className="grid gap-2">
+            {(['tour', 'gallery', 'help'] as const).map((view) => (
+              <button key={view} type="button" className={action} onClick={() => onPanel({ view })}>
+                {titles[view]}
+              </button>
+            ))}
+          </nav>
+        )}
         {panel.view === 'tour' && (
           <>
             <div className="flex flex-wrap gap-2">
