@@ -17,7 +17,7 @@ describe('frame budget', () => {
   });
 
   it('reduces quality before sustained 30fps feels unusable, and stops at the floor', () => {
-    expect(run(20, 30).changes).toEqual(DPR_LEVELS.slice(1));
+    expect(run(20, 30).changes).toEqual(DPR_LEVELS.slice(1, -1));
   });
 
   it('ignores startup work and one isolated slow window', () => {
@@ -41,13 +41,13 @@ describe('frame budget', () => {
   });
 
   it('adapts even when sustained rendering is slower than four frames per second', () => {
-    expect(run(20, 3, createFrameBudget(1)).changes).toEqual([0.85, 0.7]);
+    expect(run(20, 3, createFrameBudget(1)).changes).toEqual([0.85, 0.7, 0.5]);
   });
 
   it('reduces resolution during repeated multi-second frames, including at startup', () => {
     const sample = createFrameBudget(1);
     expect([1.1, 0.9, 2.3].map((dt) => sampleFrameBudget(sample, dt))).toEqual([null, null, 0.85]);
-    expect(run(20, 0.5, sample).changes).toEqual([0.7]);
+    expect(run(20, 0.5, sample).changes).toEqual([0.7, 0.5]);
   });
 
   it('clears the stall count on a healthy frame or invalid timing sample', () => {

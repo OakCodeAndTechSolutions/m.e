@@ -20,7 +20,7 @@ test('a phone visitor can trace a cable, trip its breaker and refit the cover', 
 }) => {
   test.skip(!hasTouch, 'Uses physical touch locations on the switchboard.');
   // The Linux runner uses software rendering for the complete interaction sequence.
-  test.setTimeout(process.env.CI ? 300_000 : 180_000);
+  test.setTimeout(process.env.CI ? 420_000 : 180_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

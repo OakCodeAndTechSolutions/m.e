@@ -6,7 +6,9 @@ export type FrameBudget = {
   level: number;
   warmup: number;
 };
-export const DPR_LEVELS = [1.25, 1, 0.85, 0.7] as const;
+export const MINIMUM_DPR = 0.5;
+export const DPR_LEVELS = [1.25, 1, 0.85, 0.7, MINIMUM_DPR] as const;
+const LAST_NORMAL_LEVEL = DPR_LEVELS.length - 2;
 
 export function createFrameBudget(initialDpr: number = DPR_LEVELS[0]): FrameBudget {
   const level = DPR_LEVELS.findIndex((dpr) => dpr <= initialDpr);
@@ -44,7 +46,10 @@ export function sampleFrameBudget(sample: FrameBudget, delta: number): number | 
   sample.elapsed += delta;
   sample.frames++;
   if (sample.elapsed < 1.5) return null;
-  sample.slowWindows = sample.frames / sample.elapsed < 50 ? sample.slowWindows + 1 : 0;
+  // Keep fine switchgear legible at 30fps. Reserve half resolution for
+  // renderers still taking over 100ms per frame at the normal quality floor.
+  const threshold = sample.level >= LAST_NORMAL_LEVEL ? 10 : 50;
+  sample.slowWindows = sample.frames / sample.elapsed < threshold ? sample.slowWindows + 1 : 0;
   sample.elapsed = 0;
   sample.frames = 0;
   if (sample.slowWindows < 2 || sample.level === DPR_LEVELS.length - 1) return null;
