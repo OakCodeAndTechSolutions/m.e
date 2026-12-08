@@ -149,54 +149,34 @@ export type LabelStripCell = {
   tone?: 'main' | 'circuit' | 'spare';
 };
 
-const STRIP_CELL_W = 320;
-const STRIP_CELL_H = 440;
+const STRIP_CELL_W = 150;
+const STRIP_CELL_H = 134;
 
-/**
- * One engraved label strip under the pole row — one cell per pole.
- * Landscape canvas so the aspect matches the mesh and the text stays crisp.
- */
+/** Individual printed circuit labels on a narrow white backing strip. */
 export function useLabelStripTexture(cells: LabelStripCell[]) {
   const key = JSON.stringify(cells);
   return useMemo(
     () =>
       makeCanvas(STRIP_CELL_W * cells.length, STRIP_CELL_H, (ctx) => {
         const w = STRIP_CELL_W * cells.length;
-        ctx.fillStyle = '#f7f5ef';
+        ctx.fillStyle = '#edece6';
         ctx.fillRect(0, 0, w, STRIP_CELL_H);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         cells.forEach((cell, i) => {
-          const x0 = i * STRIP_CELL_W;
-          const cx = x0 + STRIP_CELL_W / 2;
-          const tone = cell.tone ?? 'circuit';
-          const badge = tone === 'main' ? '#9b1c1c' : tone === 'spare' ? '#71717a' : '#1e3a5f';
-
-          // Cell divider
-          ctx.fillStyle = '#c9c4b8';
-          ctx.fillRect(x0, 0, 4, STRIP_CELL_H);
-
-          // Designation badge
-          ctx.fillStyle = badge;
-          ctx.fillRect(x0 + 26, 24, STRIP_CELL_W - 52, 128);
-          ctx.fillStyle = '#fafafa';
-          ctx.font = `800 ${cell.id.length > 2 ? 62 : 92}px "Segoe UI", system-ui, sans-serif`;
-          ctx.fillText(cell.id, cx, 90);
-
-          // Description lines
-          ctx.fillStyle = tone === 'spare' ? '#71717a' : '#18181b';
-          const lines = cell.lines.slice(0, 3);
-          const size = lines.some((l) => l.length > 8) ? 50 : 60;
-          ctx.font = `800 ${size}px "Segoe UI", system-ui, sans-serif`;
-          const lineH = size + 14;
-          const startY = 236 + ((3 - lines.length) * lineH) / 2;
-          lines.forEach((line, li) => ctx.fillText(line, cx, startY + li * lineH));
+          const left = i * STRIP_CELL_W;
+          const x = left + STRIP_CELL_W / 2;
+          ctx.fillStyle = cell.tone === 'main' ? '#a02e2c' : '#276540';
+          ctx.fillRect(left + 3, 4, STRIP_CELL_W - 6, STRIP_CELL_H - 8);
+          ctx.fillStyle = '#fffef8';
+          ctx.font = 'bold 29px Arial, sans-serif';
+          ctx.fillText(cell.id, x, 30);
+          ctx.font = 'bold 22px Arial, sans-serif';
+          const firstY = 85 - (cell.lines.length - 1) * 12;
+          cell.lines.forEach((line, j) =>
+            ctx.fillText(line, x, firstY + j * 24, STRIP_CELL_W - 12)
+          );
         });
-        ctx.fillStyle = '#c9c4b8';
-        ctx.fillRect(w - 4, 0, 4, STRIP_CELL_H);
-        ctx.fillRect(0, 0, w, 4);
-        ctx.fillRect(0, STRIP_CELL_H - 4, w, 4);
-        paperGrain(ctx, w, STRIP_CELL_H, 0.05);
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key]

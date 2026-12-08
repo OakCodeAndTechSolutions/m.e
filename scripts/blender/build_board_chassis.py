@@ -1,9 +1,9 @@
 """Build the folded switchboard carrier in millimetres, viewed from the open door.
 
-The rail web and terminal bars live in Three.js so their clamp coordinates stay
-shared with the wiring. This file builds the metalwork and insulators behind them.
+The carrier, rail and terminal insulators share this static mesh. The linked
+terminal coordinates and moving switchgear live in the interactive scene.
 """
-from math import pi
+from math import cos, pi, sin
 from pathlib import Path
 
 import bpy
@@ -112,9 +112,31 @@ for side in (-1, 1):
         fixing(side * 110, height, 32.88)
     x = side * 117.3
     edge(box((x, 24.9, 0), (1.7, 16, 42), zinc), .5)
-    edge(box((x - side * 4.6, 17, 0), (10.6, 1.6, 42), zinc), .5)
+    edge(box((x - side * 4.6, 17.83, 0), (10.6, 1.6, 42), zinc), .5)
     edge(box((x - side * 6, 32.1, 0), (13, 1.6, 49), zinc), .5)
     fixing(x - side * 6, 20, 31.2)
+
+# TS35/7.5. The perforated web bears on the two feet and both free lips
+# face the rear clips of the breakers. The web and punched holes are one sheet.
+web = box((0, 16.53, 0), (258, 1, 25), zinc)
+for slot_x in range(-112, 114, 25):
+    perimeter = [(slot_x + center + 2.6*cos(angle), 2.6*sin(angle))
+                 for center, start in ((4.9, -pi/2), (-4.9, pi/2))
+                 for angle in (start + i*pi/10 for i in range(11))]
+    n = len(perimeter)
+    vertices = [(x, y, z) for y in (14,19) for x,z in perimeter]
+    faces = [tuple(range(n)), tuple(reversed(range(n,2*n)))]
+    faces += [(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]
+    mesh = bpy.data.meshes.new('Obround punch')
+    mesh.from_pydata(vertices, [], faces)
+    punch = bpy.data.objects.new('Rail tool', mesh)
+    bpy.context.collection.objects.link(punch)
+    cut(web, punch)
+edge(web, .2)
+for side in (-1, 1):
+    edge(box((0, 13.28, side*12), (258, 7.5, 1), zinc), .3)
+    edge(box((0, 10.03, side*14.75), (258, 1, 5.5), zinc), .27)
+    fixing(side*112, 0, 16.03)
 
 # Moulded feet seat the brass links against the carrier. Side webs carry the
 # overhanging ends. Their front lips sit below the conductor openings.

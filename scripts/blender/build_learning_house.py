@@ -1377,18 +1377,53 @@ def room_mouldings():
 
 
 def board_door():
-    # Centred on the door; +Z points into the room in glTF.
-    scale = .018 / .17
-    w, h = (2.53 + .006 / scale) * scale, (3.35 + .006 / scale) * scale
-    coat = material('Neutral white enclosure enamel', 'ebedeb', .37)
-    box('Folded door skin', (0, 0, .00045), (w, h, .0017), coat, .0007)
-    for side in (-1,1):
-        box('Door edge return', (side*(w/2-.00085),0,-.0029), (.0017,h-.002,.0061),coat,.0005)
-        box('Door closure fold', (0,side*(h/2-.00085),-.0029), (w-.002,.0017,.0061),coat,.0005)
-    x = w / 2 - .017
-    profile('Quarter-turn latch bezel', (x, 0, 0), [(0, .001), (0, .0073),
-            (.0027, .0073), (.0036, .0053), (.0036, .001)], TERMINAL_STEEL, sides=28).rotation_euler.x = pi / 2
-    box('Recessed latch keyway', (x, 0, .0037), (.007, .0012, .0008), BLACK, .0003)
+    # Measured front outline and side elevation from the MX9SB113F dimension drawing.
+    dims = json.loads((ROOT / 'components/effects/switchboard/enclosure-profile.json').read_text())
+    w, h = dims['doorWidth'] / 1000, dims['doorHeight'] / 1000
+    resin = material('Signal white moulded front', 'eaedea', .34)
+    inside = material('Latch liner', '939995', .54)
+    # A crowned, hollow skin with integral grooves and a return on all four sides.
+    xs = set(w * (i / 28 - .5) for i in range(29))
+    for side in (-1, 1):
+        for inset in (.0001, .0006, .0015, .003, .005, .007, .008, .009,
+                      .020, .021, .022, .036, .037, .038):
+            xs.add(side * (w / 2 - inset))
+    def surface(x):
+        depth = .010 + .0075 * (1 - (2*x / w)**2)
+        for inset in (.008, .021, .037):
+            depth -= .00085 * exp(-((w/2 - abs(x) - inset) / .0007)**2)
+        return depth
+    rows = []
+    for x in sorted(xs):
+        end = max(0, abs(x) - (w/2 - .005))
+        half = h/2 - .005 + sqrt(max(0, .005**2 - end**2))
+        z = surface(x)
+        rows.append([(x, -half, .001), (x, -half, z - .001),
+                     (x, -half + .0008, z), (x, half - .0008, z),
+                     (x, half, z - .001), (x, half, .001),
+                     (x, half - .0018, .001), (x, half - .0018, z - .0023),
+                     (x, -half + .0018, z - .0023), (x, -half + .0018, .001)])
+    pressed_sheet('Crowned reversible door skin', rows, resin, cap=True)
+    for side in (-1, 1):
+        x = side * (w / 2 - .0008)
+        box('Hollow door edge return', (x, 0, .0053), (.0016,h-.010,.0094),resin,.0007)
+        for y in (-h*.33, h*.33):
+            box('Moulded hinge seat', (x-side*.003, y, .0024), (.006,.011,.004),resin,.0008)
+    # Oval moulding with a swept thumb recess and contrasting central insert.
+    x = w / 2 - .039
+    z = surface(x)
+    ring = []
+    for rx, ry, rise in ((.015,.044,-.001),(.014,.043,.002),(.011,.034,.0065),
+                         (.0085,.019,.007),(.007,.013,.003),(.0062,.011,.002)):
+        ring.append([(x+rx*cos(k*pi/20),ry*sin(k*pi/20),z+rise) for k in range(40)])
+    pressed_sheet('Oval latch surround', ring, resin)
+    insert = [[(x + rx*cos(k*pi/16), ry*sin(k*pi/16), z+rise) for k in range(32)]
+              for rx, ry, rise in ((.0062,.011,.001), (.0062,.011,.0035), (.0057,.0105,.004))]
+    pressed_sheet('Recessed latch insert', insert, inside, cap=True)
+    box('Latch drive slot', (x,0,z+.0041), (.0068,.0012,.0005), BLACK, .00025)
+    box('Rear latch spindle', (x,0,.003), (.015,.012,.014),inside,.0017)
+    box('Rear latch tongue', (x+.017,0,.0008), (.041,.009,.003),resin,.001)
+
 
 
 def cutout(obj, cutter):
@@ -2093,7 +2128,7 @@ def export_asset(name, build, placement):
     compress_geometry = name in ('sofa', 'portfolio-tablet', 'portfolio-hardware', 'publications-shelf',
                                  'window-curtain', 'window-joinery', 'room-mouldings', 'kitchen-island',
                                  'dining-table', 'dining-chair', 'coffee-table', 'rcbo-body', 'isolator-body',
-                                 'rcbo-toggle', 'isolator-toggle', 'rcbo-test')
+                                 'rcbo-toggle', 'isolator-toggle', 'rcbo-test', 'board-door')
     bpy.ops.export_scene.gltf(filepath=str(OUTPUT / (name + '.glb')), export_format='GLB',
                               use_selection=True, export_vertex_color='ACTIVE',
                               export_meshopt_compression_enable=compress_geometry,

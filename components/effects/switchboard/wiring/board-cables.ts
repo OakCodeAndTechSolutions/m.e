@@ -30,8 +30,8 @@ const LOOM: { id: string; circuitId: string; kind: CableKind }[] = [
   { id: 'submain', circuitId: 'submain', kind: 'submain' },
 ];
 
-const inset = 0.03 / BOARD_METRES_PER_UNIT;
-const span = BOARD.width - inset * 2;
+// The drilled cable-entry group spans the carrier above the poles.
+const span = 0.224 / BOARD_METRES_PER_UNIT;
 const z = 0.045 / BOARD_METRES_PER_UNIT - BOARD.depth / 2;
 
 export const BOARD_CABLE_ENTRIES = LOOM.map((c, i) => ({

@@ -39,6 +39,9 @@ for name, directory in [('house-route', frames), ('house-route-mobile', portrait
         '-vf', ','.join(filters),
         '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
         '-c:v', 'libx264', '-preset', 'slow', '-crf', '26',
+        # Native players prime a distant seek from its preceding frame. Make both
+        # pictures independently decodable at the closed, open and detail stops.
+        '-force_key_frames', ','.join(f'{frame / data["fps"]:.6f}' for frame in (35,36,71,72,107,108)),
         # Spend extra bits on the exposed lettering from door opening through inspection.
         '-x264-params', 'zones=36,150,b=1.45',
         '-g', '4' if name == 'house-route-mobile' else '6', '-keyint_min', '1', '-bf', '0', '-pix_fmt', 'yuv420p',
@@ -46,9 +49,10 @@ for name, directory in [('house-route', frames), ('house-route-mobile', portrait
     ], check=True)
     print(destination.relative_to(repo), destination.stat().st_size, 'bytes')
 
-Image.open(frames / 'frame-0036.jpg').save(
-    repo / 'public/images/room-panorama/house-route-poster.webp', quality=82
-)
+for directory, suffix in [(frames, ''), (portrait, '-portrait'), (square, '-square')]:
+    Image.open(directory / 'frame-0036.jpg').save(
+        repo / f'public/images/room-panorama/house-route-poster{suffix}.webp', quality=85
+    )
 if 'board' in data:
     import io
     for mode, name in [('landscape', 'open-switchboard'), ('portrait', 'open-switchboard-portrait')]:

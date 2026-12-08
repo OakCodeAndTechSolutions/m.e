@@ -250,12 +250,24 @@ test('the switchboard opens within the camera journey, holds a clear view and re
           requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
         })
     );
-    return video.evaluate((node) => {
+    return video.evaluate(async (node) => {
       const media = node as HTMLVideoElement;
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = 64;
       const context = canvas.getContext('2d')!;
-      context.drawImage(media, 0, 0, 64, 64);
+      const layer = media.closest<HTMLElement>('[data-house-mode]')!;
+      const still =
+        layer.dataset.closedPose === 'true'
+          ? (layer.querySelector('picture img') as HTMLImageElement)
+          : null;
+      if (still) {
+        await still.decode();
+        if (
+          !(Number(getComputedStyle(still).zIndex) > (Number(getComputedStyle(media).zIndex) || 0))
+        )
+          throw new Error('The closed-board image must be in front of the video');
+      }
+      context.drawImage(still ?? media, 0, 0, 64, 64);
       return {
         time: media.currentTime,
         pixels: Array.from(context.getImageData(0, 0, 64, 64).data),
@@ -267,11 +279,13 @@ test('the switchboard opens within the camera journey, holds a clear view and re
   }
 
   await scrollBoard(0);
+  await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-closed-pose', 'true');
   const closed = await frame();
   await scrollBoard(0.3);
   await expect
     .poll(() => video.evaluate((node) => (node as HTMLVideoElement).currentTime))
     .toBeGreaterThan(closed.time + 0.1);
+  await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-closed-pose', 'false');
   const open = await frame();
   expect(
     difference(closed.pixels, open.pixels),

@@ -78,6 +78,10 @@
 .houseVideo[data-ready='true'] {
   opacity: 1;
 }
+/* Use the captured closed frame for the stationary pose in both scroll directions. */
+.houseLayer[data-closed-pose='true'] .housePoster {
+  z-index: 1;
+}
 .routeNavigation {
   position: absolute;
   inset: 0;

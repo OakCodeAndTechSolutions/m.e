@@ -4,11 +4,13 @@ import Image from 'next/image';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useProgress, ContactShadows } from '@react-three/drei';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { NeutralToneMapping, PCFShadowMap, PerspectiveCamera } from 'three';
+import { MathUtils, NeutralToneMapping, PCFShadowMap, PerspectiveCamera } from 'three';
 import { SwitchboardProvider } from '@/components/effects/switchboard/SwitchboardContext';
 import { useSwitchboard } from '@/components/effects/switchboard/SwitchboardContext';
 import { GameInputProvider } from '@/components/effects/switchboard/learning-room/GameInputContext';
 import { LearningScene } from '@/components/effects/switchboard/learning-room/LearningScene';
+import { HOUSE_GLB } from '@/components/effects/switchboard/learning-room/room-assets';
+import { loadKeptGltf } from '@/components/effects/switchboard/learning-room/useKeptGltf';
 import { DiningFurnishings } from '@/components/effects/switchboard/learning-room/FinishedInterior';
 import { RoomPortfolioObjects } from '@/components/effects/switchboard/learning-room/RoomPortfolio';
 import {
@@ -74,8 +76,8 @@ function CaptureBridge({ apiRef }: { apiRef: React.RefObject<CaptureApi | null> 
         // Capture deterministic mechanical poses; normal walkthrough interaction is unchanged.
         const hinge = scene.getObjectByName('switchboard-door-hinge');
         const cover = scene.getObjectByName('switchboard-inner-cover');
-        const door = Math.min(1, pose.boardOpen / 0.55);
-        const removal = Math.max(0, (pose.boardOpen - 0.45) / 0.55);
+        const door = MathUtils.smoothstep(pose.boardOpen, 0, 0.38);
+        const removal = MathUtils.smoothstep(pose.boardOpen, 0.60, 1);
         if (hinge) hinge.rotation.y = -1.9 * door;
         if (cover) positionInnerCover(cover, removal);
         const connections = scene.getObjectByName('switchboard-connections');
@@ -113,6 +115,7 @@ export default function HouseRouteCapture() {
     if (!apiRef.current || active || rendering) return;
     setRendering(true);
     setStatus('Preparing');
+    await loadKeptGltf(HOUSE_GLB['board-chassis']);
     await apiRef.current.prepare();
     apiRef.current.openBoard();
     await new Promise((resolve) => setTimeout(resolve, 1800));

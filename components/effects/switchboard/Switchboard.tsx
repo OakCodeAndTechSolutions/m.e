@@ -1,23 +1,23 @@
 'use client';
 
-import { useMemo, useRef, type RefObject } from 'react';
+import { Suspense, useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { ExtrudeGeometry, Group, MathUtils, Path, Shape } from 'three';
 import {
   BOARD,
   CIRCUITS,
+  ESCUTCHEON_BACK_Z,
   circuitLabelLines,
   circuitNumber,
   mainSwitchX,
-  moduleBodyZ,
   rcboX,
 } from './circuit-data';
 import { useMediaQuery } from '@/lib/hooks';
 import { positionInnerCover } from './parts/cover-motion';
 import { DeviceRow } from './devices/DeviceRow';
 import { CombBus } from './CombBus';
-import { DinRail } from './DinRail';
-import { BOARD_METRES_PER_UNIT, DIN, DIN_Z, MM } from './din';
+import profile from './enclosure-profile.json';
+import { BOARD_METRES_PER_UNIT, DIN, MM } from './din';
 import { Enclosure } from './Enclosure';
 import { EnclosureCover } from './EnclosureCover';
 import { useGameInput } from './learning-room/GameInputContext';
@@ -37,20 +37,19 @@ import {
   useRcdNoticeTexture,
 } from './textures';
 
-const STRIP_H = 0.3;
+const STRIP_H = 16 * MM;
 
 /**
- * Escutcheon (inner cover): pressed steel sitting on the device shoulders, with one
+ * Moulded inner cover sitting on the device shoulders, with one
  * 45 mm cut-out the device noses pass through. Terminals and busbars stay behind it.
  */
-const ESC_BACK = moduleBodyZ() + DIN_Z.shoulder + 0.3 * MM;
-const ESC_T = 1.2 * MM;
-const ESC_FACE = ESC_BACK + ESC_T;
-/** Fills the tub opening (2.5 mm walls) with a hair of clearance. */
+const ESC_T = 2.2 * MM;
+const ESC_FACE = ESCUTCHEON_BACK_Z + ESC_T;
+/** Two millimetres of clearance around the removable plate inside the surround. */
 const ESC = {
-  width: BOARD.width - 6.5 * MM,
-  height: BOARD.height - 6.5 * MM,
-  radius: 3 * MM,
+  width: (profile.apertureWidth - 4) * MM,
+  height: (profile.apertureHeight - 4) * MM,
+  radius: 4 * MM,
 } as const;
 const CUTOUT = {
   width: (CIRCUITS.length + 1) * BOARD.rcboWidth + 1 * MM,
@@ -87,16 +86,13 @@ function useEscutcheonGeometry() {
       bevelSegments: 2,
       curveSegments: 6,
     });
-    g.translate(0, 0, ESC_BACK);
+    g.translate(0, 0, ESCUTCHEON_BACK_Z);
     return g;
   }, []);
 }
 
-/**
- * Circuit designations sit beneath the devices on the escutcheon. The cutaway
- * shows a separate copy of the schedule against the back of the tub.
- */
-function LabelStrip({ onEscutcheon }: { onEscutcheon: boolean }) {
+/** Printed designations travel with the escutcheon when it lifts off. */
+function LabelStrip() {
   const cells = useMemo<LabelStripCell[]>(
     () => [
       { id: 'MAIN', lines: ['MAIN', 'SWITCH'], tone: 'main' },
@@ -108,20 +104,10 @@ function LabelStrip({ onEscutcheon }: { onEscutcheon: boolean }) {
   const x0 = mainSwitchX() - BOARD.mainWidth / 2;
   const x1 = rcboX(CIRCUITS.length - 1) + BOARD.rcboWidth / 2;
   const width = x1 - x0;
-  const y = onEscutcheon
-    ? BOARD.railY - CUTOUT.height / 2 - 3 * MM - STRIP_H / 2
-    : -BOARD.height / 2 + 5.5 * MM + STRIP_H / 2;
+  const y = BOARD.railY - CUTOUT.height / 2 - 3 * MM - STRIP_H / 2;
   return (
-    <mesh
-      position={[
-        (x0 + x1) / 2,
-        y,
-        onEscutcheon ? ESC_FACE + 0.6 * MM : -BOARD.depth / 2 + 3.2 * MM,
-      ]}
-      receiveShadow
-      raycast={() => null}
-    >
-      <boxGeometry args={[width, STRIP_H, 0.8 * MM]} />
+    <mesh position={[(x0 + x1) / 2, y, ESC_FACE + 0.4 * MM]} receiveShadow raycast={() => null}>
+      <planeGeometry args={[width, STRIP_H]} />
       <meshStandardMaterial map={map} roughness={0.5} metalness={0.02} />
     </mesh>
   );
@@ -201,7 +187,7 @@ function Escutcheon({
       {[-1, 1].flatMap((ix) =>
         [-1, 1].map((iy) => <CoverScrew key={`${ix}${iy}`} x={ix * sx} y={iy * sy} />)
       )}
-      <LabelStrip onEscutcheon />
+      <LabelStrip />
       <MainSwitchPlate />
       <RcdNotice z={ESC_FACE + 0.5 * MM} />
     </group>
@@ -257,14 +243,14 @@ export function Switchboard() {
       <Enclosure materials={materials} />
       <group visible={boardUnlocked}>
         <group name="switchboard-connections" ref={interior}>
-          <HouseModel asset="board-chassis" at={[0, 0, 0]} scale={1 / BOARD_METRES_PER_UNIT} />
           {boardUnlocked && (
             <>
-              <DinRail materials={materials} />
+              <Suspense fallback={null}>
+                <HouseModel asset="board-chassis" at={[0, 0, 0]} scale={1 / BOARD_METRES_PER_UNIT} />
+              </Suspense>
               <TerminalBars materials={materials} />
               <CombBus materials={materials} />
               <Wiring materials={materials} traceCircuit={traceCircuit} />
-              <LabelStrip onEscutcheon={false} />
             </>
           )}
         </group>

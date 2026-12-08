@@ -6,10 +6,13 @@ import { RoomLaunchLink } from '@/components/ui/room-launch-link';
 import {
   HOUSE_ROUTE_FPS,
   houseFrameTime,
+  atClosedBoardPose,
   houseProgressAtScroll,
   houseScrollStops,
 } from '@/lib/house-scroll-route';
 import styles from './immersive-journey.module.css';
+
+const closedPoster = '/images/room-panorama/house-route-poster.webp';
 
 export function HouseScrollBackdrop() {
   const video = useRef<HTMLVideoElement>(null);
@@ -18,7 +21,7 @@ export function HouseScrollBackdrop() {
   const [decoder, setDecoder] = useState(0);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [poster, setPoster] = useState('/images/room-panorama/house-route-poster.webp');
+  const [poster, setPoster] = useState(closedPoster);
   const [location, setLocation] = useState<number | null>(null);
 
   useEffect(() => {
@@ -94,10 +97,10 @@ export function HouseScrollBackdrop() {
     function changeSource() {
       if (disposed || !warmed || motion.matches) return;
       const next = portrait.matches
-        ? '/videos/house-route-mobile.mp4?v=6'
+        ? '/videos/house-route-mobile.mp4?v=7'
         : compact.matches
-          ? '/videos/house-route-square.mp4?v=6'
-          : '/videos/house-route.mp4?v=6';
+          ? '/videos/house-route-square.mp4?v=7'
+          : '/videos/house-route.mp4?v=7';
       if (currentSource === next) return;
       if (media!.readyState >= 2) {
         try {
@@ -240,6 +243,9 @@ export function HouseScrollBackdrop() {
       )
         return;
       const progress = houseProgressAtScroll(window.scrollY, anchors);
+      const closed = atClosedBoardPose(progress) && !motion.matches;
+      if (surface!.dataset.closedPose !== String(closed))
+        surface!.dataset.closedPose = String(closed);
       const stop = Math.min(
         houseScrollStops.length - 1,
         Math.round(progress * (houseScrollStops.length - 1))
@@ -299,6 +305,7 @@ export function HouseScrollBackdrop() {
           Math.abs(media!.currentTime - desiredTime) <= 0.5 / HOUSE_ROUTE_FPS
         ) {
           shown = true;
+          setPoster(closedPoster);
           setReady(true);
         }
       }
@@ -361,7 +368,21 @@ export function HouseScrollBackdrop() {
           data-house-mode={ready ? 'scrub' : 'poster'}
           data-house-failed={failed}
         >
-          <Image src={poster} alt="" fill unoptimized className={styles.housePoster} />
+          <picture>
+            {poster === closedPoster && (
+              <>
+                <source
+                  media="(max-aspect-ratio: 3/4)"
+                  srcSet="/images/room-panorama/house-route-poster-portrait.webp"
+                />
+                <source
+                  media="(max-aspect-ratio: 7/5)"
+                  srcSet="/images/room-panorama/house-route-poster-square.webp"
+                />
+              </>
+            )}
+            <Image src={poster} alt="" fill unoptimized className={styles.housePoster} />
+          </picture>
           <video
             key={decoder}
             ref={video}
