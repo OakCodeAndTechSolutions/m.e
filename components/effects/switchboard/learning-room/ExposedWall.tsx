@@ -15,14 +15,13 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { FRAME, boardWallNoggins, boardWallStuds, cableHoles } from './exposed-wall';
-import { POLYHAVEN } from './room-assets';
+import { BOARD_TUB, FRAME, boardWallNoggins, boardWallStuds, cableHoles } from './exposed-wall';
+import { dressTimber } from './timber-grain';
+import { useWallTarget } from './WallFinish';
+import { FramingDetails } from './FramingDetails';
 import { ROOM } from './room-layout';
 
-/** Metres of timber per texture repeat along the grain. */
-const GRAIN_TILE = 0.85;
-
-type Axis = 0 | 1 | 2;
+type Axis = 1 | 2;
 
 function fract(n: number) {
   return n - Math.floor(n);
@@ -36,22 +35,7 @@ function timberPiece(min: Vec3Tuple, max: Vec3Tuple, grain: Axis) {
   const size = [max[0] - min[0], max[1] - min[1], max[2] - min[2]] as const;
   const g = drilledMember(min, max, grain) ?? new RoundedBoxGeometry(...size, 1, 0.0018);
   g.translate((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
-  const seed = min[0] * 13.7 + min[1] * 7.31 + min[2] * 3.17;
-  const offU = fract(seed * 1.618);
-  const offV = fract(seed * 2.414);
-  const pos = g.attributes.position!;
-  const nor = g.attributes.normal!;
-  const uv = g.attributes.uv!;
-  for (let i = 0; i < pos.count; i++) {
-    const p = [pos.getX(i), pos.getY(i), pos.getZ(i)];
-    const n = [Math.abs(nor.getX(i)), Math.abs(nor.getY(i)), Math.abs(nor.getZ(i))];
-    const facing = (n[0]! > n[1]! ? (n[0]! > n[2]! ? 0 : 2) : n[1]! > n[2]! ? 1 : 2) as Axis;
-    const plane = ([0, 1, 2] as Axis[]).filter((a) => a !== facing);
-    const across = plane.find((a) => a !== grain) ?? plane[1]!;
-    const along = plane.includes(grain) ? grain : plane[0]!;
-    uv.setXY(i, p[along]! / GRAIN_TILE + offU, p[across]! / GRAIN_TILE + offV);
-  }
-  uv.needsUpdate = true;
+  dressTimber(g, min, max, grain);
   return g;
 }
 
@@ -152,10 +136,11 @@ function prep(tex: Texture, color: boolean) {
 
 function Timber() {
   const geometry = useFrameGeometry();
+  const target = useWallTarget(false);
   const [map, normalMap, roughnessMap] = useTexture([
-    '/models/learning-room/optimized/reference/pine-face.jpg',
-    POLYHAVEN.pine.nor,
-    POLYHAVEN.pine.arm,
+    '/models/learning-room/optimized/reference/frame-wood.webp',
+    '/models/learning-room/optimized/reference/frame-normal.webp',
+    '/models/learning-room/optimized/reference/frame-rough.webp',
   ]);
   useLayoutEffect(() => {
     prep(map, true);
@@ -164,11 +149,13 @@ function Timber() {
   }, [map, normalMap, roughnessMap]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
-    <mesh geometry={geometry} castShadow receiveShadow>
+    <mesh geometry={geometry} castShadow receiveShadow {...target}>
       <meshStandardMaterial
+        name="Dressed radiata pine"
+        vertexColors
         map={map}
         normalMap={normalMap}
-        normalScale={[0.19, 0.19]}
+        normalScale={[0.58, 0.58]}
         roughnessMap={roughnessMap}
         roughness={1}
         metalness={0}
@@ -246,15 +233,28 @@ function PlasterboardBack() {
 /** Ink grade stamps the mill rolls along MGP10, on the faces that look into the room. */
 function paintStamp(): CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 48;
+  canvas.width = 720;
+  canvas.height = 72;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('2D context unavailable');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = 'rgba(28,44,96,0.78)';
-  ctx.font = '800 30px "Arial Narrow", "Segoe UI", sans-serif';
+  ctx.fillStyle = '#322c2c';
   ctx.textBaseline = 'middle';
-  ctx.fillText('MGP10  H2  90x35  ◆  AS/NZS 1748', 12, 26);
+  ctx.font = 'bold 54px Arial, sans-serif';
+  ctx.fillText('MGP10', 16, 37, 165);
+  ctx.font = 'bold 38px Arial, sans-serif';
+  ctx.fillText('90 × 35     AS/NZS 1748', 219, 37, 480);
+  // A roller transfers ink unevenly along the fibres. Leave the alpha broken
+  // so highlights on the pine still show through each letter.
+  const ink = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  let seed = 1149;
+  const next = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+  for (let y = 0; y < canvas.height; y++) {
+    const pressure = next() < 0.09 ? 0.2 : 0.9;
+    for (let x = 0; x < canvas.width; x++) {
+      ink.data[4 * (x + canvas.width * y) + 3] *= pressure * Math.min(1, next() * 2);
+    }
+  }
+  ctx.putImageData(ink, 0, 0);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
@@ -265,22 +265,25 @@ function paintStamp(): CanvasTexture {
 function GradeStamps() {
   const map = useMemo(() => paintStamp(), []);
   useEffect(() => () => map.dispose(), [map]);
-  const stamps = useMemo(
-    () =>
-      boardWallStuds()
-        .filter((s, i) => i % 3 === 1 && s.y1 - s.y0 > 1.5)
-        .map((s, i) => ({ z: s.z, y: 0.55 + fract(s.z * 3.7) * 1.4, flip: i % 2 === 0 })),
-    []
-  );
+  const stamps = useMemo(() => {
+    const trimmer = BOARD_TUB.z0 - FRAME.studW / 2;
+    return boardWallStuds()
+      .filter((s, i) => (s.z === trimmer || i % 3 === 1) && s.y1 - s.y0 > 1.5)
+      .map(({ z }, i) => ({
+        z,
+        y: z === trimmer ? BOARD_TUB.y0 - 0.2 : 0.55 + fract(z * 3.7) * 1.4,
+        angle: ((i % 2 === 0 ? 1 : -1) * Math.PI) / 2 + 0.022 * (fract(z) - 0.5),
+      }));
+  }, []);
   return (
     <group>
       {stamps.map((s) => (
         <mesh
           key={s.z}
           position={[FRAME.front + 0.0005, s.y, s.z]}
-          rotation={[0, Math.PI / 2, s.flip ? Math.PI / 2 : -Math.PI / 2]}
+          rotation={[0, Math.PI / 2, s.angle]}
         >
-          <planeGeometry args={[0.36, 0.034]} />
+          <planeGeometry args={[0.253, 0.0253]} />
           <meshStandardMaterial map={map} transparent roughness={0.9} depthWrite={false} />
         </mesh>
       ))}
@@ -295,6 +298,7 @@ export function ExposedWall() {
       <Timber />
       <PlasterboardBack />
       <GradeStamps />
+      <FramingDetails />
     </group>
   );
 }

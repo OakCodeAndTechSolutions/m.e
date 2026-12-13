@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useMemo } from 'react';
 import { ROOM } from './room-layout';
 import { ExposedWall } from './ExposedWall';
+import { WallFinish } from './WallFinish';
 import { FinishedInterior, PaintedPlaster } from './FinishedInterior';
 import type { Switched } from './room-lighting';
 import type { Mesh, MeshStandardMaterial } from 'three';
@@ -41,6 +42,7 @@ export function LearningRoom({ light, furnish }: { light: Switched; furnish: boo
       </mesh>
 
       <ExposedWall />
+      <WallFinish />
       <FinishedInterior light={light} furnish={furnish} />
     </group>
   );

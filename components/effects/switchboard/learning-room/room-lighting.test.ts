@@ -72,19 +72,23 @@ describe('walkthrough lighting', () => {
 
 describe('baked light layers', () => {
   const lit = { daylight: false, kitchenOn: true, loungeLevel: 0.7 };
+  const balancedLamp = [0.883, 1.037, 1.284];
 
-  it('shows the film’s evening when both circuits are at their usual settings', () => {
+  it('balances the fitted lamps together while leaving the dusk window independent', () => {
     expect(roomLightWeights(lit)).toEqual({
       dusk: DUSK_BESIDE_LAMPS,
-      kitchen: [1, 1, 1],
-      lounge: [1, 1, 1],
+      kitchen: balancedLamp,
+      lounge: balancedLamp,
     });
+    expect(roomLightWeights({ ...lit, loungeLevel: 0.35 }).lounge).toEqual(
+      balancedLamp.map((value) => value / 2)
+    );
   });
 
   it('removes a circuit completely and opens the exposure as the room darkens', () => {
     const kitchenOff = { ...lit, kitchenOn: false };
     expect(roomLightWeights(kitchenOff).kitchen).toEqual([0, 0, 0]);
-    expect(roomLightWeights(kitchenOff).lounge).toEqual([1, 1, 1]);
+    expect(roomLightWeights(kitchenOff).lounge).toEqual(balancedLamp);
     const dark = { daylight: false, kitchenOn: false, loungeLevel: 0 };
     const exposures = [lit, kitchenOff, dark].map(roomExposure);
     expect(roomLightWeights(dark).dusk).toEqual(DUSK_ALONE);

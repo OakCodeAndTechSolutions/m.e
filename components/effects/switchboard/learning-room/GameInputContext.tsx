@@ -33,6 +33,8 @@ export type MovementStep = 'forward' | 'back' | 'turnLeft' | 'turnRight';
 type StepHandler = (step: MovementStep) => string;
 
 export type GameInputApi = {
+  wallFinished: boolean;
+  toggleWall: () => void;
   traceCircuit: string;
   setTraceCircuit: (id: string) => void;
   traceDetail: boolean;
@@ -74,6 +76,8 @@ const GameInputContext = createContext<SceneInput | null>(null);
 const GameHudContext = createContext<HudState | null>(null);
 
 export function GameInputProvider({ children }: { children: ReactNode }) {
+  const [wallFinished, setWallFinished] = useState(false);
+  const toggleWall = useCallback(() => setWallFinished((finished) => !finished), []);
   const [traceCircuit, setTraceCircuit] = useState('');
   const [traceDetail, setTraceDetail] = useState(false);
   const [circuitVisit, setCircuitVisit] = useState<GameInputApi['circuitVisit']>(null);
@@ -120,6 +124,8 @@ export function GameInputProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
+      wallFinished,
+      toggleWall,
       traceCircuit,
       setTraceCircuit,
       traceDetail,
@@ -140,6 +146,8 @@ export function GameInputProvider({ children }: { children: ReactNode }) {
       setNearBoard,
     }),
     [
+      wallFinished,
+      toggleWall,
       traceCircuit,
       traceDetail,
       circuitVisit,

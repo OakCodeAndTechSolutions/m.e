@@ -213,6 +213,7 @@ export function ExposedWallWiring() {
       {runs.map((r) => (
         <Cable
           key={r.id}
+          circuitId={r.circuitId}
           samples={r.samples}
           width={r.size.w}
           thickness={r.size.t}

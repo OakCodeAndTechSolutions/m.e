@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, Scan } from 'lucide-react';
 import { RoomLaunchLink } from '@/components/ui/room-launch-link';
 import { FilmStill } from './film-still';
 import styles from './film.module.css';
@@ -13,14 +13,24 @@ export default function ImmersiveHero() {
       aria-labelledby="home-heading"
     >
       <div className={styles.stage} data-film-stage>
-        <div className={styles.still}>
-          <FilmStill
-            stop="last-light"
-            alt="A closed switchboard on an unlined timber wall in the last sunlight of the day."
-            priority
-            imageClassName={styles.cover}
-          />
-        </div>
+        <RoomLaunchLink
+          stop="wired-home"
+          className={styles.boardLaunch}
+          aria-label="Inspect in 3D — switchboard and timber wall"
+        >
+          <div className={styles.still}>
+            <FilmStill
+              stop="last-light"
+              alt="A closed switchboard on an unlined timber wall in the last sunlight of the day."
+              priority
+              imageClassName={styles.cover}
+            />
+          </div>
+          <span className={styles.boardCue}>
+            <Scan size={17} aria-hidden />
+            Inspect in 3D
+          </span>
+        </RoomLaunchLink>
         <div className={styles.copy} data-film-copy>
           <p className={styles.identity}>Ricky Oakley, Melbourne</p>
           <h1 id="home-heading" className={styles.headline}>

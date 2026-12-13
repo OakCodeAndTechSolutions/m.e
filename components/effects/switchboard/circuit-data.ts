@@ -100,6 +100,12 @@ export function rcboX(index: number): number {
   return BOARD.firstModuleX + modulePitch() + index * modulePitch();
 }
 
+/** Centre of each printed name on the fitted cover, matching cover() in model.py. */
+export function circuitStripPosition(index: number): Vec3 {
+  const labelZ = moduleBodyZ() + DIN_Z.shoulder + 3.85 * MM;
+  return [rcboX(index), -37.8 * MM, labelZ];
+}
+
 export function moduleBodyZ(): number {
   return BOARD.railZ + 0.03 - DIN_Z.rear;
 }

@@ -54,10 +54,14 @@ const EVENING_EXPOSURE = 2 ** 0.34;
  */
 export const DAYLIGHT_LEVEL = 2 ** -1.45 / EVENING_EXPOSURE;
 
+// The lamp layers and the reflection panorama were captured at 3700 K. Applying Blender's
+// 3250 K white balance to the downlight spectrum gives these relative linear RGB gains.
+// Leave the window on its own balance so its blue dusk doesn't turn into saturated cyan.
+const EVENING_LAMP: Rgb = [0.883, 1.037, 1.284];
+
 /**
- * Strength of each baked layer (see room-gi.ts). The bake is in the film's own units, so
- * the evening house lights are exactly 1. By day the camera is balanced for the window, so
- * the same lamps look warmer and weaker.
+ * Strength and camera balance of each baked layer (see room-gi.ts). By day the camera
+ * is balanced for the window, so the same lamps look warmer and weaker.
  */
 export function roomLightWeights({ daylight, kitchenOn, loungeLevel }: Switched): {
   daylight?: Rgb;
@@ -68,7 +72,7 @@ export function roomLightWeights({ daylight, kitchenOn, loungeLevel }: Switched)
   // Beside the lamps the window is deep blue. Once they are off it becomes the only light, and
   // the eye settles towards seeing it as neutral.
   const adapted = 1 - litness({ kitchenOn, loungeLevel });
-  const tint = daylight ? [0.64, 0.47, 0.27].map((c) => c * DAYLIGHT_LEVEL) : [1, 1, 1];
+  const tint = daylight ? [0.64, 0.47, 0.27].map((c) => c * DAYLIGHT_LEVEL) : EVENING_LAMP;
   const lamp = (level: number): Rgb => [level * tint[0]!, level * tint[1]!, level * tint[2]!];
   return {
     ...(daylight

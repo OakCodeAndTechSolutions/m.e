@@ -3,8 +3,6 @@
 Writes a 2x sheet for path-traced close-ups and a 1x sheet for the browser model.
 """
 import json
-import random
-from math import pi, sin
 from pathlib import Path
 import sys
 
@@ -15,7 +13,7 @@ from layout import CATALOGUE, CIRCUITS, ENTRIES, PRINTS, ROOT, SHEET, uv_rect  #
 
 S = 4  # supersampled, then reduced for both sheets
 FONTS = Path('C:/Windows/Fonts')
-INK, GREY, RED, GREEN, BLUE = '#2a2d2f', '#6a6f72', '#c4161c', '#2f9e4f', '#1d5fa8'
+INK, GREY, RED, GREEN, BLUE = '#25282a', '#505456', '#c4161c', '#409d58', '#1d5fa8'
 
 
 def font(size, weight='SemiBold', family='bahnschrift.ttf'):
@@ -87,25 +85,27 @@ def approval(area, x, y, size, fill):
 
 def icon(area, x, y, size, kind):
     """White pictograms on the green tiles beside the rating."""
-    area.rect(x, y, size, size, GREEN, radius=size * .09)
+    if kind != 'press':  # The test key is already moulded in green.
+        area.rect(x, y, size, size, GREEN, radius=size * .14)
     u = size / 100
     p = lambda pts: [(x + a * u, y + b * u) for a, b in pts]
     w = 5.2 * u
     if kind == 'protect':
         # A person held between two hands.
-        area.d.ellipse([(x + 43 * u) * S, (y + 14 * u) * S, (x + 57 * u) * S, (y + 28 * u) * S], outline='white', width=round(w * S))
-        area.line(p([(50, 32), (50, 52)]), 'white', w)
+        area.d.ellipse([(x + 43 * u) * S, (y + 9 * u) * S, (x + 57 * u) * S, (y + 23 * u) * S], outline='white', width=round(w * S))
+        area.line(p([(45, 61), (45, 47), (40, 43), (40, 32), (60, 32),
+                     (60, 43), (55, 47), (55, 61)]), 'white', w)
         for side in (-1, 1):
-            hand = [(50 + side * a, b) for a, b in ((34, 30), (36, 50), (34, 64), (18, 84))]
+            hand = [(50 + side * a, b) for a, b in ((7, 88), (7, 72), (23, 54), (28, 56),
+                    (28, 40), (32, 36), (37, 39), (37, 66), (20, 82), (20, 88), (7, 88))]
             area.line(p(hand), 'white', w)
-            area.line(p([(50 + side * a, b) for a, b in ((26, 42), (16, 54), (12, 66), (12, 84))]), 'white', w)
+            area.line(p([(50 + side * 28, 56), (50 + side * 17, 70)]), 'white', w)
     elif kind == 'press':
-        # A fingertip on the key.
-        area.line(p([(22, 70), (46, 42), (54, 36), (62, 42), (58, 52), (46, 64)]), 'white', w)
-        area.line(p([(58, 52), (74, 50), (80, 60), (72, 78), (52, 86), (36, 84)]), 'white', w)
-        area.line(p([(40, 28), (36, 18)]), 'white', w)
-        area.line(p([(54, 24), (55, 13)]), 'white', w)
-        area.line(p([(67, 28), (73, 19)]), 'white', w)
+        # Fingertip within the curved outline of a button.
+        area.line(p([(86, 48), (86, 31), (70, 21), (49, 15), (32, 16), (19, 25),
+                     (16, 41), (22, 63), (33, 81), (44, 87), (58, 77)]), 'white', w)
+        area.line(p([(58, 77), (45, 64), (46, 58), (35, 46), (31, 40),
+                     (37, 33), (57, 51), (63, 43), (69, 45), (86, 62)]), 'white', w)
     else:
         # Isolator: ring with the break of a switch.
         area.d.ellipse([(x + 20 * u) * S, (y + 20 * u) * S, (x + 80 * u) * S, (y + 80 * u) * S], outline='white', width=round(w * S))
@@ -136,21 +136,23 @@ def device(rating):
         approval(a, 166, 274, 36, GREY)
         a.text(10, 352, rating, 62, INK, weight='Bold')
         a.text(12, 406, '30mA', 40, INK, weight='SemiBold')
-        a.text(128, 408, 'IΔn  A', 31, GREY, weight='Regular', family='segoeui.ttf')
+        # Type A mark beside the sensitivity.
+        a.rect(138, 386, 62, 39, outline=GREY, width=2.5, radius=3)
+        a.line([(144, 398), (151, 392), (160, 392), (175, 403), (183, 403), (193, 397)], GREY, 2.5)
+        a.line([(144, 417), (150, 410), (157, 410), (163, 417), (173, 417),
+                (180, 410), (187, 410), (193, 417)], GREY, 2.5)
+        a.text(208, 405, 'A', 33, GREY, weight='Regular')
         icon(a, 264, 130, 118, 'protect')
     return a
 
 
-def paddle(name, fill, dots):
-    """Grip face: two rows of small moulded triangles, pointing up then down."""
-    a = Area(name, '#f2f2ee')
-    a.rect(5, 5, a.w - 10, a.h - 10, fill, radius=22)
-    for row in (0, 1):
-        for i in range(6):
-            cx, cy = 48 + i * 48, 33 + row * 31
-            for k, flip in ((0, -1), (1, 1)):
-                x, h, w = cx + k * 21 - 10, 11.5, 10
-                a.d.polygon([((x - w) * S, (cy - flip * h) * S), ((x + w) * S, (cy - flip * h) * S), (x * S, (cy + flip * h * .7) * S)], fill=dots)
+def caution():
+    """Small yellow flash on the left shoulder of the slim modules."""
+    a = Area('caution')
+    a.rect(1, 1, 148, 190, '#f2b929', radius=4)
+    a.line([(75, 23), (132, 119), (18, 119), (75, 23), (80, 31)], INK, 6)
+    a.d.polygon([(x * S, y * S) for x, y in
+                 [(77, 48), (90, 48), (75, 75), (89, 70), (64, 108), (71, 83), (60, 87)]], fill=INK)
     return a
 
 
@@ -210,7 +212,7 @@ def sheet():
     out = Image.new('RGBA', (SHEET[0] * S, SHEET[1] * S), (0, 0, 0, 0))
     areas = [device(r) for r in ('main', 'C10', 'C16', 'C20', 'C32')] + [legend(), schedule()]
     areas.append(engraved('main-plate', 'MAIN SWITCH', '#a5211c', 52))
-    areas += [paddle('paddle-green', GREEN, '#f5f6f2'), paddle('paddle-red', RED, '#a01015')]
+    areas.append(caution())
     key = Area('test-key')
     icon(key, 0, 0, 128, 'press')
     areas.append(key)
@@ -230,9 +232,9 @@ def sheet():
     note.text(note.w / 2, 90, 'Press TEST regularly. If the device does not trip,', 22.5, INK, 'mm', weight='Regular')
     note.text(note.w / 2, 120, 'contact a licensed electrician.', 22.5, INK, 'mm', weight='Regular')
     areas.append(note)
-    for name, fill, value in (('on', RED, 'I . ON'), ('off', GREEN, 'O . OFF')):
+    for name, fill, value in (('on', RED, 'I.ON'), ('off', GREEN, 'O.OFF')):
         a = Area(name, fill)
-        a.text(a.w / 2, a.h / 2 + 1, value, 44, '#f4f4f0' if name == 'on' else '#173f25', 'mm', weight='SemiBold')
+        a.text(a.w / 2, a.h / 2 + 1, value, 51, '#f4f4f0' if name == 'on' else '#123821', 'mm', weight='SemiBold')
         areas.append(a)
     earth = Area('earth', '#2c7a3b')
     earth.rect(0, 0, 40, 128, '#d9c232')

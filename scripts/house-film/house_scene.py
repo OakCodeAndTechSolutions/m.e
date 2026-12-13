@@ -147,6 +147,16 @@ def world(scene):
     return tint.inputs[7], background.inputs['Strength']
 
 
+def bench_strips():
+    """Light cast by the two slim LED diffusers in KitchenRun."""
+    for start, end in ((.28, 1.53), (2.13, 4.53)):
+        x = (start + end) / 2
+        lamp = light('Bench strip', 'AREA', (x, 1.451, .28), 0, target=(x, .93, .16),
+                     shape='RECTANGLE', size=end - start - .063, size_y=.013, kelvin=3000)
+        lamp['watts'] = (end - start) * 3.6
+        yield lamp
+
+
 def lighting(scene, beam=98):
     """Every emitter the visitor can see, in watts. `grade` changes the hour."""
     rig = {'kitchen': [], 'dining': [], 'lounge': []}
@@ -181,13 +191,14 @@ def grade(scene, rig, sun=0., sky=1., tint=(1, 1, 1), kitchen=0., dining=0., lou
     rig['sky'].default_value = sky
     for group, level in (('kitchen', kitchen), ('dining', dining), ('lounge', lounge)):
         for lamp in rig[group]:
-            lamp.data.energy = WATTS[lamp.name.split('.')[0]] * level
+            watts = lamp['watts'] if 'watts' in lamp else WATTS[lamp.name.split('.')[0]]
+            lamp.data.energy = watts * level
     for m in bpy.data.materials:
         if m.name.startswith('Blown white opal glass'):
             s = shader(m)
-            s.inputs['Emission Color'].default_value = (1, .74, .44, 1)
+            s.inputs['Emission Color'].default_value = (1, .49, .17, 1)
             level = dining if m.name.endswith('.002') else kitchen
-            s.inputs['Emission Strength'].default_value = 5.5 * level
+            s.inputs['Emission Strength'].default_value = 4.8 * level
     scene.view_settings.exposure = exposure
     scene.view_settings.use_white_balance = True
     scene.view_settings.white_balance_temperature = white

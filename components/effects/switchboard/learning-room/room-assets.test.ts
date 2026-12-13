@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import lighting from '@/public/models/learning-room/optimized/gi/gi.json';
 import {
   HOUSE_GLB,
   ROOM_GLB,
@@ -65,6 +66,36 @@ function readGlb(filename: string) {
 }
 
 describe('optimized room models', () => {
+  it('keeps the tableware with the dining assets and the contact shadows on distinct sheets', () => {
+    expect(diningModelPaths).toContain(HOUSE_GLB.tableware);
+    const { json } = readGlb(
+      path.join(process.cwd(), 'public', HOUSE_GLB.tableware.split('?')[0]!)
+    );
+    expect(json.materials.map(({ name }) => name)).toEqual(
+      expect.arrayContaining([
+        'Iron blue stoneware',
+        'lemon',
+        'wooden_bowl_02',
+        'wooden_cutting_board',
+      ])
+    );
+
+    const sheets = Object.entries(lighting.surfaces);
+    expect(Object.keys(lighting.surfaces)).toEqual(
+      expect.arrayContaining(['dining', 'island', 'bench'])
+    );
+    const [width, height] = lighting.atlas;
+    for (const [index, [name, [x, y, w, h]]] of sheets.entries()) {
+      expect(x + w, name).toBeLessThanOrEqual(width);
+      expect(y + h, name).toBeLessThanOrEqual(height);
+      for (const [other, [a, b, u, v]] of sheets.slice(index + 1)) {
+        expect(x + w <= a || a + u <= x || y + h <= b || b + v <= y, name + ' / ' + other).toBe(
+          true
+        );
+      }
+    }
+  });
+
   it('keeps the dishwasher grip, controls and dispenser on the moving door and the racks in the case', () => {
     const url = HOUSE_GLB.dishwasher.split('?')[0]!;
     const { json } = readGlb(path.join(process.cwd(), 'public', url));

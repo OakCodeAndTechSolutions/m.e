@@ -41,29 +41,31 @@ class Finish:
         sheet = CACHE / ('prints-film.png' if film else 'prints-web.png')
         self.prints_image = bpy.data.images.load(str(sheet), check_existing=True)
         f = self.solid
-        self.white = f('Signal white moulding', '#ecece7', .36, bump=(.5, .010), sss=.06)
-        self.inner = f('White tub moulding', '#e4e4df', .46, bump=(.6, .012))
-        self.smoke = f('Smoked latch turn', '#5d6465', .10)
+        self.white = f('Signal white moulding', '#eceeec', .29, bump=(.42, .013), sss=.055, gloss_range=(.23, .38))
+        self.inner = f('White tub moulding', '#dcdedc', .46, bump=(.6, .012))
+        self.smoke = f('Smoked latch turn', '#60676a', .14, metal=.32)
         self.zinc = f('Galvanised DIN rail', '#b4b8b8', .33, metal=1, bump=(.25, .004))
         self.screw = f('Nickel plated screws', '#b4b5b3', .25, metal=1)
         self.brass = f('Machined brass', '#d8ad62', .27, metal=1, bump=(.18, .003))
         self.copper = f('Comb copper', '#c57a4c', .25, metal=1)
-        self.case = f('Device moulding', '#efefeb', .34, bump=(.16, .004), sss=.08)
+        self.case = f('Device moulding', '#efefed', .29, bump=(.22, .008), sss=.07)
         self.dark = f('Device recess', '#26292a', .6)
-        self.well = f('Screw well', '#b9bcba', .45)
+        self.well = f('Screw well', '#afb3b3' if film else '#969999', .47)
         self.rivet = f('Case rivet', '#8d9291', .42)
         self.yellow = f('Yellow DIN clip', '#e6c017', .40)
-        self.green = f('Clipsal green grip', '#2f9e4f', .36)
-        self.red_grip = f('Isolator red grip', '#c4161c', .36)
+        self.green = f('Clipsal green grip', '#3b9955', .31, bump=(.13, .007))
+        self.red_grip = f('Isolator red grip', '#d62228', .31, bump=(.13, .007))
         self.black = f('Black polyamide', '#1b1d1e', .46, bump=(.3, .006))
-        self.red = f('Active insulation', '#a8100c', .33, sss=.05)
-        self.neutral = f('Neutral insulation', '#101112', .33)
+        self.red = f('Active insulation', '#b21914', .32, bump=(.32, .008), sss=.05)
+        self.neutral = f('Neutral insulation', '#19191b', .34, bump=(.32, .008))
         self.sheath = f('White sheath', '#dfdfda', .47, bump=(1.2, .012), sss=.06)
         self.print = self.printed()
         self.earth = self.striped()
 
-    def solid(self, name, color, rough, metal=0, bump=None, sss=0):
-        m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    def solid(self, name, color, rough, metal=0, bump=None, sss=0, gloss_range=None):
+        # The exported walkthrough may still hold a material with this name. Its
+        # baked vertex colour input is absent on the newly built Cycles geometry.
+        m = bpy.data.materials.new(name)
         m.use_nodes = True
         n, l = m.node_tree.nodes, m.node_tree.links
         s = n.get('Principled BSDF')
@@ -95,15 +97,16 @@ class Finish:
         wear.inputs['Roughness'].default_value = .62
         span = n.new('ShaderNodeMapRange')
         span.inputs['From Min'].default_value, span.inputs['From Max'].default_value = .3, .7
-        span.inputs['To Min'].default_value = rough * .92
-        span.inputs['To Max'].default_value = min(1, rough * 1.1)
+        low, high = gloss_range or (rough * .92, min(1, rough * 1.1))
+        span.inputs['To Min'].default_value = low
+        span.inputs['To Max'].default_value = high
         l.new(coord.outputs['Object'], wear.inputs['Vector'])
         l.new(wear.outputs['Fac'], span.inputs['Value'])
         l.new(span.outputs['Result'], s.inputs['Roughness'])
         return m
 
     def printed(self):
-        m = bpy.data.materials.get('Printed surfaces') or bpy.data.materials.new('Printed surfaces')
+        m = bpy.data.materials.new('Printed surfaces')
         m.use_nodes = True
         n, l = m.node_tree.nodes, m.node_tree.links
         s = n.get('Principled BSDF')
@@ -378,6 +381,16 @@ def enclosure(fin):
     for sx in (-1, 1):
         for sy in (-1, 1):
             parts.append(screw('Tub fixing', (sx * 152, sy * 138, z0 + 3), 4.2, fin, sx * .7 + sy * .4, 2.8))
+    # The fasteners on the removable plate land on these sockets. Leave the
+    # openings visible when the plate is lifted away from the tub.
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            seat = (sx * (aw / 2 - 12), sy * (ah / 2 - 12), COVER_BACK)
+            parts += [box('Corner bridge', (seat[0] + sx * 3, seat[1] + sy * 3, COVER_BACK - 6),
+                          (19, 18, 5), fin.inner, 1.5),
+                      lathe('Fastener socket', seat, [(7, -4), (6.4, -.7), (5.9, -.3), (3.6, -.3), (3, -.9), (3, -4)],
+                            fin.inner, sides=32, cap=(False, False)),
+                      cylinder('Socket insert', (*seat[:2], COVER_BACK - 3), 3.1, 1.2, fin.dark, sides=24, edge=.2)]
     # Bonding stud: lug, shakeproof washer and nut.
     sx, sy = 138, 132
     parts += [cylinder('Bond stud', (sx, sy, z0 + 7), 2.4, 14, fin.screw, sides=20, edge=.4),
@@ -387,13 +400,46 @@ def enclosure(fin):
     return parts
 
 
-def door_height(x):
-    """Crown and edge flutes of the door, in millimetres in front of the surround."""
-    w = BOX['doorWidth']
-    z = 11.4 + 3.4 * (1 - (2 * x / w) ** 2)
-    for groove in (-w / 2 + 5.8, -w / 2 + 23, -w / 2 + 40, w / 2 - 7, w / 2 - 20, w / 2 - 35):
-        z -= .95 * exp(-((x - groove) / .62) ** 2)
-    return z
+FLUTES = tuple(s * (BOX['doorWidth'] / 2 - d) for s in (-1, 1) for d in (5.8, 21.8, 37.8))
+
+
+def door_height(x, y):
+    """The broad crown, small return at the ends and six rolled flutes of the MX9SB113F."""
+    u, v = 2 * x / BOX['doorWidth'], 2 * y / BOX['doorHeight']
+    # The long channels stiffen the sides of the thin injection moulding. A slight
+    # bow between them catches the window differently at the top and bottom.
+    crown = (1 - u * u) * (3.4 - .78 * v * v)
+    return 11.8 + crown - sum(1.15 * exp(-((x - g) / 1.04) ** 2) for g in FLUTES)
+
+
+def latch(fin, x, y, z):
+    """Open finger wells and the crossed, polished hub in Clipsal's product photograph."""
+    # Sweep around the two openings so the recessed flute is visible through
+    # both ends of the handle. The arch projects furthest at the centre.
+    count = 64 if fin.film else 40
+
+    def oval(rx, ry, height):
+        angles = (2 * pi * i / count for i in range(count))
+        return [(x + rx * cos(a), y + ry * sin(a), z + height * (1 - .45 * sin(a) ** 2)) for a in angles]
+
+    hood = loft('Latch surround', [oval(15.4, 43.7, -3), oval(15.4, 43.7, 1), oval(15.1, 43.4, 2.2),
+                                  oval(14.3, 42.5, 3.5), oval(12.8, 39, 5), oval(11.9, 30, 6.3),
+                                  oval(11.5, 28, 6), oval(11.2, 27, 5.1), oval(11.1, 26.5, -3)], fin.white)
+    sharp(hood, 60)
+    c = (x, y, z)
+    parts = [hood,
+             lathe('Latch hub', c, [(9, -2), (10.6, 1), (10.6, 7.1), (10.1, 8), (9.6, 8.3),
+                                    (8.2, 8.3), (7.6, 7.8), (7.6, 6.7)], fin.smoke, sides=48),
+             lathe('Latch rim', c, [(10.5, 6.1), (10.9, 6.4), (10.9, 7.5), (10.4, 8.2), (9.8, 8.5),
+                                    (9.2, 8.5), (8.9, 8.2)], fin.screw, sides=48, cap=(False, False)),
+             lathe('Spindle collar', c, [(5.3, 6.5), (5.2, 6.9), (4.8, 7.1), (4.4, 6.9), (4.4, 6.6)],
+                   fin.screw, sides=32, cap=(False, False))]
+    for direction in (-1, 1):
+        rib = box('Latch cross', (0, 0, 0), (18.6, 1.65, 2.3), fin.screw, .54, 3)
+        rib.data.transform(Matrix.Translation(b((x, y, z + 7.7))) @ Matrix.Rotation(direction * pi / 4, 4, 'Y'))
+        parts.append(rib)
+    parts.append(cylinder('Latch centre', (x, y, z + 8.55), 1.85, 1.1, fin.smoke, sides=24, edge=.35))
+    return parts
 
 
 def door(fin):
@@ -401,8 +447,8 @@ def door(fin):
     w, h = BOX['doorWidth'], BOX['doorHeight']
     f = FRONT + 2.9
     xs = {w * (i / 24 - .5) for i in range(25)}
-    for groove in (-w / 2 + 5.8, -w / 2 + 23, -w / 2 + 40, w / 2 - 7, w / 2 - 20, w / 2 - 35):
-        xs |= {groove + d for d in (-2.2, -1.3, -.8, -.4, 0, .4, .8, 1.3, 2.2)}
+    for groove in FLUTES:
+        xs |= {groove + d for d in (-2.6, -1.7, -1.15, -.65, -.3, 0, .3, .65, 1.15, 1.7, 2.6)}
     for side in (-1, 1):
         xs |= {side * (w / 2 - d) for d in (0, .25, .8, 1.7, 3)}
     columns = []
@@ -411,15 +457,20 @@ def door(fin):
         corner = 4 - sqrt(max(0, 16 - (4 - inset) ** 2)) if inset < 4 else 0
         half = h / 2 - corner
         drop = 1.3 - sqrt(max(0, 1.69 - (1.3 - inset) ** 2)) if inset < 1.3 else 0
-        z = f + door_height(x) - drop
-        columns.append([(x, -half, f), (x, -half, z - 1.3), (x, -half + .35, z - .45), (x, -half + 1.3, z), (x, 0, z),
-                        (x, half - 1.3, z), (x, half - .35, z - .45), (x, half, z - 1.3), (x, half, f)])
+        z = f + door_height(x, half) - drop
+        edge = [(half, f), (half, z - 2.1), (half - .2, z - 1.35), (half - 1, z - .48), (half - 2.1, z)]
+        rows = range(-7, 8) if fin.film else range(-7, 8, 2)
+        centres = [i * (half - 2.1) / 8 for i in rows]
+        columns.append([(x, -py, pz) for py, pz in edge] +
+                       [(x, py, f + door_height(x, py) - drop) for py in centres] +
+                       [(x, py, pz) for py, pz in reversed(edge)])
     n = len(columns[0])
     vertices = [p for column in columns for p in column]
     faces = [(i * n + k, (i + 1) * n + k, (i + 1) * n + k + 1, i * n + k + 1) for i in range(len(columns) - 1) for k in range(n - 1)]
     skin = from_faces('Door skin', vertices, faces, fin.white)
     if sum(p.normal.y * p.area for p in skin.data.polygons) > 0:
         skin.data.flip_normals()
+    sharp(skin, 65)
     parts = [skin]
     for side in (-1, 1):
         parts.append(box('Door side', (side * (w / 2 - 1), 0, f + 5), (2, h - 8, 10), fin.white, .5))
@@ -429,34 +480,30 @@ def door(fin):
         inside.data.flip_normals()
     parts += [inside, frame_loft('Door lip', [(w - 3.4, h - 3.4, 3, f + 3.2), (w - 3.4, h - 3.4, 3, f), (w - .6, h - .6, 4, f)], fin.white)]
 
-    # Oval latch: a domed escutcheon, two finger crescents and the smoked quarter turn.
-    lx, ly = w / 2 - 34, 6
-    top = f + door_height(lx)
-
-    def oval(a, c, z):
-        return [(lx + a * cos(2 * pi * i / 64), ly + c * (abs(sin(2 * pi * i / 64)) ** .86) * (1 if i < 32 else -1), z) for i in range(64)]
-    dome = loft('Latch surround', [oval(14.6, 43.5, top - 2.6), oval(14.5, 43.3, top + .6), oval(14, 42.6, top + 1.7),
-                                   oval(13, 41, top + 2.6), oval(11.6, 38, top + 3.1), oval(10.6, 20, top + 3.1)], fin.white, (False, True))
-    tools = [loft('Finger recess', [[(lx + r * cos(a), ly + side * 3 + side * r * 1.75 * sin(a), top + t) for a in
-                                     [2 * pi * i / 40 for i in range(40)]] for r, t in ((7.6, -1.2), (9.2, 6))], None, (True, True)) for side in (1,)]
-    cut(dome, *tools)
-    sharp(dome, 40)
-    parts += [dome,
-              lathe('Latch turn', (lx, ly, top), [(10.2, -.6), (10.2, 2.6), (9.9, 3.7), (9.2, 4.4), (7.6, 4.7)], fin.smoke, 'z', 56),
-              box('Latch turn grip', (lx, ly, top + 5), (5.2, 18.2, 2.8), fin.smoke, 1.1, 3),
-              box('Latch turn mark', (lx, ly + 5.4, top + 6.45), (1, 5, .1), fin.white),
-              cylinder('Latch spindle', (lx, ly, f - 3), 6.5, 14, fin.black, edge=.5),
-              box('Latch cam', (lx + 12, ly, f - 9), (34, 11, 2.4), fin.black, .6)]
-    # Maker's plate at the foot of the latch side.
-    px, py = w / 2 - 28.5, -94
-    pz = f + door_height(px) + .55
-    parts += [box('Maker plate', (px, py, pz), (12, 73, 1.5), fin.white, .6, 3),
-              print_plane('Maker name', 'door-logo', (px, py, pz + .79), fin, .96, upright=True)]
+    # The finger wells span the innermost flute. The badge lies between the next two.
+    lx, ly = FLUTES[-1], 1.5
+    parts.extend(latch(fin, lx, ly, f + door_height(lx + 3, ly)))
+    retainer = screw('Cam retaining screw', (0, 0, 0), 3.3, fin, .65, 2.4)
+    retainer.data.transform(Matrix.Translation(b((lx, ly, f - 11.8))) @ Matrix.Rotation(pi, 4, 'Y'))
+    parts += [cylinder('Latch spindle', (lx, ly, f - 3), 6.5, 14, fin.black, edge=.5),
+              box('Latch cam', (lx + 12, ly, f - 9), (34, 11, 2.4), fin.black, .6), retainer]
+    px, py = (FLUTES[-1] + FLUTES[-2]) / 2, -h / 2 + 39.5
+    pz = f + door_height(px, py) + 1.6
+    badge = loft('Maker plate', [[(px + bx, py + by, pz + dz) for bx, by in rounded_rectangle(bw, bh, 1, 4)]
+                  for bw, bh, dz in ((14.2, 74, -2.5), (14.2, 74, -1.4), (13.1, 70, -.35), (11.8, 68, 0))],
+                 fin.white, (True, True))
+    parts += [badge, print_plane('Maker name', 'door-logo', (px, py, pz + .06), fin, .98, upright=True)]
     # Hinge barrels on the opposite edge.
     for sy in (-1, 1):
-        parts.append(box('Hinge barrel', (-w / 2 - .9, sy * (h / 2 - 62), f + 3.4), (3.2, 52, 7), fin.white, 1.2, 3))
+        centre = (-w / 2, sy * (h / 2 - 40), f + 3.3)
+        parts += [cylinder('Hinge knuckle', centre, 3.1, 60, fin.white, 'y', 24, .4),
+                  cylinder('Hinge pin', centre, 1.52, 64, fin.screw, 'y', 16, .2)]
+        for tip in (-1, 1):
+            parts.append(cylinder('Hinge cap', (centre[0], centre[1] + tip * 32, centre[2]),
+                                  2.9, 3, fin.white, 'y', 24, .35))
     # The typed schedule sits in a clear sleeve on the inside of the door.
     z = f + 3.2
+    parts.append(box('Schedule card', (-8, 12, z - .22), (205, 141, .44), fin.inner, .18))
     parts.append(print_plane('Circuit schedule', 'schedule', (-8, 12, z - .5), fin, 1.06, pi))
     for centre, size in (((-8, -62, z - .7), (212, 2.4, .7)), ((-8, 86, z - .7), (212, 2.4, .7)),
                          ((-113, 12, z - .7), (2.4, 150, .7)), ((97, 12, z - .7), (2.4, 150, .7))):
@@ -468,35 +515,42 @@ def cover(fin):
     """White front plate with one 45 mm opening, quarter-turn fasteners and the circuit strip."""
     w, h = BOX['apertureWidth'] - 4, BOX['apertureHeight'] - 4
     z0, z1 = COVER_BACK, COVER_BACK + 2
-    half, noise_half = 13 * PITCH / 2 + .8, DIN['noseHeight'] / 2 + .8
+    half, nose_half = 13 * PITCH / 2 + .8, DIN['noseHeight'] / 2 + .8
     outer = box('Front plate', (0, 0, (z0 + z1) / 2), (w, h, z1 - z0), fin.white)
-    cut(outer, box('Opening', (0, 0, z0), (half * 2, noise_half * 2, 12)))
+    cut(outer, box('Opening', (0, 0, z0), (half * 2, nose_half * 2, 12)))
     bevel(outer, .6, 3)
     parts = [outer]
     # The moulded opening stands proud of the plate.
-    parts.append(frame_loft('Opening bead', [(half * 2 + 7, noise_half * 2 + 7, 2, z1 - .1), (half * 2 + 6.4, noise_half * 2 + 6.4, 2, z1 + .9),
-                                             (half * 2 + 5, noise_half * 2 + 5, 1.6, z1 + 1.3), (half * 2 + 1, noise_half * 2 + 1, .8, z1 + 1.3),
-                                             (half * 2, noise_half * 2, .5, z1 + .8), (half * 2, noise_half * 2, .5, z0)], fin.white))
+    parts.append(frame_loft('Opening bead', [(half * 2 + d, nose_half * 2 + d, r, z1 + dz) for d, r, dz in
+                                             [(7.6, 2.4, -.2), (7.2, 2.3, .7), (6, 2, 1.7), (4.8, 1.6, 2),
+                                              (1.7, 1, 2), (.6, .6, 1.8), (0, .5, 1), (0, .5, -.5)]], fin.white))
     for sx in (-1, 1):
         for sy in (-1, 1):
             c = (sx * (w / 2 - 10), sy * (h / 2 - 10), z1)
-            parts.append(lathe('Fastener seat', c, [(7.4, -.1), (7.2, .8), (6.6, 1), (6, 1), (5.8, .3)], fin.white, 'z', 40, (False, False)))
-            knob = lathe('Quarter-turn fastener', c, [(5.6, -.2), (5.6, .9), (5.2, 1.5), (4.4, 1.8)], fin.rivet, 'z', 36)
-            slot = box('Slot', (0, 0, 2), (8.2, 1.4, 2.1))
+            parts += [lathe('Fastener seat', c, [(7.9, -.1), (7.4, 1), (6.9, 1.4), (6.3, 1.4), (5.9, .8), (5.9, 0)],
+                            fin.white, 'z', 40, (False, False)),
+                      cylinder('Fastener recess', c, 6, .38, fin.rivet, sides=32),
+                      cylinder('Captive shank', (*c[:2], z0 - .9), 2.5, 3, fin.rivet, sides=24, edge=.25)]
+            knob = lathe('Quarter-turn fastener', c, [(5.5, -.2), (5.5, 1.2), (5.2, 1.8), (4.4, 2.1)], fin.screw, 'z', 36)
+            slot = box('Slot', (0, 0, 2), (8.5, 1.45, 3))
             slot.data.transform(Matrix.Translation(b(c)) @ Matrix.Rotation(sx * .5 + sy * .35, 4, 'Y'))
             cut(knob, slot)
-            sharp(knob)
-            parts.append(knob)
-    # Clear carrier over the printed circuit strip.
-    y = -noise_half - 14.5
-    parts += [box('Label carrier', (0, y, z1 + .5), (240, 18.6, 1), fin.white, .3),
-              box('Carrier lip', (0, y + 8.6, z1 + 1.3), (240, 1.5, .8), fin.white, .25),
-              box('Carrier lip', (0, y - 8.6, z1 + 1.3), (240, 1.5, .8), fin.white, .25),
-              print_plane('Circuit labels', 'strip', (0, y, z1 + 1.04), fin)]
-    y = noise_half + 13
-    parts += [box('Main switch plate', (MAIN_X + 11, y, z1 + .5), (40, 10, 1), fin.red_grip, .3),
-              print_plane('Main switch plate face', 'main-plate', (MAIN_X + 11, y, z1 + 1.03), fin, .985),
-              print_plane('RCD note', 'rcd-note', (74, 100, z1 + .08), fin)]
+            parts.append(bevel(knob, .14, 2, 48))
+    # Snap-in rails, end stops and a separate paper strip leave a hairline
+    # shadow around the circuit legend, even in the straight-on browser view.
+    y = -nose_half - 14.5
+    parts += [box('Label carrier', (0, y, z1 + .6), (241, 19.2, 1.2), fin.inner, .45),
+              box('Circuit legend card', (0, y, z1 + 1.34), (235, 15.9, .28), fin.white, .1),
+              print_plane('Circuit labels', 'strip', (0, y, z1 + 1.55), fin)]
+    for side in (-1, 1):
+        parts += [box('Carrier lip', (0, y + side * 8.85, z1 + 1.8), (240.4, 1.5, 1.6), fin.white, .45, 3),
+                  box('Carrier end', (side * 119.05, y, z1 + 1.7), (1.9, 16, 1.45), fin.white, .5, 3)]
+    y = nose_half + 13
+    parts += [box('Main plate seat', (MAIN_X + 11, y, z1 + .35), (40.8, 10.8, .7), fin.inner, .3),
+              box('Main switch plate', (MAIN_X + 11, y, z1 + 1.35), (40, 10, 1.3), fin.red_grip, .36),
+              print_plane('Main switch plate face', 'main-plate', (MAIN_X + 11, y, z1 + 2.07), fin, .985),
+              box('RCD note backing', (74, 100, z1 + .10), (70.2, 17.7, .2), fin.inner, .08),
+              print_plane('RCD note', 'rcd-note', (74, 100, z1 + .25), fin)]
     return parts
 
 
@@ -581,6 +635,40 @@ def comb(fin):
 BARREL = 9.6  # width of the barrel between its cheeks
 
 
+def terminal_screws(fin):
+    """Two sizes of bright combination head, independently seated along the row.
+
+    Put these in the fixed chassis rather than the instanced moulding so the
+    browser and the film share each head's angle and depth. The shoulders are
+    hidden until the inner plate moves.
+    """
+    rng = random.Random(31)
+    parts = []
+    for radius, offsets, positions in ((3.55, [0], [MAIN_X]),
+                                       (2.95, [-TERMINAL, TERMINAL], [pole_x(i) for i in range(len(CIRCUITS))])):
+        head = lathe('Combination head', (0, 0, 0), [(radius, -3.4), (radius, -.67),
+                     (.96 * radius, -.4), (.83 * radius, -.16), (.58 * radius, -.04),
+                     (.28 * radius, 0)], fin.screw, 'z', 32)
+        # A full slot crosses a shorter drive with tapered walls.
+        def recess(x, y, depth):
+            return [(sx * x, sy * y, depth) for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
+        cut(head, box('Slot', (0, 0, -.26), (radius * 2.4, 1.03, 2)),
+            loft('Cross', [recess(.39, .35 * radius, -2.1), recess(.58, .74 * radius, .1),
+                           recess(.58, .74 * radius, .6)], None, (True, True)))
+        bevel(head, .065, 2)
+        for x in positions:
+            for dx in offsets:
+                for side in (-1, 1):
+                    centre = (x + dx, side * DIN['screwY'], SHOULDER - rng.uniform(3.9, 4.8))
+                    obj = bpy.data.objects.new('Terminal screw', head.data)
+                    bpy.context.scene.collection.objects.link(obj)
+                    obj.location = b(centre)
+                    obj.rotation_euler.y = rng.uniform(0, pi)
+                    parts.append(obj)
+        bpy.data.objects.remove(head, do_unlink=True)
+    return parts
+
+
 def device_body(fin, isolator):
     """One 18 mm moulding about its own centre, from rail clip to lever well."""
     half, nose, w = HALF, DIN['noseHeight'] / 2, 17.7
@@ -602,7 +690,7 @@ def device_body(fin, isolator):
         for x in terminals:
             r = 3.9 if isolator else 3.3
             tools.append(lathe('Screw well', (x, side * DIN['screwY'], SHOULDER),
-                               [(r, -9), (r, -1.3), (r + .25, -.5), (r + .95, .25), (r + .95, 3)], None, 'z', 32))
+                               [(r, -9), (r, -1.3), (r + .25, -.5), (r + .47, .25), (r + .47, 3)], None, 'z', 32))
 
             def ring(grow, d):
                 return [(x + px, side * (half - d), CLAMP + pz) for px, pz in
@@ -617,30 +705,42 @@ def device_body(fin, isolator):
     cut(body, *tools)
     bevel(body, .32, 2, 34)
     parts = [body, box('Well back', (0, toggle_y, NOSE - 8.9), (BARREL + .4, opening_h - 1.7, .6), fin.dark)]
-    # Round cheeks stand proud either side of the barrel.
-    cheek = (w - .9 - BARREL - .5) / 2
+    # The curved cheeks fall away into the case sides, leaving the pivot pin
+    # visible through a narrow bore. The lever rotates between the inner rims.
     for side in (-1, 1):
-        parts.append(lathe('Barrel cheek', (side * (BARREL / 2 + .25 + cheek / 2), toggle_y - .6, NOSE - DIN['togglePivot']),
-                           [(8.1, -cheek / 2), (8.55, -cheek / 2 + .45), (8.55, cheek / 2 - .45), (8.1, cheek / 2)], fin.case, 'x', 64))
-    rng = random.Random(3 if isolator else 8)
+        centre = (0, toggle_y - .6, NOSE - DIN['togglePivot'])
+        profile = [(8.04, BARREL / 2 + .25), (8.32, 5.29), (8.03, 5.94), (7.46, 6.82),
+                   (6.7, 7.61), (5.74, 8.24), (4.68, 8.64), (3.25, 8.83)]
+        cheek = lathe('Pivot cheek', centre, [(r, side * x) for r, x in profile], fin.case, 'x', 48)
+        pin = (side * 7.3, centre[1] - .88, centre[2] + 5.5)
+        cut(cheek, cylinder('Pin bore', pin, .66, 5.8, None, 'x', 16))
+        sharp(cheek)
+        parts += [cheek, cylinder('Pivot stop', (side * 5.37, pin[1], pin[2]), .56, .45, fin.rivet, 'x', 16)]
     for side in (-1, 1):
         for x in terminals:
             y = side * (half - 8)
             r = 3.9 if isolator else 3.3
-            parts.append(lathe('Well lining', (x, side * DIN['screwY'], SHOULDER), [(r - .04, -7), (r - .04, -1.5)], fin.well, 'z', 32, (False, False)))
+            centre = (x, side * DIN['screwY'], SHOULDER)
+            # Turned lip from the MX9R31xx moulding. Stay within the 0.3 mm
+            # clearance behind the front plate and leave a highlight on the rim.
+            parts.append(lathe('Screw collar', centre, [(r + .79, -.1), (r + .63, .15),
+                               (r + .54, .22), (r + .29, .22), (r + .2, .11), (r - .04, -.85),
+                               (r - .04, -1.6)], fin.case, 'z', 32, (False, False)))
+            parts.append(lathe('Well lining', centre, [(r - .04, -1.6), (r - .04, -7.4)],
+                               fin.well, 'z', 32, (False, False)))
             for lip in (-1, 1):
                 parts.append(box('Cage side', (x + lip * (throat / 2 - .5), y, CLAMP), (.8, 11, 6.6), fin.zinc, .15))
             parts += [box('Cage bed', (x, y, CLAMP - 3.1), (throat - 1, 11, .9), fin.zinc, .15),
                       box('Cage back', (x, side * (half - 13.6), CLAMP), (throat, .5, 7.4), fin.dark),
-                      box('Clamp plate', (x, side * DIN['screwY'], CLAMP + 2.8), (throat - 1.2, 6, .9), fin.zinc, .2),
-                      screw('Terminal screw', (x, side * DIN['screwY'], SHOULDER - 3.4 - rng.uniform(0, .5)),
-                            (3.9 if isolator else 3.3) - .35, fin, rng.uniform(0, pi), 3.4)]
+                      box('Clamp plate', (x, side * DIN['screwY'], CLAMP + 2.8), (throat - 1.2, 6, .9), fin.zinc, .2)]
     for side in (-1, 1):
         for y, z in ((39, 2), (-39, 2), (18, 2), (-18, 2), (36, 30), (-36, 30), (4, 18), (16, 50), (-4, 46)):
             parts.append(cylinder('Case rivet', (side * 8.86, y, z), 1.6, .12, fin.rivet, 'x', 20))
     parts += [box('Rail clip', (0, -39.6, REAR + 2.4), (9, 15, 4), fin.yellow, .5),
               box('Rail clip pull', (0, -half - 1.9, REAR + 4.4), (9.4, 5, 8), fin.yellow, .7)]
     if not isolator:
+        parts += [print_plane('Caution', 'caution', (-4.2, -28.81, SHOULDER + .09), fin),
+                  box('Moulding seam', (0, -34.34, SHOULDER + .02), (8.4, .13, .08), fin.rivet)]
         for side in (-1, 1):
             parts.append(print_plane('Neutral mark', 'neutral-mark',
                                      (-TERMINAL - 2.6, side * (DIN['screwY'] + 5.6), SHOULDER + .05), fin))
@@ -675,24 +775,48 @@ def lever_mesh(fin, isolator):
     name = 'lever-main' if isolator else 'lever-rcbo'
     grip = fin.red_grip if isolator else fin.green
     barrel = cylinder('Barrel', (0, 0, 0), 7.2, BARREL, fin.case, 'x', 72, .35)
-    parts = [barrel, band('Off flag', 'off', 7.24, 61, 21, BARREL - .5, fin), band('On flag', 'on', 7.24, -61, 21, BARREL - .5, fin),
-             box('Barrel slit', (0, 7.2 * sin(radians(37)), 7.2 * cos(radians(37)) - .1), (BARREL - 1.2, .9, .5), fin.rivet, .12)]
-    # Neck, then the wide paddle that passes in front of both cheeks.
+    slot = box('Barrel slit', (0, 0, 7.1), (BARREL + 1, 1.12, 1.2))
+    slot.data.transform(Matrix.Rotation(radians(-36), 4, 'X'))
+    cut(barrel, slot)
+    sharp(barrel)
+    parts = [barrel, band('Off flag', 'off', 7.26, 61, 21, BARREL - .5, fin),
+             band('On flag', 'on', 7.26, -61, 21, BARREL - .5, fin)]
+    # The narrow white neck carries the overhanging lip of the thumb rest.
     rings = []
-    for z, y, hh, hw in ((4.5, 0, 3.3, 4.6), (7.6, -.1, 2.5, 4.7), (9, -.2, 2.05, 5.4), (10.1, -.3, 1.95, 6.6), (11, -.35, 2.1, 7.1),
-                         (13, -.4, 2.2, 7.2), (14.1, -.4, 2.05, 7.1), (14.5, -.4, 1.7, 6.8)):
+    for z, y, hh, hw in ((4.5, 0, 3.3, 4.6), (7.6, -.1, 2.5, 4.7),
+                         (8.8, -.2, 2.05, 5), (10.9, -.35, 1.92, 5.7), (12.4, -.4, 1.92, 6.4)):
         rings.append([(px, y + py, z) for px, py in rounded_rectangle(hw * 2, hh * 2, min(hh, 1.5) - .01, 6)])
     parts.append(loft('Paddle', rings, fin.case, (True, True)))
-    # Coloured grip over the paddle's nose, with its moulded triangles.
-    parts += [box('Paddle grip', (0, -.4, 14.45), (13.3, 3.75, .7), grip, .34, 3),
-              print_plane('Paddle face', 'paddle-red' if isolator else 'paddle-green', (0, -.4, 14.83), fin, .955)]
+    rim = fin.red_grip if isolator else fin.case
+    rings = [[(px, py - .4, z) for px, py in rounded_rectangle(width, height, radius)]
+             for z, width, height, radius in ((11.9, 13.6, 4.25, 1.35), (12.4, 14.6, 5.0, 1.74),
+                (14.29, 14.6, 5.0, 1.74), (14.58, 14.25, 4.74, 1.57), (14.68, 14.0, 4.6, 1.5),
+                (14.68, 13.26, 3.96, 1.26), (14.43, 13.09, 3.82, 1.17))]
+    lip = loft('Paddle rim', rings, rim, (True, True))
+    cut(lip, cylinder('Handle bore', (0, -.4, 13.1), .72, 17, None, 'x', 20))
+    sharp(lip)
+    parts.append(lip)
+    pad = [[(px, py - .4, z) for px, py in rounded_rectangle(w, h, 1.16)]
+           for w, h, z in ((13.08, 3.8, 14.4), (12.94, 3.72, 14.56))]
+    parts.append(loft('Grip insert', pad, grip, (True, True)))
+    # These raised chevrons cast their own tiny shadows as the handle travels.
+    for row in (-1, 1):
+        for i in range(6):
+            x, y = (i - 2.5) * 1.28, -.4 + row * .78
+            sign = row if i % 2 == 0 else -row
+            vertices = [(x + dx, y + dy * sign, z) for z in (14.5, 14.82)
+                        for dx, dy in ((-.78, -.62), (.78, -.62), (0, .68))]
+            faces = [(0, 1, 2), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)]
+            parts.append(bevel(from_faces('Grip tooth', vertices, faces, rim), .12, 3))
     return join(name, parts)
 
 
 def test_button(fin):
-    """Square test key, flush with the printed tiles beside it."""
-    return join('test-button', [box('Test key', (0, 0, -1.4), (4.9, 4.9, 3.4), fin.green, .4, 3),
-                                print_plane('Test key face', 'test-key', (0, 0, .32), fin, .97)])
+    """Rounded test key with the press symbol pad-printed on its flat top."""
+    rings = [[(px, py, z) for px, py in rounded_rectangle(w, w, r)]
+             for z, w, r in ((-2.8, 4.98, .67), (.14, 4.98, .67), (.35, 4.77, .64), (.42, 4.54, .58))]
+    return join('test-button', [loft('Test key', rings, fin.green, (True, True)),
+                                print_plane('Test key face', 'test-key', (0, 0, .47), fin, .94)])
 
 
 # ---------------------------------------------------------------- conductors
@@ -785,17 +909,19 @@ def circle(radius, sides=14):
     return [(radius * cos(2 * pi * i / sides), radius * sin(2 * pi * i / sides)) for i in range(sides)]
 
 
-def earth_uv(u, s):
-    """Green with a yellow band that turns slowly along the core."""
+def earth_uv(u, s, seed):
+    """Opposed yellow stripes follow the turn of each individual core."""
     x0, y0, x1, y1 = uv_rect('earth')
-    t = abs(((u * 2 + s * .004) % 2) - 1)
+    t = abs(((u * 4 + s * .006 + seed * .37) % 2) - 1)
     return x0 + (x1 - x0) * (.03 + .94 * t), (y0 + y1) / 2
 
 
 def wire(circuit, kind, diameter, points, radii, fin, seed, wander=.55, sides=14):
     material = {'active': fin.red, 'neutral': fin.neutral, 'earth': fin.earth}[kind]
     path = relax(resample(fillet(points, radii), 2.4 / DETAIL), seed, wander)
-    return sweep(f'wire:{circuit}:{kind}', path, circle(diameter / 2, max(8, round(sides * min(1, DETAIL * 1.3)))), material, earth_uv if kind == 'earth' else None)
+    stripes = (lambda u, s: earth_uv(u, s, seed)) if kind == 'earth' else None
+    count = max(12 if stripes else 8, round(sides * min(1, DETAIL * 1.3)))
+    return sweep(f'wire:{circuit}:{kind}', path, circle(diameter / 2, count), material, stripes)
 
 
 def tie(centre, axis, w, h, fin, tail=2.2):
@@ -841,6 +967,7 @@ def conductors(fin):
     # Load looms: two layers deep, with the first pole to leave on the inside of the bend.
     looms = {-1: ['hot-plates', 'wall-oven', 'power-1'], 1: ['fridge', 'light-2', 'light-1', 'power-2']}
     ties = []
+    bends = random.Random(51)
     for side, order in looms.items():
         lane = 0.0
         rows = []
@@ -861,9 +988,14 @@ def conductors(fin):
                 z = run_z + layer * d / 2
                 tx = pole_x(index) + pole
                 start = (ex + layer * SHEATH[KIND[circuit]][0] * .27, strip + 4, back + 4)
+                # Keep the tied trunk and terminal centre fixed. Only the free
+                # ends bow out and take a slightly different set on each bend.
+                rise = 17 + bends.uniform(-2.6, 2.6)
+                bow = bends.uniform(-1.6, 1.6)
                 points = [start, (start[0] + side * 2, strip - 7, back - .5), (vx - side * 16, 96 + offset * .6, back + 5 + layer * 2),
-                          (vx, 78 - offset * .4, z - 1), (vx, hy, z), (tx, hy, z + 2), (tx, hy + 17, CLAMP), (tx, -HALF + 6, CLAMP)]
-                parts[circuit].append(wire(circuit, kind, d, points, [9, 16, 22, 17 + offset, 8.5 + d, 12], fin, seed, .5))
+                          (vx, 78 - offset * .4, z - 1), (vx, hy, z), (tx + bow, hy, z + 2),
+                          (tx + bow * .7, hy + rise, CLAMP), (tx, -HALF - 1, CLAMP), (tx, -HALF + 6, CLAMP)]
+                parts[circuit].append(wire(circuit, kind, d, points, [9, 16, 22, 17 + offset, 8.5 + d, 12, 4], fin, seed, .5))
                 seed += 1
         mid = run_x + lane / 2
         for y in (46, -22):
@@ -883,8 +1015,9 @@ def conductors(fin):
         ex = entry_x(circuit)
         px = port_x(EARTH_BAR, 2 + n * 2)
         drop = 84 + rng.uniform(-3.5, 3.5)
-        points = [(ex, strip + 4, back + 4), (ex + (px - ex) * .2, strip - 10, back + 1), (px + rng.uniform(-2, 2), 98, back + 2),
-                  (px, drop, back + 5), (px, drop, BAR_Z + 1), (px, BAR_Y - 1, BAR_Z)]
+        lean = rng.uniform(-3.4, 3.4)
+        points = [(ex, strip + 4, back + 4), (ex + (px - ex) * .2, strip - 10, back + 1), (px + lean, 98, back + 2),
+                  (px + lean, drop, back + 5), (px + lean * .6, drop, BAR_Z + 1), (px, BAR_Y - 1, BAR_Z)]
         parts[circuit].append(wire(circuit, 'earth', CORE[KIND[circuit]][1], points, [8, 12, 9, 9], fin, seed, .7))
         seed += 1
 
@@ -919,7 +1052,7 @@ def build(film):
     fin = Finish(film)
     circuits, fixed = conductors(fin)
     return dict(
-        finish=fin, shell=enclosure(fin), interior=carrier(fin) + comb(fin) + fixed, circuits=circuits,
+        finish=fin, shell=enclosure(fin), interior=carrier(fin) + comb(fin) + terminal_screws(fin) + fixed, circuits=circuits,
         door=door(fin), cover=cover(fin), rcbo=device_body(fin, False), main=device_body(fin, True),
         lever=lever_mesh(fin, False), lever_main=lever_mesh(fin, True), button=test_button(fin))
 

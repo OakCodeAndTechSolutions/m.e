@@ -4,6 +4,11 @@ Walk around and use the fittings directly. The switchboard wall is open from the
 showing the timber frame, TPS runs and both switch boxes. A short action hint appears
 when you point at a reachable fitting.
 
+**Inspect in 3D** opens the house facing the switchboard. With its door closed, click
+a stud or choose **Finish wall** to see the plaster and skirting. Click the plaster
+or choose **Reveal frame** to see the timber again. These actions preserve the
+state of the house. Tap an exposed cable to follow its circuit.
+
 Desktop supports WASD, arrow keys, drag to look, click fittings, F to use nearby
 objects, Shift/wheel to zoom and Escape to step back. Touch supports a movement
 stick, dragging and direct taps. Click or tap a kitchen handle, drag from it,
@@ -21,7 +26,7 @@ of appliance controls and circuit supply. Supply loss stops active appliances;
 restoration does not automatically restart them. Door and tap actions remain
 mechanical. Downlights, pendants and task lights in the kitchen follow the
 lighting switch. The lounge dimmer controls lounge fixtures. The walkthrough
-starts in daylight. Use the lighting control or **Help** to switch to dusk
+starts at dusk. Use the lighting control or **Help** to switch to dusk
 without changing the simulated circuits. In dusk, a locator illuminates the
 switchboard if no room lighting is available, or marks an available switch.
 Use **Trace wiring** from anywhere in the room to select a circuit and see its
@@ -34,8 +39,9 @@ board. Each fridge door and freezer drawer opens independently. The interior lig
 requires a supplied socket and an open upper door.
 With the switchboard door open, choose **Remove inner cover** or
 tap the escutcheon to expose all connections. **Refit inner cover** restores the
-panel. Choose **Inspect this breaker** after selecting a circuit to read the
-face markings and use its toggle and test button in close-up.
+panel. Tap the name on the fitted cover or the printed rating on a connected
+breaker to zoom in. The same view is available through **Inspect this breaker**
+in **Trace wiring**. Use **Zoom out** to return to the full row.
 
 The model represents an **indoor distribution board supplied from an upstream
 main switchboard**. The incoming active, neutral and protective earth are a
@@ -114,7 +120,7 @@ The room's sky, bounce and fitted lamps are path-traced in Blender, in the same 
 grade as the landing film. `scripts/blender/bake_room_gi.py` writes four layers to
 `public/models/learning-room/optimized/gi/`: daylight, dusk, the kitchen circuit and the
 lounge circuit. Each has an irradiance volume (an ambient cube every 200 mm) and an atlas
-for the floor, ceiling and walls. Two reflection panoramas accompany them. Everything
+for the floor, ceiling, walls, dining table, island and kitchen bench. Two reflection panoramas accompany them. Everything
 together is about 360 KB.
 
 `room-gi.ts` adds the layers that are switched on into one volume and one atlas, then
@@ -141,6 +147,11 @@ Re-bake after moving furniture, changing large finishes or replacing the switchb
 
 `-- --only surfaces --layer kitchen --samples 128` limits it to one quick preview, and
 `-- --only encode` rewrites the browser's files from the light kept in `.cache/house-film/gi`.
+
+The camera applies a 3250 K evening balance to the 3700 K lamp captures. The board
+entry light uses `gi/board-window.webp`, a projection of the Blender branches and window,
+and clears that pattern for the inspection view. Rebuild it with
+`blender -b --factory-startup --python scripts/house-film/board_shadow.py`.
 
 The curtains, frames and sashes have 3D geometry. The garden uses a full photographic
 panorama projected onto the exterior ground at the capture height.

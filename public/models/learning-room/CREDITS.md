@@ -45,8 +45,16 @@ The following licensed Poly Haven assets are incorporated under CC0.
 | In the room                 | Source                                                                                                          |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Indoor plant                | [Potted Plant 02](https://polyhaven.com/a/potted_plant_02)                                                      |
+| Island fruit bowl           | [Wooden Bowl 02](https://polyhaven.com/a/wooden_bowl_02) and [Lemon](https://polyhaven.com/a/lemon)             |
+| Kitchen splashback          | [Wooden Cutting Board](https://polyhaven.com/a/wooden_cutting_board)                                            |
 | Finished wall surfaces      | [White Plaster 02](https://polyhaven.com/a/white_plaster_02)                                                    |
 | Garden photograph           | [Suburban Garden](https://polyhaven.com/a/suburban_garden), ground-projected from the full tone-mapped panorama |
+
+The bowl, fruit and cutting board share `house/tableware.glb` with an original
+stoneware cup and saucer. The kitchen styling follows Martina Gemmola’s photographs
+of [Heritage House](https://www.cantileverinteriors.com/kitchen-design-inspiration-blog/heritagehouse-wholehomerenovation)
+for Cantilever Interiors. To rebuild, put the three Poly Haven 1K glTF downloads in
+`.cache/room-reference/<asset>/` and run `blender -b --factory-startup --python scripts/house-film/styling.py`.
 
 ## Blender house assets
 
@@ -66,7 +74,7 @@ The original fitted dishwasher model follows the recessed grip, steel door, dark
 - The four window lights and sash planes are based on the [AWS Vantage 504 section drawing](https://www.specifyaws.com.au/cdn/lBhe8qfaWrlP/504-productsheet.pdf). The ceiling-mounted drapery follows the 80 mm wave spacing in the [Silent Gliss curtain specification](https://www.silentgliss.com.au/fileadmin/redaktion/contentserv/Images/Web_Partner_Downloads/SGGB/Leaflets/SGGB_Bespoke_Curtains.pdf). The cloth uses a flax recolour of [Poly Haven Rough Linen](https://polyhaven.com/a/rough_linen), CC0.
 - The opal pendants are original lathed meshes, proportioned from the [Edison Light Globes 300 mm schoolhouse fitting](https://edisonlightglobes.com.au/shop/fittings/glass-shade-pendant/300mm-opal-glass-schoolhouse-shade-pendant/).
 - The lined walls use the [Corinthian half-splay](https://www.corinthian.com.au/mouldings/) and [Gyprock 55 mm cove](https://www.gyprock.com.au/products/cornice/standard/cove-cornice) profiles. The floor uses separate 180 mm boards based on the [HARO Plank 1-Strip 180 dimensions](https://haroflooring.com.au/product-oak-country-plank).
-- Exposed timber uses a lightened version of the Coated Pine colour map. The sheet lining uses recoloured [ambientCG Paper 005](https://ambientcg.com/a/Paper005). The cable openings are cut into the studs and plates. Polished surfaces reflect a linear HDR capture of this walkthrough, reprojected onto the room bounds. The floor, ceiling and painted walls use ambient visibility traced against the scene geometry in Blender.
+- The frame follows photographs of [90 × 35 pine from Kangaroo Site Supplies](https://www.kangaroositesupplies.com.au/products/pine-mgp10-untreated-90-x-35mm) and [Barwon Timber's MGP10 stock](https://barwontimber.com.au/collections/pine-building-products). The four cuts and their sawn ends combine [Poly Haven Coated Pine](https://polyhaven.com/a/coated_pine) (CC0) with growth rings wrapped around each length. Rebuild the colour, relief and roughness maps with `node scripts/bake-framing-pine.mjs`. The sheet lining uses recoloured [ambientCG Paper 005](https://ambientcg.com/a/Paper005). The cable openings are cut into the studs and plates. Polished surfaces reflect a linear HDR capture of this walkthrough, reprojected onto the room bounds. The floor, ceiling and painted walls use ambient visibility traced against the scene geometry in Blender.
 - Switch and socket modelling references the [Clipsal Classic C2000 twin outlet](https://www.clipsal.com/products/power-points-switches/classic-c2000-series/switched-socket-twin-double-pole-10a-shutter-c2025ds?itemno=C2025DS-WE) and [C2000 cooker switch](https://www.clipsal.com/products/power-points-switches/classic-c2000-series/switch-mechanism-250v-45a-horizontal-marked-cooker-c2031h45?itemno=C2031H45-WE).
 - Staggered hardwood and board-to-board colour variation from [Big River's Blackbutt flooring at Trojan House](https://www.bigrivergroup.com.au/project/trojan-house/).
 - The original joinery layout was informed by [Laminex and MJ Harris Group's Marden Street kitchen photographs](https://www.laminex.com.au/article/Project_Feature_Marden_St).

@@ -48,8 +48,58 @@ html:has(.journey) {
 .wholeStill .cover {
   object-position: 50% 40%;
 }
+/* The static opening sits under the header. Keep the whole enclosure in the
+   cropped picture for each of FilmStill's three camera angles. */
+.boardLaunch {
+  display: block;
+  position: relative;
+  cursor: zoom-in;
+}
+.boardCue {
+  position: absolute;
+  bottom: 1rem;
+  right: var(--gutter);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9375rem;
+  border-radius: 2rem;
+  white-space: nowrap;
+  background: hsl(var(--ink) / 0.82);
+  color: hsl(var(--on-film));
+  border: 1px solid hsl(var(--on-film) / 0.35);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.boardCue svg {
+  color: hsl(var(--primary));
+}
+.boardLaunch:is(:hover, :focus-visible) .boardCue {
+  background: hsl(var(--ink));
+  border-color: hsl(var(--primary));
+}
 .opening .still {
-  height: min(44svh, 125vw);
+  height: clamp(94vw, 44svh, 110vw);
+}
+.opening .cover {
+  object-position: center top;
+}
+@media (aspect-ratio > 3/4) {
+  .opening .still {
+    height: clamp(54vw, 48svh, 64vw);
+  }
+  .opening .cover {
+    object-position: 50% 6%;
+  }
+}
+@media (aspect-ratio > 7/5) {
+  .opening .still {
+    height: 36vw;
+  }
+  .opening .cover {
+    object-position: 50% 27%;
+  }
 }
 
 /* Type on the picture */
@@ -344,9 +394,6 @@ html:has(.journey) {
   .still {
     height: min(74svh, 62vw);
   }
-  .opening .still {
-    height: min(42svh, 60vw);
-  }
   .headline {
     font-size: clamp(2.8rem, min(10.5vw, 13svh), 6.25rem);
   }
@@ -365,7 +412,7 @@ html:has(.journey) {
     max-width: calc(46rem + 2 * var(--gutter));
   }
 }
-@media (min-aspect-ratio: 7/5) {
+@media (aspect-ratio > 7/5) {
   .headline {
     font-size: clamp(2.5rem, min(6.5vw, 13.5svh), 7.5rem);
   }
@@ -374,7 +421,7 @@ html:has(.journey) {
   }
 }
 
-@media (min-aspect-ratio: 7/5) and (min-width: 60rem) {
+@media (aspect-ratio > 7/5) and (min-width: 60rem) {
   .project .copy {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr;
@@ -411,6 +458,23 @@ html:has(.journey) {
     height: 100lvh;
     overflow: hidden;
     background: hsl(var(--ink));
+  }
+  /* On tablets a centred cover crop would put the top of the door behind
+     the navigation. Ease back to the centre by the first inspection stop. */
+  @media (max-aspect-ratio: 7/5) {
+    .picture .cover {
+      object-position: center calc(9% + 41% * var(--approach, 0));
+    }
+  }
+  @media (max-aspect-ratio: 3/4) {
+    .picture .cover {
+      object-position: center calc(15% + 35% * var(--approach, 0));
+    }
+  }
+  @media (1/1 < aspect-ratio <= 7/5) {
+    .headline {
+      font-size: clamp(2.6rem, 8.6svh, 5.25rem);
+    }
   }
   .exposure {
     position: absolute;
@@ -498,6 +562,56 @@ html:has(.journey) {
     }
     .stage a {
       pointer-events: auto;
+    }
+    /* The clickable area follows the enclosure in each opening camera. */
+    .boardLaunch {
+      position: absolute;
+      left: 54%;
+      top: 10%;
+      width: 48%;
+      height: 40%;
+      transform: translateX(-50%);
+      opacity: var(--show, 1);
+    }
+    .boardCue {
+      left: 50%;
+      right: auto;
+      bottom: 0;
+      transform: translateX(-50%);
+    }
+    @media (max-aspect-ratio: 7/5) {
+      /* Keep the cue above the copy when the actions wrap or text is enlarged. */
+      .opening .stage {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .opening .copy {
+        position: relative;
+        flex: none;
+      }
+      .boardLaunch {
+        position: relative;
+        top: auto;
+        min-height: 0;
+        margin-block: max(4.25rem, 10svh) 1rem;
+        overflow: clip;
+      }
+    }
+    @media (max-aspect-ratio: 3/4) {
+      .boardLaunch {
+        left: 46%;
+        width: 72%;
+        height: 42%;
+      }
+    }
+    @media (aspect-ratio > 7/5) {
+      .boardLaunch {
+        left: min(80%, max(74%, calc(50% + 42svh)));
+        top: 18%;
+        width: max(29%, 49svh);
+        height: 61%;
+      }
     }
     .copy,
     .boardCopy {
@@ -619,6 +733,13 @@ html:has(.journey) {
     }
   }
 
+  /* Leave the top right of the portrait frame clear for the table setting. */
+  @media (max-aspect-ratio: 3/4) {
+    .journey:not([data-film-failed]) .visitLink {
+      left: var(--gutter);
+      right: auto;
+    }
+  }
   /* Short phones give the picture back some height. */
   @media (max-aspect-ratio: 3/4) and (max-height: 43rem) {
     .journey:not([data-film-failed]) {
@@ -658,7 +779,7 @@ html:has(.journey) {
       }
     }
   }
-  @media (min-aspect-ratio: 7/5) {
+  @media (aspect-ratio > 7/5) {
     .journey:not([data-film-failed]) {
       .copy {
         inset: 0 auto 0 0;
@@ -710,7 +831,7 @@ html:has(.journey) {
     }
   }
   /* Phones on their side */
-  @media (min-aspect-ratio: 7/5) and (max-height: 30rem) {
+  @media (aspect-ratio > 7/5) and (max-height: 30rem) {
     .journey:not([data-film-failed]) {
       --gutter: max(1.25rem, env(safe-area-inset-left));
       .copy {

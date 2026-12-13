@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo } from 'react';
 import { MeshDepthMaterial, MeshStandardMaterial, RGBADepthPacking, type Mesh } from 'three';
 import type { Vec3 } from '../circuit-data';
 import { HOUSE_GLB } from './room-assets';
@@ -25,14 +25,14 @@ export function HouseModel({
   yaw = 0,
   scale = 1,
   castShadow = true,
-  emissive = 0,
+  emissive,
 }: {
   asset: keyof typeof HOUSE_GLB;
   at: Vec3;
   yaw?: number;
   scale?: number | Vec3;
   castShadow?: boolean;
-  emissive?: number;
+  emissive?: readonly [number, number, number];
 }) {
   const { scene } = useKeptGltf(HOUSE_GLB[asset]);
   const { model, globeMaterials, clothMaterials, clothDepth } = useMemo(() => {
@@ -48,7 +48,12 @@ export function HouseModel({
     copy.traverse((part) => {
       const mesh = part as Mesh;
       if (!mesh.isMesh) return;
-      mesh.castShadow = castShadow;
+      // The glass transmits sunlight. Only its dark edge and walnut support
+      // should block the window light on the rug.
+      const glass =
+        mesh.material instanceof MeshStandardMaterial &&
+        mesh.material.name === 'Clear polished float glass';
+      mesh.castShadow = castShadow && !glass;
       mesh.receiveShadow = true;
       mesh.raycast = () => null;
       if (clothDepth && mesh.material instanceof MeshStandardMaterial) {
@@ -69,7 +74,6 @@ export function HouseModel({
         /globe|glass/.test(mesh.material.name)
       ) {
         const globe = mesh.material.clone();
-        globe.emissive.set('#ffe9cf');
         mesh.material = globe;
         globeMaterials.push(globe);
       }
@@ -79,9 +83,10 @@ export function HouseModel({
   useEffect(() => () => globeMaterials.forEach((material) => material.dispose()), [globeMaterials]);
   useEffect(() => () => clothMaterials.forEach((material) => material.dispose()), [clothMaterials]);
   useEffect(() => () => clothDepth?.dispose(), [clothDepth]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     globeMaterials.forEach((material) => {
-      material.emissiveIntensity = emissive;
+      if (emissive) material.emissive.setRGB(...emissive);
+      else material.emissive.setScalar(0);
     });
   }, [globeMaterials, emissive]);
   return (

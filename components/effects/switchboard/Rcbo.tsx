@@ -3,12 +3,20 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, type Group } from 'three';
-import { BOARD, circuitDisplayName, moduleBodyZ, rcboX, type CircuitPole } from './circuit-data';
+import {
+  BOARD,
+  ROOM_CIRCUIT_IDS,
+  circuitDisplayName,
+  moduleBodyZ,
+  rcboX,
+  type CircuitPole,
+} from './circuit-data';
 import { Print, type PrintName } from './BoardModel';
 import { DIN_Z, MM, NOSE_LAYOUT } from './din';
 import { DevicePart } from './devices/DeviceRow';
 import { TOGGLE_OFF, TOGGLE_ON, useDampRotation } from './hooks/useDampRotation';
 import { useRoomTarget } from './learning-room/use-room-target';
+import { CircuitLabel } from './parts/CircuitLabel';
 import { ModuleToggle } from './parts/ModuleToggle';
 
 type Props = {
@@ -56,6 +64,10 @@ export function Rcbo({ circuit, on, onToggle, onTest, onHover, disabled = false 
       name={'rcbo:' + circuit.id}
       position={[rcboX(circuit.index), BOARD.railY, moduleBodyZ()]}
     >
+      {/* The printed rating above the test button is a separate pick from both controls. */}
+      {!disabled && ROOM_CIRCUIT_IDS.has(circuit.id) && (
+        <CircuitLabel circuit={circuit} position={[0, 16.8 * MM, nose]} height={9.6 * MM} />
+      )}
       <Print
         name={`face-${circuit.rating}` as PrintName}
         at={[0, NOSE_LAYOUT.label.y, nose + 0.05 * MM]}

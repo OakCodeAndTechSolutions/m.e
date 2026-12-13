@@ -31,7 +31,7 @@ export type GiWeights = Partial<Record<GiLayer, readonly [number, number, number
 export type RoomSurface = keyof typeof manifest.surfaces;
 
 const DIRECTORY = '/models/learning-room/optimized/gi/';
-const VERSION = 'v=7';
+const VERSION = 'v=9';
 const [GX, GY, GZ] = manifest.grid as [number, number, number];
 const [TILES_X, TILES_Y] = manifest.tiles as [number, number];
 const [ATLAS_W, ATLAS_H] = manifest.atlas as [number, number];
@@ -297,14 +297,23 @@ export function loadRoomReflection(name: 'evening' | 'daylight') {
   return reflection;
 }
 
-const surfacePlanes: Record<RoomSurface, { u: string; v: string }> = {
+const surfacePlanes: Record<RoomSurface, { u: string; v: string; top?: number }> = {
   floor: { u: 'roomPoint.x / 8.4', v: 'roomPoint.z / 7.0' },
   ceiling: { u: 'roomPoint.x / 8.4', v: 'roomPoint.z / 7.0' },
   window: { u: 'roomPoint.z / 7.0', v: 'roomPoint.y / 2.7' },
   kitchen: { u: 'roomPoint.x / 8.4', v: 'roomPoint.y / 2.7' },
   gallery: { u: 'roomPoint.x / 8.4', v: 'roomPoint.y / 2.7' },
   lining: { u: 'roomPoint.z / 7.0', v: 'roomPoint.y / 2.7' },
+  dining: { u: '(roomPoint.x - 6.15) / 1.4', v: '(roomPoint.z - 2.2) / 0.8', top: 0.745 },
+  island: { u: '(roomPoint.x - 1.6035) / 2.133', v: '(roomPoint.z - 1.7095) / 0.857', top: 0.93 },
+  bench: { u: 'roomPoint.z / 0.63', v: '(roomPoint.x - 0.275) / 4.26', top: 0.93 },
 };
+
+const volumeLookup = /* glsl */ `
+  // Step off the surface: probes behind it belong to the inside of the object.
+  iblIrradiance = roomCube(roomPoint + roomFace * 0.12, roomNormal);
+  // The volume starts at the wall line. Light falls off down the 90 mm stud cavity.
+  iblIrradiance *= mix(0.42, 1.0, clamp(1.0 + roomPoint.x / 0.09, 0.0, 1.0));`;
 
 function surfaceLookup(surface: RoomSurface) {
   const [left, bottom, width, height] = manifest.surfaces[surface] as [
@@ -313,13 +322,22 @@ function surfaceLookup(surface: RoomSurface) {
     number,
     number,
   ];
-  const { u, v } = surfacePlanes[surface];
-  return /* glsl */ `
+  const { u, v, top } = surfacePlanes[surface];
+  const sheet = /* glsl */ `
     vec2 roomSheet = vec2(${left.toFixed(1)}, ${bottom.toFixed(1)}) + clamp(
       vec2(${u}, ${v}) * vec2(${width.toFixed(1)}, ${height.toFixed(1)}),
       vec2(0.5), vec2(${(width - 0.5).toFixed(1)}, ${(height - 0.5).toFixed(1)}));
     iblIrradiance = texture2D(roomGiSurfaces, roomSheet / vec2(${ATLAS_W}.0, ${ATLAS_H}.0)).rgb;
   `;
+  // The GLBs batch the horizontal tops together with their edges and legs.
+  // Only the upper face can receive shadows from the objects resting on it.
+  if (top === undefined) return sheet;
+  return /* glsl */ `
+    if (roomFace.y > 0.7 && abs(roomPoint.y - ${top}) < 0.002) {
+      ${sheet}
+    } else {
+      ${volumeLookup}
+    }`;
 }
 
 const parameters = /* glsl */ `
@@ -378,15 +396,7 @@ function lighting(surface: RoomSurface | undefined, translucent: boolean) {
       vec3 roomPoint = roomFragment();
       vec3 roomNormal = normalize((vec4(geometryNormal, 0.0) * viewMatrix).xyz);
       vec3 roomFace = normalize((vec4(nonPerturbedNormal, 0.0) * viewMatrix).xyz);
-      ${
-        surface
-          ? surfaceLookup(surface)
-          : /* glsl */ `
-      // Step off the surface: probes behind it belong to the inside of the object.
-      iblIrradiance = roomCube(roomPoint + roomFace * 0.12, roomNormal);
-      // The volume starts at the wall line. Light falls off down the 90 mm stud cavity.
-      iblIrradiance *= mix(0.42, 1.0, clamp(1.0 + roomPoint.x / 0.09, 0.0, 1.0));`
-      }
+      ${surface ? surfaceLookup(surface) : volumeLookup}
       ${translucent ? 'iblIrradiance += 0.55 * roomCube(roomPoint - roomFace * 0.05, -roomNormal);' : ''}
       const vec3 roomLuma = vec3(0.2126, 0.7152, 0.0722);
       float roomShelter = dot(iblIrradiance, roomLuma) / max(dot(roomCapture(roomNormal), roomLuma), 1e-4);

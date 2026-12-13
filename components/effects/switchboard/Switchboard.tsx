@@ -5,13 +5,14 @@ import { useFrame } from '@react-three/fiber';
 import { Group, MathUtils, Mesh, type Material } from 'three';
 import { useMediaQuery } from '@/lib/hooks';
 import { BoardModel, useBoardModel } from './BoardModel';
-import { CIRCUITS, rcboX } from './circuit-data';
+import { CIRCUITS, ROOM_CIRCUIT_IDS, circuitStripPosition, rcboX } from './circuit-data';
 import { DeviceRow } from './devices/DeviceRow';
-import { BOARD_METRES_PER_UNIT } from './din';
+import { BOARD_METRES_PER_UNIT, MM } from './din';
 import { EnclosureCover } from './EnclosureCover';
 import { useGameInput } from './learning-room/GameInputContext';
 import { useRoomTarget } from './learning-room/use-room-target';
 import { MainSwitch } from './MainSwitch';
+import { CircuitLabel } from './parts/CircuitLabel';
 import { positionInnerCover } from './parts/cover-motion';
 import { TripFlash } from './parts/TripFlash';
 import { Rcbo } from './Rcbo';
@@ -60,6 +61,15 @@ function Escutcheon({
           />
         ))}
       </group>
+      {!removed &&
+        CIRCUITS.filter((circuit) => ROOM_CIRCUIT_IDS.has(circuit.id)).map((circuit) => (
+          <CircuitLabel
+            key={circuit.id}
+            circuit={circuit}
+            position={circuitStripPosition(circuit.index)}
+            height={16 * MM}
+          />
+        ))}
     </group>
   );
 }

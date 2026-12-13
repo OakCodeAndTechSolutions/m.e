@@ -17,7 +17,7 @@ import type { RoomSurface } from './room-gi';
 import { DiningSet } from './DiningSet';
 import { FRAME } from './exposed-wall';
 import { HouseModel } from './HouseModel';
-import { gardenLight, type Switched } from './room-lighting';
+import { DAYLIGHT_LEVEL, gardenLight, type Switched } from './room-lighting';
 import { POLYHAVEN } from './room-assets';
 import { DINING, GUM, ISLAND, ROOM } from './room-layout';
 import { useRepeatingPbr } from './room-textures';
@@ -124,6 +124,7 @@ export function DiningFurnishings() {
   return (
     <>
       <DiningSet />
+      <HouseModel asset="tableware" at={[0, 0, 0]} />
       <HouseModel asset="potted-plant" at={[GUM.x, 0, GUM.z]} scale={1.6} />
     </>
   );
@@ -198,14 +199,13 @@ const PENDANTS = [
   { x: DINING.x, z: DINING.z, scale: 1.18 },
 ];
 
+// Linear radiance of the film's opal shade (house_scene.grade) after each camera's
+// white balance and the daylight exposure adjustment.
+const OPAL_DAY = [1.26, 0.71, 0.26] as const;
+const OPAL_EVENING = [2.93, 2.73, 2.32] as const;
+
 /** The visible fittings. Their light in the room is baked per circuit (see room-gi.ts). */
-export function CeilingLights({
-  kitchenOn,
-  loungeLevel,
-}: {
-  kitchenOn: boolean;
-  loungeLevel: number;
-}) {
+export function CeilingLights({ daylight, kitchenOn, loungeLevel }: Switched) {
   return (
     <group>
       <Suspense fallback={null}>
@@ -215,7 +215,7 @@ export function CeilingLights({
             asset="pendant"
             at={[x, ROOM.height, z]}
             scale={scale}
-            emissive={kitchenOn ? 3.4 : 0}
+            emissive={kitchenOn ? (daylight ? OPAL_DAY : OPAL_EVENING) : undefined}
           />
         ))}
       </Suspense>
@@ -238,8 +238,8 @@ export function CeilingLights({
             <circleGeometry args={[0.0406, 48]} />
             <meshStandardMaterial
               color="#ebeae4"
-              emissive="#ffeaca"
-              emissiveIntensity={level * 9}
+              emissive={daylight ? '#ffd29b' : '#fff2df'}
+              emissiveIntensity={level * 9 * (daylight ? DAYLIGHT_LEVEL : 1)}
             />
           </mesh>
         </group>

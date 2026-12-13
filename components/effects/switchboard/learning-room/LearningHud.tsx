@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Cable, X, ZoomOut } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Cable, Layers, X, ZoomOut } from 'lucide-react';
 import { useCoarsePointer } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 import { OPEN_SWITCHBOARD_PROMPT } from '../interaction';
@@ -22,8 +22,16 @@ const TOUCH_HINT =
   'bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+7.25rem)] [@media(max-height:430px)]:bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+1rem)]';
 
 export function LearningHud({ visible }: { visible: boolean }) {
-  const { traceCircuit, setTraceCircuit, traceDetail, setTraceDetail, circuitVisit, visitCircuit } =
-    useGameInput();
+  const {
+    wallFinished,
+    toggleWall,
+    traceCircuit,
+    setTraceCircuit,
+    traceDetail,
+    setTraceDetail,
+    circuitVisit,
+    visitCircuit,
+  } = useGameInput();
   const { coverOpen, escutcheonRemoved, toggleEscutcheon, requestCoverOpen, closeCover, liveById } =
     useSwitchboard();
   const { pointerHint, actionPrompt, nearBoard } = useGameHud();
@@ -54,8 +62,19 @@ export function LearningHud({ visible }: { visible: boolean }) {
   };
   const showTrace = panelOpen;
   const hint = pointerHint || actionPrompt;
-  const hintText = hint || (coarse && !coverOpen ? 'Drag to look · Tap an object to use it' : null);
-  const canOpenBoard = coarse && nearBoard && !coverOpen;
+  const hintText = coarse
+    ? coverOpen
+      ? trace && traceDetail
+        ? liveById[trace.id]
+          ? 'Circuit supplied'
+          : 'Circuit off'
+        : escutcheonRemoved
+          ? 'Tap a cable tag to trace it'
+          : 'Tap a breaker label to inspect it'
+      : hint || 'Drag to look · Tap an object to use it'
+    : hint;
+  const atBoard = nearBoard && !coverOpen;
+  const wallAction = wallFinished ? 'Reveal frame' : 'Finish wall';
 
   if (!visible) return null;
 
@@ -98,7 +117,7 @@ export function LearningHud({ visible }: { visible: boolean }) {
             aria-label="Show whole switchboard"
           >
             <ZoomOut size={16} aria-hidden />
-            {trace.name}
+            Zoom out
           </TouchButton>
         )}
         {trace && !showTrace && !traceDetail && (
@@ -185,7 +204,7 @@ export function LearningHud({ visible }: { visible: boolean }) {
               </div>
             </div>
           )}
-          {trace && coverOpen && escutcheonRemoved && trace.id !== 'submain' && (
+          {trace && coverOpen && trace.id !== 'submain' && (
             <TouchButton
               type="button"
               onClick={toggleDetail}
@@ -209,29 +228,34 @@ export function LearningHud({ visible }: { visible: boolean }) {
           >
             {escutcheonRemoved ? 'Refit inner cover' : 'Remove inner cover'}
           </TouchButton>
-          {coarse && (
-            <TouchButton
-              type="button"
-              className={cn(BUTTON, 'touch-manipulation')}
-              onClick={closeCover}
-            >
-              Close switchboard
-            </TouchButton>
-          )}
+          <TouchButton type="button" className={BUTTON} onClick={closeCover}>
+            Close switchboard
+          </TouchButton>
         </div>
       )}
-      {canOpenBoard && !showTrace ? (
-        <TouchButton
-          type="button"
+      {atBoard && !showTrace ? (
+        <div
           className={cn(
-            BUTTON,
-            'absolute left-1/2 -translate-x-1/2 touch-manipulation',
-            TOUCH_HINT
+            'absolute left-1/2 flex w-max max-w-full -translate-x-1/2 flex-wrap justify-center gap-2',
+            coarse ? TOUCH_HINT : 'bottom-[max(1.5rem,env(safe-area-inset-bottom))]'
           )}
-          onClick={requestCoverOpen}
         >
-          {OPEN_SWITCHBOARD_PROMPT}
-        </TouchButton>
+          {!coarse && hint && !hint.endsWith(OPEN_SWITCHBOARD_PROMPT) && (
+            <span
+              role="status"
+              className="absolute bottom-full mb-2 w-max rounded-full bg-[#15110d]/80 px-3 py-2 text-sm text-white"
+            >
+              {hint}
+            </span>
+          )}
+          <TouchButton type="button" className={cn(BUTTON, 'px-3')} onClick={requestCoverOpen}>
+            {OPEN_SWITCHBOARD_PROMPT}
+          </TouchButton>
+          <TouchButton type="button" className={cn(BUTTON, 'px-3')} onClick={toggleWall}>
+            <Layers size={16} aria-hidden />
+            {wallAction}
+          </TouchButton>
+        </div>
       ) : hintText && !showTrace ? (
         <p
           role={hint ? 'status' : undefined}

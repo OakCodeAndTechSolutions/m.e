@@ -164,6 +164,7 @@ function LearningSceneInner({
       <RoomLighting
         mode={light.mode}
         daylight={daylight}
+        boardEntry={!furnish}
         guideKitchen={light.guideKitchen}
         guideLounge={light.guideLounge}
       />
@@ -177,7 +178,7 @@ function LearningSceneInner({
         <Switchboard />
       </group>
       <ExposedWallWiring />
-      <CeilingLights kitchenOn={light.kitchenOn} loungeLevel={light.loungeLevel} />
+      <CeilingLights {...circuits} />
       <Fixtures lightSwitchOn={play.lightSwitchOn} onToggleSwitch={() => onInteract('switch')} />
       <LoungeLighting
         lightLive={loungeLightLive}

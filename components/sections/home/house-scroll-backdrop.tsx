@@ -102,6 +102,7 @@ export function HouseScrollBackdrop() {
     let restTimer = 0;
     let visibleStill: HTMLElement | null = null;
     let power = -1;
+    let approach = -1;
     let scrim = '';
     const near = new Set<number>();
 
@@ -231,6 +232,12 @@ export function HouseScrollBackdrop() {
         surface!.style.setProperty('--scrim-bottom', next[0]);
         surface!.style.setProperty('--scrim-side', next[1]);
         surface!.style.setProperty('--scrim-size', next[2]);
+      }
+      // Match the crop of both layers while approaching the centred inspection camera.
+      const nextApproach = smooth(position);
+      if (nextApproach !== approach) {
+        approach = nextApproach;
+        surface!.style.setProperty('--approach', approach.toFixed(3));
       }
       // The lever lands at 3.72 and the house is lit a moment later.
       const on = Math.round(smooth((position - 3.72) / 0.1) * 100) / 100;

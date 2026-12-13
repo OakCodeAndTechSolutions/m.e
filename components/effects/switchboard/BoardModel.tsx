@@ -16,7 +16,7 @@ import type { HOUSE_GLB } from './learning-room/room-assets';
 import { HOUSE_GLB as GLB } from './learning-room/room-assets';
 import { useKeptGltf } from './learning-room/useKeptGltf';
 
-const PRINT_SHEET = '/models/learning-room/optimized/house/board-prints.webp?v=2';
+const PRINT_SHEET = '/models/learning-room/optimized/house/board-prints.webp?v=3';
 
 type BoardAsset = Extract<keyof typeof HOUSE_GLB, `board-${string}`>;
 export type PrintName = keyof typeof prints;

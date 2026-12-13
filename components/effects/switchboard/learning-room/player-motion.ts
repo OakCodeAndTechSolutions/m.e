@@ -189,7 +189,7 @@ export function boardInspectCameraAnchor(
   cutaway = false,
   circuitId = ''
 ): CameraAnchor {
-  const circuit = cutaway ? CIRCUITS.find((c) => c.id === circuitId) : undefined;
+  const circuit = CIRCUITS.find((c) => c.id === circuitId);
   if (circuit) {
     const lookZ = BOARD_MOUNT.z - rcboX(circuit.index) * BOARD_MOUNT.scale;
     const faceX = BOARD_MOUNT.x + BOARD_FACE_OFFSET;

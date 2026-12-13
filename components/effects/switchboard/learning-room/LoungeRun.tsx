@@ -2,7 +2,14 @@
 
 import { useEffect, useMemo } from 'react';
 import { useTexture } from '@react-three/drei';
-import { ExtrudeGeometry, MeshStandardMaterial, Shape, SRGBColorSpace, type Texture } from 'three';
+import {
+  ExtrudeGeometry,
+  MeshStandardMaterial,
+  Object3D,
+  Shape,
+  SRGBColorSpace,
+  type Texture,
+} from 'three';
 import { PathWire } from '../wiring/PathWire';
 import { DimmerSwitch } from './DimmerSwitch';
 import { FittedGltf } from './FittedGltf';
@@ -36,8 +43,7 @@ function TvScreen({ on, width, height }: { on: boolean; width: number; height: n
         emissive={on ? '#ffffff' : '#000000'}
         emissiveMap={on ? picture : null}
         emissiveIntensity={on ? 1.25 : 0}
-        // The glow light in front of the panel must not glint on the picture it stands in for.
-        roughness={on ? 1 : 0.16}
+        roughness={0.16}
         polygonOffset
         polygonOffsetFactor={-2}
         polygonOffsetUnits={-2}
@@ -55,6 +61,7 @@ const TV_SCREEN = { x: 0.1297, y: 0.562, z: 0.0588, w: 1.544, h: 0.8685 };
 function LoungeTelevision({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   const cab = LOUNGE.cab;
   const tv = FIXTURES.tv;
+  const screenTarget = useMemo(() => new Object3D(), []);
   return (
     <group position={[tv.x, cab.h, ROOM.depth]}>
       <FittedGltf
@@ -75,9 +82,15 @@ function LoungeTelevision({ on, onToggle }: { on: boolean; onToggle: () => void 
             size={[TV_SCREEN.w + 0.05, TV_SCREEN.h + 0.04, 0.08]}
             position={[0, 0, 0.035]}
           />
-          <pointLight
-            position={[0, 0, 0.18]}
-            intensity={on ? 0.55 : 0}
+          {/* The screen only lights the room in front of it. Keep the source just behind
+              the glass so it never leaves a bright dot reflected in its own picture. */}
+          <primitive object={screenTarget} position={[0, 0, 1]} />
+          <spotLight
+            target={screenTarget}
+            position={[0, 0, -0.05]}
+            angle={1.4}
+            penumbra={0.86}
+            intensity={on ? 0.42 : 0}
             distance={2.4}
             color="#9ec9e0"
           />

@@ -18,12 +18,13 @@ export function ScenePerformance({
   const { gl, invalidate } = useThree();
   const constrained = useThree((state) => state.viewport.dpr <= MINIMUM_DPR);
   const renderer = useRef(gl);
-  const { play } = useGameInput();
+  const { play, wallFinished } = useGameInput();
   const { coverOpen, escutcheonRemoved, mainOn, rcboOn } = useSwitchboard();
   // Poll the loader store from the frame loop. Subscribing here would synchronously
   // set React state when a newly revealed useTexture starts loading during render.
   const loaded = useRef(0);
   const refreshAt = useRef(0);
+  const door = useRef({ open: coverOpen, movingUntil: 0 });
   const sample = useRef(createFrameBudget(gl.getPixelRatio()));
   const settleUntil = useRef(0);
   const statsAt = useRef(0);
@@ -37,32 +38,28 @@ export function ScenePerformance({
     };
   }, [gl]);
 
-  // A newly shadow-casting spotlight needs a depth texture before the first
-  // colour pass. The delayed refreshes below follow the moving cover.
+  // Switching the hour or pointing the guide elsewhere changes the shadow camera.
+  // Give it the correct depth map before the first colour pass.
   useLayoutEffect(() => {
     renderer.current.shadowMap.needsUpdate = true;
     invalidate();
-  }, [coverOpen, constrained, invalidate]);
-
-  useEffect(() => {
-    settleUntil.current = performance.now() + 1000;
-    invalidate();
-    const refresh = window.setTimeout(() => {
-      renderer.current.shadowMap.needsUpdate = true;
-      invalidate();
-    }, 100);
+    const now = performance.now();
+    if (door.current.open !== coverOpen) {
+      door.current = { open: coverOpen, movingUntil: now + 720 };
+    }
+    settleUntil.current = now + 1000;
+    refreshAt.current = now + 100;
     const settled = window.setTimeout(() => {
       renderer.current.shadowMap.needsUpdate = true;
       invalidate();
     }, 1000);
-    return () => {
-      window.clearTimeout(refresh);
-      window.clearTimeout(settled);
-    };
+    return () => window.clearTimeout(settled);
   }, [
     gl,
     invalidate,
     daylight,
+    constrained,
+    wallFinished,
     play.fridgeOpen,
     play.openById,
     play.lightSwitchOn,
@@ -96,7 +93,10 @@ export function ScenePerformance({
     }
     if (refreshAt.current && now >= refreshAt.current) {
       renderer.current.shadowMap.needsUpdate = true;
-      refreshAt.current = 0;
+      // Follow the hinge with the small board map. Avoid repeatedly drawing the full
+      // sun map or adding extra passes at the lowest pixel budget.
+      refreshAt.current =
+        !daylight && !constrained && now < door.current.movingUntil ? now + 70 : 0;
     }
     if (now < settleUntil.current) invalidate();
     if (progress.active || state.frameloop !== 'always' || document.hidden) return;

@@ -12,7 +12,7 @@ import {
   type GiLayer,
   type GiWeights,
 } from './room-gi';
-import { DAYLIGHT_LEVEL, roomExposure, roomLightWeights } from './room-lighting';
+import { DAYLIGHT_LEVEL, DUSK_BESIDE_LAMPS, roomExposure, roomLightWeights } from './room-lighting';
 
 const EVENING: readonly GiLayer[] = ['dusk', 'kitchen', 'lounge'];
 const DAYLIGHT: readonly GiLayer[] = ['daylight', 'kitchen', 'lounge'];
@@ -56,7 +56,9 @@ export function useDaylightReady(wanted: boolean) {
 }
 
 const REFLECTED: Record<'evening' | 'daylight', GiWeights> = {
-  evening: roomLightWeights({ daylight: false, kitchenOn: true, loungeLevel: 0.7 }),
+  // The panorama already contains the original lamp spectrum. Use the capture weights
+  // as the reference so the camera balance also reaches the specular highlights.
+  evening: { dusk: DUSK_BESIDE_LAMPS, kitchen: [1, 1, 1], lounge: [1, 1, 1] },
   daylight: { daylight: [DAYLIGHT_LEVEL, DAYLIGHT_LEVEL, DAYLIGHT_LEVEL] },
 };
 

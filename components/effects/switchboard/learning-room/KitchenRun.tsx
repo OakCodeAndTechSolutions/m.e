@@ -107,6 +107,7 @@ function BenchRun({ startX, endX, sinkX }: { startX: number; endX: number; sinkX
     >
       <extrudeGeometry args={[slab, BENCH_EXTRUSION]} />
       <meshStandardMaterial
+        userData={{ roomSurface: 'bench' }}
         map={maps.map}
         normalMap={maps.normalMap}
         normalScale={[0.14, 0.14]}

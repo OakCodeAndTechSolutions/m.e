@@ -28,6 +28,7 @@ from mathutils import Vector
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts/house-film'))
 import house_scene as house  # noqa: E402
+import styling  # noqa: E402
 
 CACHE = ROOT / '.cache/house-film'
 OUT = ROOT / 'public/models/learning-room/optimized/gi'
@@ -54,6 +55,11 @@ SURFACES = {
     'kitchen': ((0, 338, 318, 102), (0, 0, .03), (8.4, 0, 0), (0, 2.7, 0), (0, 0, 1)),
     'gallery': ((320, 338, 318, 102), (0, 0, 6.996), (8.4, 0, 0), (0, 2.7, 0), (0, 0, -1)),
     'lining': ((0, 442, 336, 130), (-.0885, 0, 0), (0, 0, 7), (0, 2.7, 0), (1, 0, 0)),
+    # Spare areas of the same atlas. Sit just clear of the horizontal faces to
+    # catch the shadows under the tablet, saucer, fruit bowl and small appliances.
+    'dining': ((338, 442, 224, 128), (6.15, .7456, 2.2), (1.4, 0, 0), (0, 0, .8), (0, 1, 0)),
+    'island': ((402, 262, 184, 74), (1.6035, .9306, 1.7095), (2.133, 0, 0), (0, 0, .857), (0, 1, 0)),
+    'bench': ((604, 0, 32, 168), (.275, .9306, 0), (0, 0, .63), (4.26, 0, 0), (0, 1, 0)),
 }
 # The rug covers part of the floor. Its own top face receives the furniture's shadows there.
 RUG = (1.055, 3.845, 4.705, 6.545, .0165)
@@ -198,7 +204,9 @@ def close_board():
 bpy.ops.wm.open_mainfile(filepath=str(CACHE / 'room.blend'))
 scene = house.prepare(board=True)
 close_board()
+styling.install()
 rig = house.lighting(scene, beam=76)
+rig['kitchen'].extend(house.bench_strips())
 house.globes_pass_light()
 fill = house.light('Sky fill', 'AREA', (8.33, 1.53, 3.4), 0, target=(0, 1, 3.4), color=(.93, .975, 1),
                    shape='RECTANGLE', size=4.1, size_y=1.55)
@@ -319,7 +327,8 @@ def smooth(atlas):
     for name, (rect, *_) in SURFACES.items():
         left, bottom, width, height = rect
         sheet = atlas[bottom:bottom + height, left:left + width]
-        sigma = {'floor': .75, 'lining': .7, 'kitchen': .9}.get(name, 1.8)
+        sigma = {'floor': .75, 'lining': .7, 'kitchen': .9, 'dining': .6,
+                 'island': .65, 'bench': .7}.get(name, 1.8)
         radius = int(3 * sigma + 1)
         kernel = np.exp(-.5 * (np.arange(-radius, radius + 1) / sigma) ** 2)
         kernel /= kernel.sum()

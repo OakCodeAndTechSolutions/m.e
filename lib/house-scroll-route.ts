@@ -48,9 +48,9 @@ export const houseScrollStops: readonly HouseStop[] = [
     frames: 0,
     board: CLOSED,
     view: {
-      portrait: { position: [1.62, 1.4, 5.86], target: [0, 1.245, 5.33], fov: 50 },
-      square: { position: [1.5, 1.42, 5.95], target: [0, 1.3, 5.42], fov: 48 },
-      landscape: { position: [1.36, 1.42, 6.06], target: [0, 1.46, 5.74], fov: 46 },
+      portrait: { position: [1.23, 1.43, 5.81], target: [0, 1.24, 5.33], fov: 48 },
+      square: { position: [1.12, 1.44, 5.92], target: [0, 1.31, 5.41], fov: 45 },
+      landscape: { position: [1.01, 1.45, 5.97], target: [0, 1.46, 5.7], fov: 38 },
     },
   },
   {
@@ -313,6 +313,6 @@ export const houseFramingMedia = {
   square: '(max-aspect-ratio: 7/5)',
 } as const;
 
-export const houseFilmSource = (framing: HouseFraming) => `/videos/house-film-${framing}.mp4?v=1`;
+export const houseFilmSource = (framing: HouseFraming) => `/videos/house-film-${framing}.mp4?v=3`;
 export const houseStillSource = (framing: HouseFraming, stop: string) =>
   `/images/house-film/${framing}-${stop}.webp`;

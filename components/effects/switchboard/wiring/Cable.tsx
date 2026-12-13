@@ -9,6 +9,10 @@ import {
   RepeatWrapping,
   SRGBColorSpace,
 } from 'three';
+import { useSwitchboard } from '../SwitchboardContext';
+import { CIRCUIT_TRACES } from '../learning-room/circuit-trace';
+import { useGameInput } from '../learning-room/GameInputContext';
+import { useRoomTarget } from '../learning-room/use-room-target';
 import { cableGeometry } from './cable-geometry';
 import { CABLE_COLOR } from './board-cables';
 import type { CableSamples } from './cable-route';
@@ -98,6 +102,7 @@ export function useCableMaterials(): CableMaterials {
 }
 
 type Props = {
+  circuitId: string;
   samples: CableSamples;
   width: number;
   thickness: number;
@@ -105,11 +110,20 @@ type Props = {
 };
 
 /** One run of flat TPS along pre-framed samples. */
-export function Cable({ samples, width, thickness, material }: Props) {
+export function Cable({ circuitId, samples, width, thickness, material }: Props) {
+  const { coverOpen } = useSwitchboard();
+  const { traceCircuit, setTraceCircuit, wallFinished } = useGameInput();
+  const route = CIRCUIT_TRACES.find((entry) => entry.id === circuitId);
+  const active = traceCircuit === circuitId;
+  const target = useRoomTarget({
+    enabled: !!route && !wallFinished && !coverOpen,
+    prompt: active ? 'Hide route' : 'Trace ' + route?.name,
+    activate: () => setTraceCircuit(active ? '' : circuitId),
+  });
   const geometry = useMemo<BufferGeometry>(
     () => cableGeometry(samples, { width, thickness, uvLength: LEGEND_PITCH }),
     [samples, width, thickness]
   );
   useEffect(() => () => geometry.dispose(), [geometry]);
-  return <mesh geometry={geometry} material={material} castShadow receiveShadow />;
+  return <mesh geometry={geometry} material={material} castShadow receiveShadow {...target} />;
 }

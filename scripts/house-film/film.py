@@ -1,8 +1,8 @@
 """Path-trace the landing film.
 
   blender -b --factory-startup --python scripts/house-film/film.py -- set
-      Dress the exported room with the modelled switchboard and save .cache/house-film/set.blend
-  blender -b .cache/house-film/set.blend --python scripts/house-film/film.py -- render portrait 0 401
+      Dress the exported room with the modelled switchboard and save .cache/house-film/window-light.blend
+  blender -b .cache/house-film/window-light.blend --python scripts/house-film/film.py -- render portrait 0 401
       Render a range of frames. Finished files are skipped, so an interrupted run resumes.
   ... -- stills portrait            One high-sample still at every camera stop.
   ... -- check portrait [scale]     Quick small stills at every stop, for framing.
@@ -21,9 +21,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / 'scripts/blender')]
 import house_scene as house  # noqa: E402
+import window_light  # noqa: E402
+import styling  # noqa: E402
 from switchboard import model  # noqa: E402
 
 CACHE = ROOT / '.cache/house-film'
+OUT = CACHE / 'out' / 'window-light'
 SIZES = {'portrait': (720, 1440), 'square': (960, 960), 'landscape': (1600, 900)}
 MOUNT = (-.09 + .36 * .018 / .17, 1.5, 5.35)
 
@@ -35,18 +38,18 @@ MOUNT = (-.09 + .36 * .018 / .17, 1.5, 5.35)
 # and the isolator brings up the house.
 EVENING = [
     #  at   sun   sky   tint               exposure white key  lamps screen
-    (0.00, 5.6, .95, (1.0, .78, .62), .26, 4700, .0, 0, 0),
-    (1.00, 4.8, 1.05, (1.0, .78, .62), .36, 4800, .2, 0, 0),
-    (1.55, 2.6, 1.20, (.92, .78, .72), .85, 5000, .7, 0, 0),
-    (2.00, .90, 1.10, (.72, .76, .88), 1.30, 5300, 1., 0, 0),
+    (0.00, 6.7, 2.15, (.61, .81, 1.0), .08, 4800, .55, 0, 0),
+    (1.00, 4.8, 2.00, (.60, .80, 1.0), .32, 4700, .64, 0, 0),
+    (1.55, 2.0, 1.75, (.58, .79, 1.0), .72, 4800, .8, 0, 0),
+    (2.00, .55, 1.45, (.56, .75, 1.0), 1.13, 5050, 1., 0, 0),
     (2.60, .10, .95, (.52, .68, 1.0), 1.55, 5600, 1., 0, 0),
     (3.00, .00, .80, (.42, .62, 1.0), 1.55, 5700, 1., 0, 0),
     (3.70, .00, .62, (.34, .55, 1.0), 1.50, 5700, 1., 0, 0),
     (3.78, .00, .60, (.33, .54, 1.0), 1.12, 4700, .9, 1, .4),
-    (4.00, .00, .55, (.30, .52, 1.0), .75, 4000, .55, 1, 1),
-    (4.40, .00, .50, (.27, .49, 1.0), .42, 3750, .0, 1, 1),
-    (5.00, .00, .46, (.24, .46, 1.0), .34, 3700, .0, 1, 1),
-    (9.00, .00, .40, (.20, .42, 1.0), .34, 3700, .0, 1, 1),
+    (4.00, .00, .55, (.30, .52, 1.0), .75, 3700, .55, 1, 1),
+    (4.40, .00, .50, (.27, .49, 1.0), .42, 3300, .0, 1, 1),
+    (5.00, .00, .46, (.24, .46, 1.0), .34, 3250, .0, 1, 1),
+    (9.00, .00, .40, (.20, .42, 1.0), .34, 3250, .0, 1, 1),
 ]
 SWITCH = (3.52, 3.72)  # the lever's travel
 
@@ -66,6 +69,8 @@ def blend(position):
 def find_rig():
     objects = bpy.data.objects
     rig = {'kitchen': [], 'dining': [], 'lounge': [], 'sun': objects['Low sun'], 'key': objects['Board key']}
+    rig['sun'].data.color = (1, .67, .42)
+    rig['sun'].data.angle = radians(.48)
     for obj in objects:
         if obj.get('circuit'):
             rig[obj['circuit']].append(obj)
@@ -73,6 +78,7 @@ def find_rig():
         if lamp.name.startswith('Picture light'):
             # The fitting is modelled; its bare emitter would draw a hard bar across the glass table.
             lamp.visible_glossy = False
+    rig['kitchen'].extend(house.bench_strips())
     nodes = bpy.context.scene.world.node_tree.nodes
     rig['tint'] = nodes['Evening tint'].inputs[7]
     rig['sky'] = next(n for n in nodes if n.type == 'BACKGROUND').inputs['Strength']
@@ -82,7 +88,8 @@ def find_rig():
 def light_frame(scene, rig, position):
     sun, sky, tint, exposure, white, key, lamps, screen = blend(position)
     house.grade(scene, rig, sun=sun, sky=sky, tint=tint, kitchen=lamps, dining=lamps, lounge=lamps,
-                exposure=exposure, white=white, elevation=2.2 - .5 * min(1, position / 2), azimuth=8)
+                exposure=exposure, white=white, elevation=window_light.ELEVATION - .42 * min(1, position / 2),
+                azimuth=window_light.AZIMUTH)
     rig['key'].data.energy = 3.2 * key
     bpy.data.materials['Television picture'].node_tree.nodes['Emission'].inputs['Strength'].default_value = 1.25 * screen
 
@@ -147,12 +154,14 @@ def build_set():
                 shape='RECTANGLE', size=.9, size_y=.5)
     house.globes_pass_light()
     dress(scene)
+    window_light.canopy()
+    window_light.surfaces(scene)
     board = model.assemble(model.build(True), Matrix.Translation(house.at(MOUNT)) @ Matrix.Rotation(pi / 2, 4, 'Z'))
     board['root']['levers'] = json.dumps({k: v.name for k, v in board['levers'].items()})
     house.cycles(scene)
     scene.render.use_persistent_data = True
     bpy.ops.file.make_paths_absolute()
-    bpy.ops.wm.save_as_mainfile(filepath=str(CACHE / 'set.blend'), compress=False)
+    bpy.ops.wm.save_as_mainfile(filepath=str(CACHE / 'window-light.blend'), compress=False)
 
 
 def find_board():
@@ -206,6 +215,7 @@ def main():
         return build_set()
     mode, framing = args[0], args[1]
     route = json.loads((CACHE / 'route.json').read_text())
+    styling.install()
     scene, rig, board = bpy.context.scene, find_rig(), find_board()
     samples = route['frames'][framing]
     size = SIZES[framing]
@@ -230,9 +240,10 @@ def main():
         house.cycles(scene, 40, .06)
         start, end = int(args[2]), int(args[3])
         jobs = [(f'{framing}/{f:04}', f) for f in range(start, min(end, len(samples)))]
+    scene.render.image_settings.compression = 30
     began, done = time.time(), 0
     for name, frame in jobs:
-        path = CACHE / 'out' / (name + '.png')
+        path = OUT / (name + '.png')
         if mode in ('render', 'draft', 'stills') and path.exists():
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -243,4 +254,5 @@ def main():
         print(f'FILM {name} {(time.time() - began) / done:.1f}s avg', flush=True)
 
 
-main()
+if __name__ == '__main__':
+    main()

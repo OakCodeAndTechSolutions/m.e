@@ -1,15 +1,23 @@
 'use client';
 
-import { useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
-import { BoxGeometry, Object3D } from 'three';
+import { useFrame, useLoader, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BoxGeometry,
+  DataTexture,
+  MathUtils,
+  Object3D,
+  TextureLoader,
+  type SpotLight,
+} from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { useMediaQuery } from '@/lib/hooks';
 import { useSwitchboard } from '../SwitchboardContext';
 import { BOARD_MOUNT, FIXTURES, ROOM } from './room-layout';
 import { DAYLIGHT_LEVEL, type RoomLightMode } from './room-lighting';
 import { MINIMUM_DPR } from './frame-budget';
 
-const ROOM_CENTRE: [number, number, number] = [ROOM.width / 2, 0.6, ROOM.depth / 2];
+const ROOM_CENTRE: [number, number, number] = [ROOM.width / 2, ROOM.height / 2, ROOM.depth / 2];
 /** A low afternoon sun that reaches the floor through the actual window opening. */
 const SUN_DIRECTION = [0.89, 0.42, -0.28] as const;
 /** Direct sun in the bake's units. Its bounce is already in the daylight layer. */
@@ -20,6 +28,16 @@ type Point = [number, number, number];
 const BOARD_TARGET: Point = [0, BOARD_MOUNT.y, BOARD_MOUNT.z];
 const BOARD_GUIDE: Point = [1.14, 1.94, BOARD_MOUNT.z + 0.16];
 const BOARD_SIDE_LIGHT: Point = [0.71, BOARD_MOUNT.y + 0.39, BOARD_MOUNT.z - 0.44];
+// Follow the low window light across the face of the cabinet. The wider pool also
+// lights the framing and throws the cables' shadows back onto the lining.
+const BOARD_EVENING: Point = [2.4, BOARD_MOUNT.y + 0.34, BOARD_MOUNT.z - 0.65];
+// A higher side angle separates the lever grips from their cast shadows.
+const BOARD_INSPECTION: Point = [1.94, BOARD_MOUNT.y + 0.81, BOARD_MOUNT.z - 0.88];
+// Generated from the film's actual leaf geometry by scripts/house-film/board_shadow.py.
+const WINDOW_MASK = '/models/learning-room/optimized/gi/board-window.webp';
+// Swapping the mask for clear light avoids recompiling every material when the door opens.
+const CLEAR_LIGHT = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+CLEAR_LIGHT.needsUpdate = true;
 const KITCHEN_TARGET: Point = [
   FIXTURES.lightSwitch.x,
   FIXTURES.lightSwitch.y,
@@ -36,35 +54,60 @@ function LocatorLight({
   at,
   intensity,
   angle = 0.28,
-  boardOpen = false,
   daylight = false,
+  evening = false,
+  boardOpen = false,
+  boardEntry,
 }: {
   from: Point;
   at: Point;
   intensity: number;
   angle?: number;
-  boardOpen?: boolean;
   daylight?: boolean;
+  evening?: boolean;
+  boardOpen?: boolean;
+  boardEntry: boolean;
 }) {
   const target = useMemo(() => new Object3D(), []);
+  const lamp = useRef<SpotLight>(null);
+  const [enteredAtBoard] = useState(boardEntry);
+  const [mask] = useLoader(TextureLoader, enteredAtBoard ? [WINDOW_MASK] : []);
+  const windowLight = evening && !boardOpen;
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const lastEvening = useRef(false);
+  useFrame(({ invalidate }, delta) => {
+    const light = lamp.current;
+    if (!light) return;
+    // Let the last sun recede as the visitor leaves the opening view or opens the door.
+    // Changing the supply or time of day must still switch the guide immediately.
+    const fade = evening && lastEvening.current && !reducedMotion;
+    lastEvening.current = evening;
+    if (fade && Math.abs(light.intensity - intensity) > 0.01) {
+      light.intensity = MathUtils.damp(light.intensity, intensity, 4, Math.min(delta, 0.1));
+      invalidate();
+    } else light.intensity = intensity;
+  });
   return (
     <>
       <primitive object={target} position={at} />
       <spotLight
+        ref={lamp}
         position={from}
         target={target}
         angle={angle}
-        penumbra={0.98}
+        penumbra={evening ? 0.73 : 0.98}
         decay={2}
-        distance={2.5}
-        intensity={intensity}
-        color={daylight ? '#f1f5ff' : '#ffdcc4'}
-        castShadow={boardOpen}
-        shadow-mapSize={[512, 512]}
+        distance={evening ? 6 : 2.5}
+        color={daylight ? '#f1f5ff' : boardOpen ? '#e6f3ff' : '#fff8ec'}
+        map={boardEntry && mask ? (windowLight ? mask : CLEAR_LIGHT) : null}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        // Include the nearby frame so door shadows do not clip at the trimmers.
+        shadow-focus={evening && boardOpen ? 0.62 : 1}
+        shadow-radius={windowLight ? 1.3 : 1.8}
         shadow-camera-near={0.12}
-        shadow-camera-far={2.5}
-        shadow-bias={-0.00012}
-        shadow-normalBias={0.0002}
+        shadow-bias={-0.000035}
+        shadow-normalBias={0.00045}
       />
     </>
   );
@@ -135,18 +178,21 @@ function SunShell() {
 export function RoomLighting({
   mode,
   daylight,
+  boardEntry,
   guideKitchen,
   guideLounge,
 }: {
   mode: RoomLightMode;
   daylight: boolean;
+  boardEntry: boolean;
   guideKitchen: boolean;
   guideLounge: boolean;
 }) {
   const sunTarget = useMemo(() => new Object3D(), []);
-  const { coverOpen } = useSwitchboard();
+  const { coverOpen, escutcheonRemoved } = useSwitchboard();
   const constrained = useThree((state) => state.viewport.dpr <= MINIMUM_DPR);
   const sunMapSize = constrained ? 1024 : 2048;
+  const evening = mode === 'lit' && !daylight;
   const switchTarget =
     !coverOpen && mode === 'switches'
       ? guideKitchen
@@ -155,25 +201,20 @@ export function RoomLighting({
           ? LOUNGE_TARGET
           : null
       : null;
-  const guideFrom: Point = switchTarget
-    ? [0.51, switchTarget[1] + 0.16, switchTarget[2]]
-    : daylight && coverOpen
-      ? BOARD_SIDE_LIGHT
-      : BOARD_GUIDE;
   // Candela in the bake's units, so a guide reads the same at every exposure.
-  const guideIntensity = daylight
-    ? coverOpen
-      ? 1
-      : 0
-    : mode === 'board'
-      ? 0.05
-      : mode === 'switches'
-        ? coverOpen
-          ? 0.05
-          : 0.014
-        : coverOpen
-          ? 1.5
-          : 0.35;
+  let guideFrom: Point = BOARD_GUIDE;
+  let guideIntensity = 0.05;
+  if (switchTarget) {
+    guideFrom = [0.51, switchTarget[1] + 0.16, switchTarget[2]];
+    guideIntensity = 0.014;
+  } else if (daylight) {
+    guideFrom = BOARD_SIDE_LIGHT;
+    guideIntensity = coverOpen ? 1 : 0;
+  } else if (evening) {
+    // The deeper terminal recesses are easier to read from a shallower angle.
+    guideFrom = coverOpen && !escutcheonRemoved ? BOARD_INSPECTION : BOARD_EVENING;
+    guideIntensity = coverOpen ? 9 : boardEntry ? 19 : 1.6;
+  }
 
   const sunPosition = useMemo<[number, number, number]>(
     () => [
@@ -196,27 +237,29 @@ export function RoomLighting({
         target={sunTarget}
         visible={daylight}
         intensity={SUN}
-        color="#fff0da"
+        color="#fff9f0"
         castShadow
         shadow-mapSize={[sunMapSize, sunMapSize]}
-        shadow-radius={4}
+        shadow-radius={constrained ? 1.5 : 3}
         shadow-camera-near={2}
         shadow-camera-far={20}
-        shadow-camera-left={-7}
-        shadow-camera-right={7}
-        shadow-camera-top={6}
-        shadow-camera-bottom={-6}
-        shadow-bias={-0.0003}
-        shadow-normalBias={0.009}
+        shadow-camera-left={-4.9}
+        shadow-camera-right={4.9}
+        shadow-camera-top={3.6}
+        shadow-camera-bottom={-3.6}
+        shadow-bias={-0.00012}
+        shadow-normalBias={0.004}
       />
 
       <LocatorLight
         from={guideFrom}
         at={switchTarget ?? BOARD_TARGET}
         intensity={guideIntensity}
-        angle={switchTarget ? 0.28 : 0.32}
-        boardOpen={coverOpen}
+        angle={evening ? 0.58 : switchTarget ? 0.28 : 0.32}
+        evening={evening}
         daylight={daylight}
+        boardOpen={coverOpen}
+        boardEntry={boardEntry}
       />
     </>
   );

@@ -166,6 +166,12 @@ export function Player({
     invalidate();
   }, [enabled, coverOpen, invalidate, setHovered, setTraceDetail]);
 
+  useEffect(() => {
+    // A label or trace focuses the selected breaker even after a manual pan.
+    boardPan.current = { x: 0, y: 0 };
+    invalidate();
+  }, [traceDetail, traceCircuit, invalidate]);
+
   const entry = useRef({ stop: portfolioStop?.id, aspect: size.width / size.height });
   useLayoutEffect(() => {
     entry.current = { stop: portfolioStop?.id, aspect: size.width / size.height };
@@ -521,11 +527,7 @@ export function Player({
           lookZ: inspection.target[2],
         }
       : coverOpen
-        ? boardInspectCameraAnchor(
-            aspect,
-            escutcheonRemoved,
-            escutcheonRemoved && traceDetail ? traceCircuit : ''
-          )
+        ? boardInspectCameraAnchor(aspect, escutcheonRemoved, traceDetail ? traceCircuit : '')
         : playingCameraAnchor(pose.current, zoomT);
     if (coverOpen) {
       anchor.posZ += boardPan.current.x;

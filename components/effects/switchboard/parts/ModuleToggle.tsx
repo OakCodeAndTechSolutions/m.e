@@ -35,7 +35,7 @@ export function ModuleToggle({
 }: Props) {
   const target = useRoomTarget({
     activate: onToggle,
-    prompt: label + (on ? ' off' : ' on'),
+    prompt: (on ? 'Turn off ' : 'Turn on ') + label.toLowerCase(),
     device: { id: deviceId, kind: 'toggle' },
     enabled: !disabled,
     onHover,

@@ -18,7 +18,7 @@ type Props = {
 };
 
 const OPEN_ANGLE = -1.9;
-const DOOR_DEPTH = 18 * MM;
+const DOOR_DEPTH = 23 * MM;
 
 /** Crowned, fluted door on left-hand hinges, with the circuit schedule in its sleeve. */
 export function EnclosureCover({ open, onRequestOpen, onClose }: Props) {
