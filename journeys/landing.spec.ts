@@ -293,6 +293,24 @@ test('scrolling moves through the house, settles on sharp stills and reverses', 
   await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-mode', 'poster');
 });
 
+test('a resting chapter shows its still while the film is waiting for a seek', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => window.scrollTo({ top: 40, behavior: 'instant' }));
+  const layer = page.locator('[data-house-mode]');
+  await expect(layer).toHaveAttribute('data-house-mode', 'scrub');
+  // Simulate the native player remaining busy after the initial picture.
+  await layer.locator('video').evaluate((video) => {
+    Object.defineProperty(video, 'seeking', { configurable: true, value: true });
+  });
+  await readChapter(page, 'Electrician Management App');
+  await expect(layer.locator('[data-film-still][data-show="true"] img')).toHaveAttribute(
+    'src',
+    /dining\.webp/
+  );
+});
+
 test('a flick is followed by one continuous camera move', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');

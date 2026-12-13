@@ -99,7 +99,6 @@ export function HouseScrollBackdrop() {
     let waitingForSeek = false;
     let seekTimeout = 0;
     let restSince = 0;
-    let restTimer = 0;
     let visibleStill: HTMLElement | null = null;
     let power = -1;
     let approach = -1;
@@ -481,16 +480,18 @@ export function HouseScrollBackdrop() {
         // Until the film can be scrubbed, the stills carry the same story.
         presentStill(stop, true);
       } else {
-        const rest = settled && presented ? houseStopFrames.indexOf(target) : -1;
+        // The still is the final picture even when the video decoder is catching up.
+        // Keep seeking underneath so movement resumes at the same frame.
+        const rest = settled ? houseStopFrames.indexOf(target) : -1;
         if (rest < 0) {
           restSince = 0;
           presentStill(null);
-        } else if (!restSince) {
-          restSince = now;
-          window.clearTimeout(restTimer);
-          restTimer = window.setTimeout(wake, REST_DELAY + 10);
-        } else if (now - restSince >= REST_DELAY) {
-          presentStill(rest);
+        } else {
+          // Use the animation clock throughout. A timer can fire before the next
+          // frame timestamp reaches the delay and leave the page asleep.
+          if (!restSince) restSince = now;
+          if (now - restSince < REST_DELAY) wake();
+          else presentStill(rest);
         }
       }
       if (!settled) wake();
@@ -540,7 +541,6 @@ export function HouseScrollBackdrop() {
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
-      window.clearTimeout(restTimer);
       (window.cancelIdleCallback ?? window.clearTimeout)(idle);
       observer.disconnect();
       room.disconnect();
