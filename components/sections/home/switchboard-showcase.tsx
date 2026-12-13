@@ -2,16 +2,17 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, Briefcase, DoorOpen, HelpCircle, Map, Menu, Moon, Sun } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { HeroScene } from '@/components/effects/hero-scene';
+import {
+  HUD_BOTTOM,
+  HUD_PILL,
+  HUD_TOP,
+} from '@/components/effects/switchboard/learning-room/hud-style';
 import type { RoomTimeOfDay } from '@/components/effects/switchboard/learning-room/room-lighting';
-import { Button } from '@/components/ui/button';
 import { portfolioStops, type PortfolioStopId } from '@/lib/portfolio-tour';
 import { cn } from '@/lib/utils';
 import { RoomPortfolioPanel, type RoomPanel } from './room-portfolio-panel';
-
-const roomButton =
-  'pointer-events-auto min-h-11 min-w-0 touch-manipulation gap-1 border-white/30 bg-[#202824]/95 px-1.5 text-xs text-stone-100 hover:bg-[#303b34] hover:text-white focus-visible:ring-amber-200 sm:gap-1.5 sm:px-3 sm:text-sm';
 
 function panelForStop(id: PortfolioStopId): RoomPanel | null {
   if (id === 'wired-home') return null;
@@ -26,7 +27,7 @@ export default function SwitchboardShowcase() {
   const [stop, setStop] = useState<{ id: PortfolioStopId; sequence: number }>();
   const [guiding, setGuiding] = useState(false);
   const [movementButtons, setMovementButtons] = useState(false);
-  const [timeOfDay, setTimeOfDay] = useState<RoomTimeOfDay>('daylight');
+  const [timeOfDay, setTimeOfDay] = useState<RoomTimeOfDay>('dusk');
   const [visited, setVisited] = useState<ReadonlySet<PortfolioStopId>>(() => new Set());
   const roomRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -36,7 +37,6 @@ export default function SwitchboardShowcase() {
   const currentStop = portfolioStops[stopIndex];
   const currentExhibit = currentStop && panelForStop(currentStop.id);
   const nextStop = portfolioStops[stopIndex + 1];
-  const inspecting = stop?.id === 'wired-home' && !guiding;
 
   const enter = useCallback((opener?: HTMLElement | null) => {
     openerRef.current = opener ?? document.getElementById('explore');
@@ -230,122 +230,96 @@ export default function SwitchboardShowcase() {
 
       {explore && (
         <>
-          <div
-            role="group"
-            aria-label="Room navigation"
-            className={cn(
-              'pointer-events-none fixed inset-x-0 top-0 z-[70] gap-1 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] sm:flex sm:justify-end sm:gap-1.5 sm:pl-[max(0.75rem,env(safe-area-inset-left))] sm:pr-[max(0.75rem,env(safe-area-inset-right))] sm:pt-[max(0.75rem,env(safe-area-inset-top))]',
-              inspecting ? 'flex justify-end' : 'grid grid-cols-4'
-            )}
-          >
-            <Button
-              ref={tourRef}
+          <div role="group" aria-label="Room navigation">
+            <button
               type="button"
-              size="sm"
-              variant="outline"
-              className={roomButton}
-              aria-haspopup="dialog"
-              onClick={(event) =>
-                showPanel({ view: inspecting ? 'menu' : 'tour' }, event.currentTarget)
-              }
-            >
-              {inspecting ? (
-                <>
-                  <Menu size={15} aria-hidden /> Room menu
-                </>
-              ) : (
-                <>
-                  <Map size={15} aria-hidden /> Tour
-                </>
+              aria-label="Exit"
+              title="Exit"
+              className={cn(
+                HUD_PILL,
+                HUD_TOP,
+                'fixed left-[max(0.75rem,env(safe-area-inset-left))] z-[70] size-11 px-0'
               )}
-            </Button>
-            {!inspecting && (
-              <>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className={roomButton}
-                  aria-haspopup="dialog"
-                  onClick={(event) => browseWork(event.currentTarget)}
-                >
-                  <Briefcase size={15} aria-hidden /> Work
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className={roomButton}
-                  aria-haspopup="dialog"
-                  onClick={(event) => showPanel({ view: 'help' }, event.currentTarget)}
-                >
-                  <HelpCircle size={15} aria-hidden /> Help
-                </Button>
-              </>
-            )}
-            <Button type="button" size="sm" variant="outline" className={roomButton} onClick={exit}>
-              <DoorOpen size={15} aria-hidden /> Exit
-            </Button>
-          </div>
-          <div className="fixed right-[max(0.5rem,env(safe-area-inset-right))] top-[calc(max(0.5rem,env(safe-area-inset-top))+3.25rem)] z-[70] flex items-center gap-1 sm:right-[max(0.75rem,env(safe-area-inset-right))] sm:top-[calc(max(0.75rem,env(safe-area-inset-top))+3.25rem)] sm:gap-1.5">
-            {guiding && currentStop ? (
-              <>
-                {currentExhibit && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className={cn(roomButton, 'px-2')}
-                    aria-haspopup="dialog"
-                    onClick={(event) => showPanel(currentExhibit, event.currentTarget)}
-                  >
-                    Open exhibit
-                  </Button>
-                )}
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className={cn(roomButton, 'border-amber-200/55 px-1.5 sm:px-2.5')}
-                  onClick={() => {
-                    if (nextStop) visit(nextStop.id);
-                    else {
-                      setGuiding(false);
-                      tourRef.current?.focus({ preventScroll: true });
-                    }
-                  }}
-                >
-                  <span className="text-left leading-tight">
-                    <span className="block">{nextStop ? 'Next stop' : 'Finish tour'}</span>
-                    <span className="sr-only text-[0.6875rem] text-stone-300 sm:not-sr-only sm:block">
-                      {currentStop.location}
-                    </span>
-                  </span>
-                  <span className="text-[0.6875rem] tabular-nums text-amber-200" aria-live="polite">
-                    {stopIndex + 1}/{portfolioStops.length}
-                  </span>
-                  <span className="sr-only"> stops</span>
-                  {nextStop && <ArrowRight className="hidden sm:block" size={14} aria-hidden />}
-                </Button>
-              </>
-            ) : !inspecting ? (
-              <Button
+              onClick={exit}
+            >
+              <X size={18} aria-hidden />
+            </button>
+            <div
+              className={cn(
+                HUD_TOP,
+                'pointer-events-none fixed right-[max(0.75rem,env(safe-area-inset-right))] z-[70] flex gap-2'
+              )}
+            >
+              <button
                 type="button"
-                size="sm"
-                variant="outline"
-                className={roomButton}
+                className={cn(HUD_PILL, 'hidden size-11 px-0 sm:inline-flex')}
                 aria-label={timeOfDay === 'daylight' ? 'Switch to dusk' : 'Switch to daylight'}
+                title={timeOfDay === 'daylight' ? 'Switch to dusk' : 'Switch to daylight'}
                 onClick={() => setTimeOfDay(timeOfDay === 'daylight' ? 'dusk' : 'daylight')}
               >
                 {timeOfDay === 'daylight' ? (
-                  <Sun size={15} aria-hidden />
+                  <Moon size={17} aria-hidden />
                 ) : (
-                  <Moon size={15} aria-hidden />
+                  <Sun size={17} aria-hidden />
                 )}
-                <span aria-live="polite">{timeOfDay === 'daylight' ? 'Daylight' : 'Dusk'}</span>
-              </Button>
-            ) : null}
+              </button>
+              <button
+                ref={tourRef}
+                type="button"
+                className={cn(HUD_PILL, 'max-[359px]:size-11 max-[359px]:px-0')}
+                aria-haspopup="dialog"
+                aria-label="Room menu"
+                onClick={(event) => showPanel({ view: 'menu' }, event.currentTarget)}
+              >
+                <Menu size={17} aria-hidden />
+                <span className="max-[359px]:hidden">Menu</span>
+              </button>
+            </div>
           </div>
+          {guiding && currentStop && (
+            <div
+              role="group"
+              aria-label="Tour"
+              className={cn(
+                'pointer-events-none fixed right-[max(0.75rem,env(safe-area-inset-right))] z-[70] flex flex-col items-end gap-2 sm:flex-row',
+                // The switchboard keeps its own cover controls in the lower corner.
+                currentStop.id === 'wired-home'
+                  ? 'top-[calc(max(0.75rem,env(safe-area-inset-top))+3.25rem)]'
+                  : HUD_BOTTOM
+              )}
+            >
+              {currentExhibit && (
+                <button
+                  type="button"
+                  className={cn(
+                    HUD_PILL,
+                    'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80'
+                  )}
+                  aria-haspopup="dialog"
+                  onClick={(event) => showPanel(currentExhibit, event.currentTarget)}
+                >
+                  Open exhibit
+                </button>
+              )}
+              <button
+                type="button"
+                className={HUD_PILL}
+                onClick={() => {
+                  if (nextStop) visit(nextStop.id);
+                  else {
+                    setGuiding(false);
+                    tourRef.current?.focus({ preventScroll: true });
+                  }
+                }}
+              >
+                {nextStop ? 'Next stop' : 'Finish tour'}
+                <span className="tabular-nums text-white/65" aria-live="polite">
+                  {stopIndex + 1}/{portfolioStops.length}
+                  <span className="sr-only"> {currentStop.location}</span>
+                </span>
+              </button>
+            </div>
+          )}
           {panel && (
             <RoomPortfolioPanel
               panel={panel}

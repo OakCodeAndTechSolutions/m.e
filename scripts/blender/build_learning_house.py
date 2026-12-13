@@ -2,7 +2,6 @@
 
 import argparse
 from math import asin, copysign, cos, exp, pi, sin, sqrt
-import json
 from pathlib import Path
 from random import Random
 import sys
@@ -17,7 +16,6 @@ ROOT = Path(__file__).resolve().parents[2]
 MODELS = ROOT / 'public/models/learning-room/optimized'
 OUTPUT = MODELS / 'house'
 SOURCE = ROOT / '.cache/learning-house/learning-house.blend'
-DIN_PROFILE = json.loads((ROOT / 'components/effects/switchboard/din-profile.json').read_text())
 OUTPUT.mkdir(parents=True, exist_ok=True)
 SOURCE.parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -112,15 +110,8 @@ WHITE = material('Warm white powder coat', 'eae9e3', .39, .13)
 SEAL = material('Light grey moulding', 'babbb4', .66)
 SOIL = material('Potting mix', '473a2f', .97)
 LEAF = [material('Gum leaf ' + str(i), c, .61) for i, c in enumerate(('728875', '52695d', '899b7e'))]
-DEVICE_PC = material('Cool grey moulded polyamide', 'dedfdd', .47)
-DEVICE_SEAM = material('Moulded recess interior', '919995', .57)
 TERMINAL_STEEL = material('Zinc plated combination head screw', 'aeb4b9', .43, .79)
-RECESS_STEEL = material('Steel inside the drive recess', '666e72', .52, .67)
 TUNNEL = material('Dark terminal tunnel liner', '303438', .67)
-CLAMP = material('Tinned terminal cage', 'a7aeb1', .38, .77)
-DIN_TAB = material('Yellow DIN locking latch', 'd4bc34', .55)
-GRIP_GREEN = material('Green moulded grip', '17713f', .46)
-GRIP_RED = material('Red isolator grip', 'ba322b', .53)
 
 
 def xyz(at):
@@ -1376,56 +1367,6 @@ def room_mouldings():
 
 
 
-def board_door():
-    # Measured front outline and side elevation from the MX9SB113F dimension drawing.
-    dims = json.loads((ROOT / 'components/effects/switchboard/enclosure-profile.json').read_text())
-    w, h = dims['doorWidth'] / 1000, dims['doorHeight'] / 1000
-    resin = material('Signal white moulded front', 'eaedea', .34)
-    inside = material('Latch liner', '939995', .54)
-    # A crowned, hollow skin with integral grooves and a return on all four sides.
-    xs = set(w * (i / 28 - .5) for i in range(29))
-    for side in (-1, 1):
-        for inset in (.0001, .0006, .0015, .003, .005, .007, .008, .009,
-                      .020, .021, .022, .036, .037, .038):
-            xs.add(side * (w / 2 - inset))
-    def surface(x):
-        depth = .010 + .0075 * (1 - (2*x / w)**2)
-        for inset in (.008, .021, .037):
-            depth -= .00085 * exp(-((w/2 - abs(x) - inset) / .0007)**2)
-        return depth
-    rows = []
-    for x in sorted(xs):
-        end = max(0, abs(x) - (w/2 - .005))
-        half = h/2 - .005 + sqrt(max(0, .005**2 - end**2))
-        z = surface(x)
-        rows.append([(x, -half, .001), (x, -half, z - .001),
-                     (x, -half + .0008, z), (x, half - .0008, z),
-                     (x, half, z - .001), (x, half, .001),
-                     (x, half - .0018, .001), (x, half - .0018, z - .0023),
-                     (x, -half + .0018, z - .0023), (x, -half + .0018, .001)])
-    pressed_sheet('Crowned reversible door skin', rows, resin, cap=True)
-    for side in (-1, 1):
-        x = side * (w / 2 - .0008)
-        box('Hollow door edge return', (x, 0, .0053), (.0016,h-.010,.0094),resin,.0007)
-        for y in (-h*.33, h*.33):
-            box('Moulded hinge seat', (x-side*.003, y, .0024), (.006,.011,.004),resin,.0008)
-    # Oval moulding with a swept thumb recess and contrasting central insert.
-    x = w / 2 - .039
-    z = surface(x)
-    ring = []
-    for rx, ry, rise in ((.015,.044,-.001),(.014,.043,.002),(.011,.034,.0065),
-                         (.0085,.019,.007),(.007,.013,.003),(.0062,.011,.002)):
-        ring.append([(x+rx*cos(k*pi/20),ry*sin(k*pi/20),z+rise) for k in range(40)])
-    pressed_sheet('Oval latch surround', ring, resin)
-    insert = [[(x + rx*cos(k*pi/16), ry*sin(k*pi/16), z+rise) for k in range(32)]
-              for rx, ry, rise in ((.0062,.011,.001), (.0062,.011,.0035), (.0057,.0105,.004))]
-    pressed_sheet('Recessed latch insert', insert, inside, cap=True)
-    box('Latch drive slot', (x,0,z+.0041), (.0068,.0012,.0005), BLACK, .00025)
-    box('Rear latch spindle', (x,0,.003), (.015,.012,.014),inside,.0017)
-    box('Rear latch tongue', (x+.017,0,.0008), (.041,.009,.003),resin,.001)
-
-
-
 def cutout(obj, cutter):
     mod = obj.modifiers.new('Tooling recess', 'BOOLEAN')
     mod.operation = 'DIFFERENCE'
@@ -1920,140 +1861,7 @@ def built_under_dishwasher():
         obj['mechanism']='dishwasher-door'
 
 
-def module_shell(isolator):
-    # Local metre origin matches DIN_Z.rear in the live board.
-    d = {key: value / 1000 for key, value in DIN_PROFILE.items()}
-    half, nose_half = d['height'] / 2, d['noseHeight'] / 2
-    shoulder, nose = d['shoulderDepth'], d['noseDepth']
-    chamfer = d['shoulderChamfer']
-    section = [
-        (-half, 0), (-half, shoulder - chamfer), (-half + chamfer, shoulder),
-        (-nose_half, shoulder), (-nose_half, nose - .0047), (-nose_half + .0026, nose - .001),
-        (-nose_half + .0042, nose - .00065), (-.0008, nose - .00065),
-        (.0003, nose), (nose_half - .0015, nose), (nose_half, nose - .002), (nose_half, shoulder),
-        (half - chamfer, shoulder), (half, shoulder - chamfer), (half, 0),
-        (.0177, 0), (.0177, .0027), (-.0177, .0027), (-.0177, 0),
-    ]
-    n = len(section)
-    vertices = [xyz((side * d['width'] / 2, y, z)) for side in (-1, 1) for y, z in section]
-    faces = [tuple(reversed(range(n))), tuple(range(n, n * 2))]
-    faces += [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)]
-    mesh = bpy.data.meshes.new('Split case')
-    mesh.from_pydata(vertices, [], faces)
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
-    bm.to_mesh(mesh)
-    bm.free()
-    shell = bpy.data.objects.new('Insulating shell with drilled recesses', mesh)
-    bpy.context.collection.objects.link(shell)
-    finish(shell, shell.name, DEVICE_PC)
-
-    toggle_y = d['toggleY']
-    cutout(shell, block_tool((0, toggle_y, nose - .002),
-            (d['toggleOpeningWidth'], d['toggleOpeningHeight'], .013), .0014))
-    box('Moulded back of rocker well', (0, toggle_y, nose - .0082),
-        (d['toggleOpeningWidth'] - .00085, d['toggleOpeningHeight'] - .00085, .0009), DEVICE_SEAM, .00042, segments=1)
-
-    if not isolator:
-        cutout(shell, round_tool((d['testX'], d['testY'], nose), .008, d['testSize'] / 2 + .00048))
-        well = round_tool((d['testX'], d['testY'], nose - .0027), .0015, d['testSize'] / 2 + .00034)
-        finish(well, 'Test plunger well', TUNNEL)
-
-    for side in (-1, 1):
-        for x in ([0] if isolator else [-d['terminalOffset'], d['terminalOffset']]):
-            r = d['screwRadius'] + (.0005 if isolator else 0)
-            screw_y = side * d['screwY']
-            cutout(shell, round_tool((x, screw_y, shoulder - .0024), .014, r))
-            # The flared mouth leaves a ring of shaded plastic around the recessed head.
-            bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=r-.00012, radius2=r+.00065,
-                depth=.0023, location=xyz((x, screw_y, shoulder-.0009)), rotation=(pi/2, 0, 0))
-            cutout(shell, bpy.context.object)
-            # The lip rolls into the counterbore. Intermediate rings let the baked
-            # contact falloff stay inside the well even on the low-detail renderer.
-            rings = [(r+.00072, .00002), (r+.00053, .00023), (r+.00026, .00013),
-                     (r-.00004, -.00053), (r-.00016, -.00145), (r-.00019, -.00225)]
-            pressed_sheet('Rolled edge of screw well', [
-                [(x+radius*cos(2*pi*j/24), screw_y+radius*sin(2*pi*j/24), shoulder+depth)
-                 for j in range(24)] for radius, depth in rings], DEVICE_PC)
-            clamp_z = shoulder - d['clampBehindShoulder']
-            throat = .0078 if isolator else .0061
-            cutout(shell, block_tool((x, side * (half - .004), clamp_z), (throat, .017, .0066)))
-            cage_x = throat / 2 - .00045
-            for lip in (-1, 1):
-                box('Tunnel terminal side wall', (x + lip * cage_x, side * (half - .0055), clamp_z),
-                    (.00065, .007, .0054), CLAMP, .00012, segments=1)
-            box('Serrated terminal clamp bed', (x, side * (half - .0055), clamp_z - .00255),
-                (throat - .001, .007, .00065), CLAMP, .00012, segments=1)
-            box('Captive pressure plate', (x, screw_y, clamp_z + .0022),
-                (throat - .0013, .00435, .00082), CLAMP, .00028, segments=2)
-            shaft = round_tool((x, screw_y, shoulder - .0072), .0058, r * .52)
-            finish(shaft, 'Clamp screw shank', TERMINAL_STEEL)
-            for tooth in range(4):
-                box('Terminal clamp serration', (x, side * (half - .0033 - tooth * .00125), clamp_z - .0021),
-                    (throat - .0014, .00038, .00035), CLAMP, .00008, segments=1)
-            screw = round_tool((x, screw_y, shoulder - .0042), .0026, r - .00044)
-            finish(screw, 'Recessed combination screw', TERMINAL_STEEL)
-            angle = (.58 if x >= 0 else -.31) + side * .39
-            for dims in ((r * 1.64, .00097, .0022), (.00092, r * 1.17, .0022)):
-                drive = block_tool((x, screw_y, shoulder - .0029), dims)
-                drive.rotation_euler.y = angle
-                cutout(screw, drive)
-                floor = box('Drive recess floor', (x, screw_y, shoulder - .00397),
-                    (dims[0] * .96, dims[1] * .94, .00011), RECESS_STEEL, .00002, segments=1)
-                floor.rotation_euler.y = angle
-            bevel(screw, .00024, 2)
-
-    # Case weld lines, small tooling bosses and a clipped-on rail latch are separate parts.
-    for side in (-1, 1):
-        for y, z in ((.032, .011), (-.032, .012), (.027, .030), (-.027, .031)):
-            plug = rod('Housing rivet recess', (side * .00864, y, z), (side * .00893, y, z),
-                       .00112, DEVICE_SEAM, sides=12)
-            bevel(plug, .00008, 1)
-    for side in (-1, 1):
-        box('Case weld witness line', (0, side * .045, .015), (.00032, .0011, .024),
-            DEVICE_SEAM, .0001, segments=1)
-    box('DIN catch slider', (0, -.0404, .0062), (.009, .012, .007), DIN_TAB, .0008, segments=1)
-    box('DIN release tool lip', (0, -.0467, .0097), (.011, .0048, .0048), DIN_TAB, .00075, segments=1)
-    bevel(shell, .00036, 2)
-
-
-def module_grip(isolator):
-    # The MAX9 product photo shows a drum flowing into a broad curved paddle, with
-    # the coloured thumb insert at its lip. Keep the hinge origin shared by both throws.
-    grip = GRIP_RED if isolator else GRIP_GREEN
-    rod('Rounded rocker drum', (-.0059, 0, 0), (.0059, 0, 0), .0068, DEVICE_PC, sides=40)
-    # Cross sections from pivot to fingertip: depth, centre height, half-height and half-width.
-    contour = []
-    for z, y, h, w in ((.002, .0003, .0043, .0054), (.005, .0001, .0036, .0058),
-                        (.008, -.00035, .0027, .0062), (.0098, -.00065, .00245, .0075),
-                        (.0114, -.00065, .00235, .00805), (.0122, -.0006, .00205, .00785)):
-        ring = round_rect(w*2, h*2, min(.00095,h/2))
-        contour.append([(rx, y+ry, z) for rx,ry in ring])
-    pressed_sheet('Curved moulded thumb paddle', contour, DEVICE_PC, cap=True)
-    box('Coloured grip insert', (0, -.0006, .01222), (.01465, .00305, .00054),
-        grip, .00025, segments=3)
-    # Two staggered rows of moulded chevrons break up the glossy green face at grazing angles.
-    for row in (-1, 1):
-        for i in range(5):
-            x = (i-2)*.00252 + row*.00035
-            y = -.0006 + row*.00067
-            for side in (-1, 1):
-                ridge = box('Paddle traction chevron', (x+side*.00042,y,.01251),
-                    (.00114,.00031,.00020), DEVICE_PC, .00009, segments=1)
-                ridge.rotation_euler.y = side * row * .66
-
-
-def test_plunger():
-    r = DIN_PROFILE['testSize'] / 2000
-    cap = round_tool((0, 0, 0), .0032, r)
-    finish(cap, 'Green test plunger', GRIP_GREEN)
-    bevel(cap, .00032, 2)
-    box('Test pad stem', (0, -.00012, .001625), (.00035, .00165, .000075), DEVICE_PC, .00002, segments=1)
-    box('Test pad crossbar', (0, .00065, .001625), (.00146, .00032, .000075), DEVICE_PC, .00002, segments=1)
-
-
-def bake_contact_shading(parts, layer_name, radius=.19, strength=.66, bias=.002, flat_area=None):
+def bake_contact_shading(parts, layer_name, radius=.19, strength=.66, bias=.002):
     """Bake short-range visibility within a rigid assembly for the phone renderer."""
     points = []
     faces = []
@@ -2072,15 +1880,8 @@ def bake_contact_shading(parts, layer_name, radius=.19, strength=.66, bias=.002,
         mesh = part.data
         colors = mesh.color_attributes.new(name=layer_name, type='BYTE_COLOR', domain='POINT')
         mesh.color_attributes.active_color = colors
-        # A shared vertex on a broad flat face must not spread a screw-well shadow
-        # across the entire triangle. Those exposed planes receive light in the scene.
-        flat = ({i for p in mesh.polygons if p.area > flat_area for i in p.vertices}
-                if flat_area is not None else set())
         values = []
         for v in mesh.vertices:
-            if v.index in flat:
-                values.extend((1, 1, 1, 1))
-                continue
             normal = v.normal.normalized()
             tangent = normal.orthogonal().normalized()
             bitangent = normal.cross(tangent)
@@ -2128,9 +1929,6 @@ def export_asset(name, build, placement):
         merged.append(batch[0])
     if name == 'sofa':
         bake_contact_shading(merged, 'Upholstery contact')
-    if name in ('rcbo-body', 'isolator-body'):
-        bake_contact_shading(merged, 'Terminal well contact', radius=.009, strength=.88,
-                             bias=.00014, flat_area=.000009)
     if name == 'dishwasher':
         door = next(part for part in merged if part.name == 'dishwasher-door')
         bake_contact_shading([part for part in merged if part != door], 'Tub contact', .42, .85, .0005)
@@ -2142,8 +1940,7 @@ def export_asset(name, build, placement):
                                         'dining-table', 'dining-chair', 'coffee-table') else 'AUTO'
     compress_geometry = name in ('sofa', 'portfolio-tablet', 'portfolio-hardware', 'publications-shelf',
                                  'window-curtain', 'window-joinery', 'room-mouldings', 'kitchen-island',
-                                 'dining-table', 'dining-chair', 'coffee-table', 'rcbo-body', 'isolator-body',
-                                 'rcbo-toggle', 'isolator-toggle', 'rcbo-test', 'board-door')
+                                 'dining-table', 'dining-chair', 'coffee-table')
     bpy.ops.export_scene.gltf(filepath=str(OUTPUT / (name + '.glb')), export_format='GLB',
                               use_selection=True, export_vertex_color='ACTIVE',
                               export_meshopt_compression_enable=compress_geometry,
@@ -2169,12 +1966,6 @@ ASSETS = (
     ('media-console', console, (2.92, 0, 6.78)),
     ('pendant', pendant, (2.23, 2.7, 2.15)),
     ('potted-gum', gum, (7.76, 0, 5.95)),
-    ('board-door', board_door, (0, 1.5, 5.35)),
-    ('rcbo-body', lambda: module_shell(False), (7.16, .9, 6.9)),
-    ('isolator-body', lambda: module_shell(True), (7.08, .9, 6.9)),
-    ('rcbo-toggle', lambda: module_grip(False), (7.16, .885, 7.015)),
-    ('isolator-toggle', lambda: module_grip(True), (7.08, .885, 7.015)),
-    ('rcbo-test', test_plunger, (7.18, .925, 7.015)),
     ('portfolio-tablet', portfolio_tablet, (6.51, .77, 2.6)),
     ('portfolio-hardware', portfolio_hardware, (3.01, .399, 5.607)),
     ('publications-shelf', publication_shelf, (6.62, 1.16, 6.84)),

@@ -1,8 +1,8 @@
 'use client';
 
 import { use } from 'react';
-import { FrontSide, Mesh, MeshPhysicalMaterial, MeshStandardMaterial } from 'three';
-import { reflectGlass, reflectRoom } from './room-reflections';
+import { FrontSide, Mesh, MeshPhysicalMaterial } from 'three';
+import { reflectGlass } from './room-reflections';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -20,11 +20,9 @@ function prepareRoomMaterials(asset: GLTF) {
         material.clearcoat = 0;
         material.side = FrontSide;
         material.onBeforeCompile = reflectGlass;
-      } else if (
-        material instanceof MeshStandardMaterial &&
-        (material.metalness > 0.45 || material.roughness < 0.32)
-      ) {
-        material.onBeforeCompile = reflectRoom;
+      } else if (material.name === 'Oatmeal basketweave upholstery') {
+        // Its painted contact shading predates the light bake, which darkens the same folds.
+        material.userData.roomContact = 0.3;
       }
     }
   });

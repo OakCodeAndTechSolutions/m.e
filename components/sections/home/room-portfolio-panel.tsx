@@ -91,9 +91,9 @@ export function RoomPortfolioPanel({
         event.preventDefault();
         onClose();
       }}
-      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top)))] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl border border-white/20 bg-[#1b211d] p-0 pb-[env(safe-area-inset-bottom)] text-stone-100 shadow-2xl backdrop:bg-black/65 sm:inset-y-0 sm:left-[max(0.75rem,env(safe-area-inset-left))] sm:right-[max(0.75rem,env(safe-area-inset-right))] sm:m-auto sm:max-h-[min(52rem,calc(100dvh-max(0.75rem,env(safe-area-inset-top))-max(0.75rem,env(safe-area-inset-bottom))))] sm:w-auto sm:max-w-[44rem] sm:rounded-2xl sm:pb-0"
+      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top)))] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl border border-white/20 bg-[#1a1511] p-0 pb-[env(safe-area-inset-bottom)] text-stone-100 shadow-2xl backdrop:bg-black/65 sm:inset-y-0 sm:left-[max(0.75rem,env(safe-area-inset-left))] sm:right-[max(0.75rem,env(safe-area-inset-right))] sm:m-auto sm:max-h-[min(52rem,calc(100dvh-max(0.75rem,env(safe-area-inset-top))-max(0.75rem,env(safe-area-inset-bottom))))] sm:w-auto sm:max-w-[44rem] sm:rounded-2xl sm:pb-0"
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-[#1b211d] py-2.5 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-7 sm:py-3">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-[#1a1511] py-2.5 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-7 sm:py-3">
         <div className="min-w-0">
           {panel.view === 'story' && panel.fromGallery && (
             <button
@@ -125,13 +125,44 @@ export function RoomPortfolioPanel({
 
       <div className="space-y-4 py-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:space-y-5 sm:px-7 sm:py-5">
         {panel.view === 'menu' && (
-          <nav aria-label="Room options" className="grid gap-2">
-            {(['tour', 'gallery', 'help'] as const).map((view) => (
-              <button key={view} type="button" className={action} onClick={() => onPanel({ view })}>
-                {titles[view]}
-              </button>
-            ))}
-          </nav>
+          <>
+            <nav aria-label="Room options" className="grid gap-2 sm:grid-cols-3">
+              {(['tour', 'gallery', 'help'] as const).map((view) => (
+                <button
+                  key={view}
+                  type="button"
+                  className={action}
+                  onClick={() => onPanel({ view })}
+                >
+                  {titles[view]}
+                </button>
+              ))}
+            </nav>
+            <fieldset className="mt-2 border-t border-white/10 pt-4">
+              <legend className="sr-only">Time of day</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { id: 'daylight', label: 'Daylight', icon: Sun },
+                    { id: 'dusk', label: 'Dusk', icon: Moon },
+                  ] as const
+                ).map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={cn(
+                      action,
+                      timeOfDay === id && 'border-amber-200/65 bg-amber-200/15 text-amber-100'
+                    )}
+                    aria-pressed={timeOfDay === id}
+                    onClick={() => onTimeOfDay(id)}
+                  >
+                    <Icon size={16} aria-hidden /> {label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          </>
         )}
         {panel.view === 'tour' && (
           <>
@@ -344,34 +375,6 @@ export function RoomPortfolioPanel({
               />
               Show step and turn buttons
             </label>
-            <fieldset className="rounded-xl border border-white/20 px-3 pb-3">
-              <legend className="px-1 text-sm font-semibold">Room lighting</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    { id: 'daylight', label: 'Daylight', icon: Sun },
-                    { id: 'dusk', label: 'Dusk', icon: Moon },
-                  ] as const
-                ).map(({ id, label, icon: Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={cn(
-                      action,
-                      timeOfDay === id && 'border-amber-200/65 bg-amber-200/15 text-amber-100'
-                    )}
-                    aria-pressed={timeOfDay === id}
-                    onClick={() => onTimeOfDay(id)}
-                  >
-                    <Icon size={16} aria-hidden /> {label}
-                  </button>
-                ))}
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-stone-300">
-                Try dusk to see which fittings light the room. The time of day leaves the electrical
-                controls as you set them.
-              </p>
-            </fieldset>
             <dl className="space-y-3 text-sm leading-relaxed text-stone-300">
               <div>
                 <dt className="font-semibold text-stone-100">Keyboard and mouse</dt>
@@ -388,9 +391,10 @@ export function RoomPortfolioPanel({
                 </dd>
               </div>
               <div>
-                <dt className="font-semibold text-stone-100">Tour and Work</dt>
+                <dt className="font-semibold text-stone-100">Room menu</dt>
                 <dd>
-                  Choose any tour stop to jump to it. Use Work to open project stories directly.
+                  Take the tour or jump to any stop, open the project stories, or change the time of
+                  day.
                 </dd>
               </div>
               <div>

@@ -216,39 +216,6 @@ function paintPlasterboardBack(paper: CanvasImageSource): CanvasTexture {
   return texture;
 }
 
-/** The 90 mm frame occludes diffuse bounce on the reverse lining, including on touch renderers. */
-function frameOcclusion() {
-  const pixelsPerMetre = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(ROOM.depth * pixelsPerMetre);
-  canvas.height = Math.round(ROOM.height * pixelsPerMetre);
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('2D context unavailable');
-  ctx.fillStyle = 'white';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  // Local +U looks toward z=0 when the sheet faces into the room.
-  function member(z0: number, y0: number, z1: number, y1: number) {
-    ctx!.fillRect(
-      (ROOM.depth - z1) * pixelsPerMetre,
-      (ROOM.height - y1) * pixelsPerMetre,
-      (z1 - z0) * pixelsPerMetre,
-      (y1 - y0) * pixelsPerMetre
-    );
-  }
-  ctx.fillStyle = '#444';
-  ctx.shadowColor = 'rgba(0,0,0,0.83)';
-  ctx.shadowBlur = FRAME.studW * pixelsPerMetre * 1.9;
-  for (const stud of boardWallStuds()) {
-    member(stud.z - FRAME.studW / 2, stud.y0, stud.z + FRAME.studW / 2, stud.y1);
-  }
-  for (const rail of boardWallNoggins()) {
-    member(rail.z0, rail.y - FRAME.plateH / 2, rail.z1, rail.y + FRAME.plateH / 2);
-  }
-  member(0, 0, ROOM.depth, FRAME.plateH);
-  member(0, FRAME.topPlateUnder, ROOM.depth, ROOM.height);
-  return new CanvasTexture(canvas);
-}
-
 function PlasterboardBack() {
   const paper = useTexture('/models/learning-room/optimized/reference/sheet-liner.jpg');
   const map = useMemo(() => {
@@ -257,8 +224,6 @@ function PlasterboardBack() {
     return t;
   }, [paper]);
   useEffect(() => () => map.dispose(), [map]);
-  const occlusion = useMemo(() => frameOcclusion(), []);
-  useEffect(() => () => occlusion.dispose(), [occlusion]);
   return (
     <mesh
       position={[FRAME.back - 0.0004, ROOM.height / 2, ROOM.depth / 2]}
@@ -269,7 +234,7 @@ function PlasterboardBack() {
       <meshStandardMaterial
         map={map}
         color="#c7c5c0"
-        aoMap={occlusion}
+        userData={{ roomSurface: 'lining' }}
         roughness={0.96}
         metalness={0}
         envMapIntensity={0.35}

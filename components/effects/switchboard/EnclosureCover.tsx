@@ -5,10 +5,10 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, type Group } from 'three';
 import { BOARD } from './circuit-data';
-import { BOARD_METRES_PER_UNIT, MM } from './din';
+import { BoardModel } from './BoardModel';
+import { MM } from './din';
 import profile from './enclosure-profile.json';
 import { OPEN_SWITCHBOARD_PROMPT } from './interaction';
-import { HouseModel } from './learning-room/HouseModel';
 import { useRoomTarget } from './learning-room/use-room-target';
 
 type Props = {
@@ -20,7 +20,7 @@ type Props = {
 const OPEN_ANGLE = -1.9;
 const DOOR_DEPTH = 18 * MM;
 
-/** Moulded front on two left-hand pivots, with the thumb latch on the free edge. */
+/** Crowned, fluted door on left-hand hinges, with the circuit schedule in its sleeve. */
 export function EnclosureCover({ open, onRequestOpen, onClose }: Props) {
   const hingeRef = useRef<Group>(null);
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -28,7 +28,9 @@ export function EnclosureCover({ open, onRequestOpen, onClose }: Props) {
 
   const doorW = profile.doorWidth * MM;
   const doorH = profile.doorHeight * MM;
-  const z = BOARD.frontZ + 0.8 * MM;
+  // Hinge axis in scripts/blender/switchboard/model.py: the door's edge, on the raised plinth.
+  const hinge = doorW / 2;
+  const z = BOARD.frontZ + 2.9 * MM;
 
   useFrame((_, delta) => {
     const target = open ? OPEN_ANGLE : 0;
@@ -42,20 +44,12 @@ export function EnclosureCover({ open, onRequestOpen, onClose }: Props) {
   });
 
   return (
-    <group position={[-doorW / 2, 0, z]}>
-      {/* Hinge knuckles stay on the frame. */}
-      {[doorH / 2 - 0.35, -doorH / 2 + 0.35].map((y) => (
-        <mesh key={y} position={[-1.5 * MM, y, 3 * MM]}>
-          <cylinderGeometry args={[2.6 * MM, 2.6 * MM, 0.26, 16]} />
-          <meshStandardMaterial color="#d9dad7" roughness={0.35} metalness={0.7} />
-        </mesh>
-      ))}
-
+    <group position={[-hinge, 0, z]}>
       <group ref={hingeRef} name="switchboard-door-hinge">
-        <HouseModel asset="board-door" at={[doorW / 2, 0, 0]} scale={1 / BOARD_METRES_PER_UNIT} />
+        <BoardModel asset="board-door" />
         <mesh
           name="interact:board-door"
-          position={[doorW / 2, 0, DOOR_DEPTH / 2]}
+          position={[hinge, 0, DOOR_DEPTH / 2]}
           visible={false}
           {...target}
         >

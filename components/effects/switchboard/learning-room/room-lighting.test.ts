@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { resolveRoomLighting } from './room-lighting';
+import {
+  DUSK_ALONE,
+  DUSK_BESIDE_LAMPS,
+  resolveRoomLighting,
+  roomExposure,
+  roomLightWeights,
+} from './room-lighting';
 
 const supplied = {
   exploring: true,
@@ -61,5 +67,33 @@ describe('walkthrough lighting', () => {
       guideKitchen: false,
       guideLounge: false,
     });
+  });
+});
+
+describe('baked light layers', () => {
+  const lit = { daylight: false, kitchenOn: true, loungeLevel: 0.7 };
+
+  it('shows the film’s evening when both circuits are at their usual settings', () => {
+    expect(roomLightWeights(lit)).toEqual({
+      dusk: DUSK_BESIDE_LAMPS,
+      kitchen: [1, 1, 1],
+      lounge: [1, 1, 1],
+    });
+  });
+
+  it('removes a circuit completely and opens the exposure as the room darkens', () => {
+    const kitchenOff = { ...lit, kitchenOn: false };
+    expect(roomLightWeights(kitchenOff).kitchen).toEqual([0, 0, 0]);
+    expect(roomLightWeights(kitchenOff).lounge).toEqual([1, 1, 1]);
+    const dark = { daylight: false, kitchenOn: false, loungeLevel: 0 };
+    const exposures = [lit, kitchenOff, dark].map(roomExposure);
+    expect(roomLightWeights(dark).dusk).toEqual(DUSK_ALONE);
+    expect(exposures).toEqual([...exposures].sort((a, b) => a - b));
+    expect(exposures[2]! / exposures[0]!).toBeGreaterThan(3);
+  });
+
+  it('keeps screens at one brightness when the hour changes', () => {
+    expect(roomExposure({ ...lit, daylight: true })).toBeCloseTo(roomExposure(lit));
+    expect(roomLightWeights({ ...lit, daylight: true })).not.toHaveProperty('dusk');
   });
 });

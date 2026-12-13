@@ -1,18 +1,31 @@
 'use client';
 
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { Color, Matrix4, type InstancedMesh, type Mesh } from 'three';
-import { BOARD, CIRCUITS, TERMINAL_X, mainSwitchX, moduleBodyZ, rcboX } from '../circuit-data';
-import { BOARD_METRES_PER_UNIT, DIN, DIN_Z, MM } from '../din';
-import { HOUSE_GLB } from '../learning-room/room-assets';
-import { useKeptGltf } from '../learning-room/useKeptGltf';
-import { useNeutralMarkTexture } from '../textures';
+import { Color, Matrix4, Mesh, type InstancedMesh, type Object3D } from 'three';
+import { partName, useBoardModel } from '../BoardModel';
+import { BOARD, CIRCUITS, mainSwitchX, rcboX } from '../circuit-data';
+import { BOARD_METRES_PER_UNIT } from '../din';
 
 const MODULE_SCALE = 1 / BOARD_METRES_PER_UNIT;
-const MOULD_Z = moduleBodyZ() + DIN_Z.rear;
 const RCBO_X = CIRCUITS.map((c) => rcboX(c.index));
 const ISOLATOR_X = [mainSwitchX()];
 
+type DevicePartName = 'device-rcbo' | 'device-main' | 'lever-rcbo' | 'lever-main' | 'test-button';
+
+function findPart(scene: Object3D, name: DevicePartName) {
+  const part = scene.children.find((node) => partName(node) === name);
+  if (!part) throw new Error(`The switchboard model has no ${name}`);
+  return part;
+}
+
+/** One moving part of a device, authored about its own pivot. */
+export function DevicePart({ name }: { name: DevicePartName }) {
+  const scene = useBoardModel('board-devices');
+  const part = useMemo(() => findPart(scene, name).clone(true), [scene, name]);
+  return <primitive object={part} scale={MODULE_SCALE} dispose={null} />;
+}
+
+/** Each finish of the moulding is one instanced draw along the rail. */
 function MouldInstances({
   part,
   positions,
@@ -29,7 +42,7 @@ function MouldInstances({
     if (!mesh) return;
     const matrix = new Matrix4().makeScale(MODULE_SCALE, MODULE_SCALE, MODULE_SCALE);
     for (const [i, x] of positions.entries()) {
-      mesh.setMatrixAt(i, matrix.setPosition(x, BOARD.railY, MOULD_Z));
+      mesh.setMatrixAt(i, matrix.setPosition(x, BOARD.railY, 0));
     }
     mesh.instanceMatrix.needsUpdate = true;
     mesh.computeBoundingSphere();
@@ -40,7 +53,7 @@ function MouldInstances({
     if (!mesh) return;
     const tint = new Color();
     for (let i = 0; i < positions.length; i++) {
-      mesh.setColorAt(i, i === hoveredIndex ? tint.set('#fff1db') : tint.setRGB(1, 1, 1));
+      mesh.setColorAt(i, i === hoveredIndex ? tint.set('#ffe9c8') : tint.setRGB(1, 1, 1));
     }
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [hoveredIndex, positions.length]);
@@ -50,32 +63,30 @@ function MouldInstances({
       ref={ref}
       args={[part.geometry, part.material, positions.length]}
       dispose={null}
-      castShadow
+      castShadow={part.castShadow}
       receiveShadow
       raycast={() => null}
     />
   );
 }
 
-/** The Blender mould is batched by material and instanced at the unchanged DIN pitch. */
 function Moulds({
-  asset,
+  name,
   positions,
   hoveredIndex,
 }: {
-  asset: 'rcbo-body' | 'isolator-body';
+  name: 'device-rcbo' | 'device-main';
   positions: number[];
   hoveredIndex: number;
 }) {
-  const { scene } = useKeptGltf(HOUSE_GLB[asset]);
+  const scene = useBoardModel('board-devices');
   const parts = useMemo(() => {
     const meshes: Mesh[] = [];
-    scene.traverse((node) => {
-      const part = node as Mesh;
-      if (part.isMesh) meshes.push(part);
+    findPart(scene, name).traverse((node) => {
+      if (node instanceof Mesh) meshes.push(node);
     });
     return meshes;
-  }, [scene]);
+  }, [scene, name]);
 
   return parts.map((part) => (
     <MouldInstances key={part.uuid} part={part} positions={positions} hoveredIndex={hoveredIndex} />
@@ -83,49 +94,18 @@ function Moulds({
 }
 
 export function DeviceRow({ hovered }: { hovered: string | null }) {
-  const neutralMap = useNeutralMarkTexture();
-  const marks = useRef<InstancedMesh>(null);
-
-  useLayoutEffect(() => {
-    const mesh = marks.current;
-    if (!mesh) return;
-    const m = new Matrix4();
-    for (const [i, x] of RCBO_X.entries()) {
-      for (const [j, side] of [1, -1].entries()) {
-        mesh.setMatrixAt(
-          i * 2 + j,
-          m.makeTranslation(
-            x + TERMINAL_X.neutral,
-            BOARD.railY + side * (DIN.screwY - 4.7 * MM),
-            moduleBodyZ() + DIN_Z.shoulder + 0.08 * MM
-          )
-        );
-      }
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
-  }, []);
-
   return (
     <group>
       <Moulds
-        asset="isolator-body"
+        name="device-main"
         positions={ISOLATOR_X}
         hoveredIndex={hovered === 'main' ? 0 : -1}
       />
       <Moulds
-        asset="rcbo-body"
+        name="device-rcbo"
         positions={RCBO_X}
         hoveredIndex={CIRCUITS.findIndex((c) => c.id === hovered)}
       />
-      <instancedMesh
-        ref={marks}
-        args={[undefined, undefined, RCBO_X.length * 2]}
-        raycast={() => null}
-      >
-        <planeGeometry args={[2.55 * MM, 2.55 * MM]} />
-        <meshStandardMaterial map={neutralMap} roughness={0.6} transparent depthWrite={false} />
-      </instancedMesh>
     </group>
   );
 }

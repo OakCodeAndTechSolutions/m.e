@@ -54,6 +54,8 @@ export function HouseModel({
       if (clothDepth && mesh.material instanceof MeshStandardMaterial) {
         const linen = mesh.material.clone();
         linen.onBeforeCompile = linenAtGrazingAngles;
+        // Sheer cloth passes on much of the light arriving at its other face.
+        linen.userData = { roomTranslucent: true };
         mesh.material = linen;
         mesh.customDepthMaterial = clothDepth;
         // A low-resolution depth map cannot represent shadowing a 1 mm sheet
@@ -67,7 +69,7 @@ export function HouseModel({
         /globe|glass/.test(mesh.material.name)
       ) {
         const globe = mesh.material.clone();
-        globe.emissive.set('#fff0d6');
+        globe.emissive.set('#ffe9cf');
         mesh.material = globe;
         globeMaterials.push(globe);
       }

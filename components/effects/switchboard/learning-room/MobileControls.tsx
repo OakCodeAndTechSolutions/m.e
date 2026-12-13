@@ -61,7 +61,7 @@ export function MobileControls({ visible, movementButtons }: Props) {
       <div
         role="group"
         aria-label="Movement controls"
-        className="absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-[max(0.5rem,env(safe-area-inset-left))] z-40 flex max-w-[calc(100%-1rem)] flex-wrap gap-1 rounded-lg bg-black/80 p-1 text-white"
+        className="absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-[max(0.5rem,env(safe-area-inset-left))] z-40 flex max-w-[calc(100%-1rem)] flex-wrap gap-1 rounded-full border border-white/15 bg-[#15110d]/80 p-1 text-white"
       >
         {steps.map(({ step, label, Icon }) => (
           <button
@@ -69,7 +69,7 @@ export function MobileControls({ visible, movementButtons }: Props) {
             key={step}
             aria-label={label}
             title={label}
-            className="flex size-11 touch-manipulation items-center justify-center rounded-md border border-white/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            className="flex size-11 touch-manipulation items-center justify-center rounded-full hover:bg-white/10 active:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             onClick={() => setPosition(takeStep(step))}
           >
             <Icon size={18} aria-hidden />
@@ -152,12 +152,12 @@ export function MobileControls({ visible, movementButtons }: Props) {
         onPointerCancel={onPointerUp}
         onLostPointerCapture={onPointerUp}
       >
-        <div className="absolute inset-0 rounded-full border border-white/35 bg-black/55" />
+        <div className="absolute inset-0 rounded-full border border-white/30 bg-[#15110d]/40" />
         <div
           ref={knobRef}
-          className="absolute left-1/2 top-1/2 size-9 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/35 bg-white/30 shadow-md [@media(max-height:430px)]:size-8"
+          className="absolute left-1/2 top-1/2 size-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/75 shadow-[0_1px_6px_rgb(0_0_0/0.35)] [@media(max-height:430px)]:size-8"
         />
-        <span className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 rounded-full bg-black/75 px-2 py-0.5 text-xs font-medium leading-none text-white">
+        <span className="pointer-events-none absolute left-1/2 top-full mt-1.5 -translate-x-1/2 text-xs font-medium leading-none text-white [text-shadow:0_1px_4px_rgb(0_0_0/0.8)]">
           Move
         </span>
       </div>

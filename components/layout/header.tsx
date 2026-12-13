@@ -16,9 +16,42 @@ const linkClass =
 const mobileLinks = mainNav.filter(({ href }) => href !== '/about');
 const mobileMoreLinks = [...companyLinks, { href: '/about', label: 'About' }];
 
+type Surface = 'film' | 'evening' | 'page';
+
+/**
+ * The homepage film runs underneath the header. Report what is behind it: the picture,
+ * a plain section of the same evening page, or ordinary themed content.
+ */
+function useHeaderSurface(home: boolean): Surface {
+  const [surface, setSurface] = useState<Surface>('film');
+  useEffect(() => {
+    const journey = home ? document.querySelector('[data-house-journey]') : null;
+    if (!journey) return;
+    const behind = new Set<Element>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) behind.add(entry.target);
+          else behind.delete(entry.target);
+        }
+        const chapters = Array.from(behind).some((element) => element !== journey);
+        setSurface(chapters ? 'film' : behind.has(journey) ? 'evening' : 'page');
+      },
+      // Only the strip of the page that passes behind the header counts.
+      { rootMargin: '-28px 0px -94% 0px' }
+    );
+    observer.observe(journey);
+    journey.querySelectorAll('[data-film-chapter]').forEach((chapter) => observer.observe(chapter));
+    return () => observer.disconnect();
+  }, [home]);
+  return home ? surface : 'page';
+}
+
 export default function Header() {
   const isScrolled = useScrollPosition();
   const pathname = usePathname();
+  const home = pathname === '/';
+  const surface = useHeaderSurface(home);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -128,8 +161,17 @@ export default function Header() {
         if ((event.target as Element).closest('a')) closeMenus();
       }}
       className={cn(
-        'group/header [container-type:inline-size] sticky top-0 z-40 w-full border-b border-border bg-background pt-[env(safe-area-inset-top)] transition-shadow duration-300',
-        isScrolled && 'shadow-sm'
+        'group/header [container-type:inline-size] sticky top-0 z-40 w-full border-b pt-[env(safe-area-inset-top)] transition-[background-color,border-color,box-shadow] duration-300',
+        // The film starts at the top of the window, so the header takes no room above it.
+        home &&
+          'mb-[calc(-3.5rem-1px-env(safe-area-inset-top))] sm:mb-[calc(-4rem-1px-env(safe-area-inset-top))]',
+        surface !== 'page' && !mobileOpen && 'dark',
+        surface === 'film' && !mobileOpen
+          ? 'film-header border-transparent bg-transparent text-foreground'
+          : surface === 'evening' && !mobileOpen
+            ? 'border-white/10 bg-[hsl(24_12%_5%)] text-foreground'
+            : 'border-border bg-background text-foreground',
+        isScrolled && surface === 'page' && 'shadow-sm'
       )}
     >
       <span

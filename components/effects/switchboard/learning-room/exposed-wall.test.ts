@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWirePaths } from '../wiring/wire-paths';
+import { boardCableEntry } from '../wiring/board-cables';
 import { sampleRoute } from '../wiring/cable-route';
 import {
   BOARD_TUB,
@@ -79,19 +79,15 @@ describe('board wall cabling', () => {
   const holes = cableHoles();
 
   it('joins each traced wall feed to its matching cable inside the enclosure', () => {
-    const inside = buildWirePaths();
     for (const trace of CIRCUIT_TRACES) {
       const external = cables.find((c) => c.circuitId === trace.id);
-      const loom = [inside.source, ...inside.circuits].find((c) => c.circuitId === trace.id);
-      const end = loom?.jacket[0];
       expect(external).toBeDefined();
-      expect(end).toBeDefined();
-      const [x, y, z] = boardLocalToWorld(end!);
+      const [x, y, z] = boardLocalToWorld(boardCableEntry(trace.id));
       const first = external!.samples.points[0]!;
       expect(first.x).toBeCloseTo(x, 6);
       expect(first.z).toBeCloseTo(z, 6);
       expect(first.y).toBeLessThan(y);
-      expect(y).toBeLessThan(BOARD_TUB.y1);
+      expect(y).toBeCloseTo(BOARD_TUB.y1, 6);
     }
   });
 

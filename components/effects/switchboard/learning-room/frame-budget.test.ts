@@ -55,6 +55,6 @@ describe('frame budget', () => {
     for (const dt of [1, 1, 1 / 60, 2, 2, NaN, 3, 3, 1 / 60]) {
       expect(sampleFrameBudget(sample, dt)).toBeNull();
     }
-    expect(sample.level).toBe(1);
+    expect(sample.level).toBe(DPR_LEVELS.indexOf(1));
   });
 });

@@ -2,14 +2,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { useTexture } from '@react-three/drei';
-import {
-  CanvasTexture,
-  ExtrudeGeometry,
-  Float32BufferAttribute,
-  MeshStandardMaterial,
-  Shape,
-  SRGBColorSpace,
-} from 'three';
+import { ExtrudeGeometry, MeshStandardMaterial, Shape, SRGBColorSpace, type Texture } from 'three';
 import { PathWire } from '../wiring/PathWire';
 import { DimmerSwitch } from './DimmerSwitch';
 import { FittedGltf } from './FittedGltf';
@@ -22,53 +15,32 @@ import { OUTLET_PLUG, SwitchedPowerPoint } from './SwitchedPowerPoint';
 import { WallLight } from './WallLight';
 import { useRepeatingPbr } from './room-textures';
 
-function TvScreen({ on, width, height }: { on: boolean; width: number; height: number }) {
-  const map = useMemo(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 768;
-    canvas.height = 432;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('2D context unavailable');
-    const g = ctx.createLinearGradient(0, 0, 0, 432);
-    g.addColorStop(0, '#0b1220');
-    g.addColorStop(0.55, '#16324a');
-    g.addColorStop(1, '#071018');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 768, 432);
-    ctx.fillStyle = 'rgba(255,255,255,0.06)';
-    ctx.fillRect(0, 0, 768, 8);
-    ctx.fillStyle = '#dbeafe';
-    ctx.font = '600 26px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText('HDMI 1', 48, 86);
-    ctx.font = '500 16px "Segoe UI", system-ui, sans-serif';
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText('Lounge', 48, 118);
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    texture.needsUpdate = true;
-    return texture;
-  }, []);
-  useEffect(() => () => map.dispose(), [map]);
+const TV_PICTURE = '/images/work/perri-electrics.webp';
 
+/** The 16:10 project screenshot fills the 16:9 panel from its header down. */
+function configurePicture(texture: Texture) {
+  texture.colorSpace = SRGBColorSpace;
+  texture.repeat.set(1, 0.9);
+  texture.offset.set(0, 0.1);
+}
+
+/** The television carries the project the film arrives on, at the film's own brightness. */
+function TvScreen({ on, width, height }: { on: boolean; width: number; height: number }) {
+  const picture = useTexture(TV_PICTURE, configurePicture);
   return (
     <mesh receiveShadow renderOrder={2} raycast={() => null}>
       <planeGeometry args={[width, height]} />
-      <meshPhysicalMaterial
-        map={on ? map : null}
-        emissive={on ? '#8ecae6' : '#000000'}
-        emissiveMap={on ? map : null}
-        emissiveIntensity={on ? 0.65 : 0}
-        roughness={on ? 0.31 : 0.21}
-        metalness={0}
-        clearcoat={on ? 0.18 : 0.28}
-        clearcoatRoughness={0.2}
-        envMapIntensity={0.44}
-        transparent={false}
-        depthWrite
+      <meshStandardMaterial
+        key={on ? 'on' : 'off'}
+        color="#08090a"
+        emissive={on ? '#ffffff' : '#000000'}
+        emissiveMap={on ? picture : null}
+        emissiveIntensity={on ? 1.25 : 0}
+        // The glow light in front of the panel must not glint on the picture it stands in for.
+        roughness={on ? 1 : 0.16}
         polygonOffset
         polygonOffsetFactor={-2}
         polygonOffsetUnits={-2}
-        color={on ? '#ffffff' : '#161b20'}
       />
     </mesh>
   );
@@ -145,16 +117,6 @@ function rugLayer(width: number, depth: number, radius: number, height: number, 
   });
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(0, bevel, 0);
-  const positions = geometry.getAttribute('position');
-  const contactUv = new Float32BufferAttribute(new Float32Array(positions.count * 2), 2);
-  for (let i = 0; i < positions.count; i++) {
-    contactUv.setXY(
-      i,
-      0.5 + positions.getX(i) / LOUNGE.rug.w,
-      0.5 - positions.getZ(i) / LOUNGE.rug.d
-    );
-  }
-  geometry.setAttribute('uv1', contactUv);
   // Both the wrapped edge and the face share a finish, so one draw is enough per layer.
   geometry.clearGroups();
   return geometry;
@@ -163,12 +125,6 @@ function rugLayer(width: number, depth: number, radius: number, height: number, 
 function Rug() {
   // Fifty-five coarse wool/jute pairs occupy half a metre of flatweave.
   const maps = useRepeatingPbr(RUG_MAPS, [2, 2]);
-  const contact = useTexture(
-    '/models/learning-room/optimized/reference/finishes/rug-contacts.png?v=2',
-    (texture) => {
-      texture.channel = 1;
-    }
-  );
   const { x, w, d, z } = LOUNGE.rug;
   const layers = useMemo(
     () => [
@@ -197,7 +153,7 @@ function Rug() {
         >
           <meshStandardMaterial
             map={maps.map}
-            aoMap={contact}
+            userData={{ roomSurface: 'floor' }}
             normalMap={maps.normalMap}
             roughnessMap={maps.roughnessMap}
             color={color}

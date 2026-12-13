@@ -4,7 +4,7 @@ Place Poly Haven's 1K glTF downloads in .cache/room-reference/<asset>/<asset>.gl
 Each glTF keeps its .bin and textures/ files beside it. See the model credits.
 """
 
-from math import cos, pi, sin, sqrt
+from math import pi, sqrt
 from pathlib import Path
 import runpy
 import sys
@@ -12,7 +12,6 @@ import sys
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
-from mathutils.bvhtree import BVHTree
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -280,40 +279,3 @@ if not ARGS or 'room-reflections' in ARGS:
     probe.file_format = 'HDR'
     probe.save()
     bpy.data.images.remove(probe)
-
-if not ARGS or 'rug-contacts' in ARGS:
-    # Project the actual stationary furniture onto its rug. Coordinates are relative
-    # to the rug centre in room-layout.ts; Blender Y points toward decreasing room Z.
-    points, faces = [], []
-    for name, x, z in (('sofa', -.025, -.695), ('coffee-table', .04, .462)):
-        for obj in load(MODELS / 'optimized' / 'house' / f'{name}.glb'):
-            if name == 'coffee-table' and all('glass' in mat.name.lower() for mat in obj.data.materials):
-                continue
-            offset = len(points)
-            shift = Vector((x, -z, 0))
-            points.extend(obj.matrix_world @ vertex.co + shift for vertex in obj.data.vertices)
-            faces.extend(tuple(offset + i for i in face.vertices) for face in obj.data.polygons)
-    furniture = BVHTree.FromPolygons(points, faces)
-    rays = []
-    for i in range(96):
-        radial = sqrt((i + .5) / 96)
-        angle = i * pi * (3 - sqrt(5))
-        rays.append(Vector((radial * cos(angle), radial * sin(angle), sqrt(1 - radial**2))))
-    width, height = 160, 120
-    pixels = np.ones((height, width, 4), dtype=np.float32)
-    for row in range(height):
-        for column in range(width):
-            origin = Vector((((column + .5) / width - .5) * 3.65,
-                             ((row + .5) / height - .5) * 2.7, .006))
-            blocked = 0.
-            for ray in rays:
-                distance = furniture.ray_cast(origin, ray, .52)[3]
-                if distance is not None:
-                    blocked += (1 - distance / .52)
-            pixels[row, column, :3] = 1 - .90 * blocked / len(rays)
-    contact = bpy.data.images.new('Rug ambient occlusion', width=width, height=height, alpha=False)
-    contact.colorspace_settings.name = 'Non-Color'
-    contact.pixels.foreach_set(pixels.ravel())
-    contact.filepath_raw = str(OUTPUT / 'finishes' / 'rug-contacts.png')
-    contact.file_format = 'PNG'
-    contact.save()

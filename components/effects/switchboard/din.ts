@@ -54,7 +54,7 @@ export const DIN_Z = {
  * Layout on the 45 mm nose. The solid Blender parts and hit targets share these dimensions.
  */
 export const NOSE_LAYOUT = {
-  label: { y: 10.7 * MM, height: 21.3 * MM },
+  label: { y: 10.95 * MM },
   test: { x: profile.testX * MM, y: profile.testY * MM, size: profile.testSize * MM },
   toggle: {
     y: profile.toggleY * MM,

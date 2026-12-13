@@ -52,21 +52,34 @@ supply and a closed RCBO.
 
 The board is true size and flush-mounted: an 18 mm pole pitch, a flush tub in
 the stud cavity and a frame and door just proud of the studs, centred at
-1.5 m. The Blender moulds and scene share their millimetre dimensions in
-`switchboard/din-profile.json`. The RCBO has a 45 mm nose, paired recessed
-combination screws, tunnel terminals, and a yellow DIN catch. Its moving grip and
-test plunger are separate meshes. The main isolator has one central active
-terminal at each end. Only the noses pass through the escutcheon.
+1.5 m. The whole board is one Blender model in `scripts/blender/switchboard/`,
+dimensioned in millimetres by `layout.py` and by the profiles in
+`switchboard/din-profile.json` and `enclosure-profile.json`, which the controls and hit
+targets also read. The landing film renders the same model at full detail.
 
-Device fronts follow common Australian domestic hardware, unbranded: a white handle
-that is up for ON (I) and down for OFF (O), a green grip on RCBOs and a red one on
-the main switch. The mechanical flag indicates contact position (red closed,
-green open). Labels carry the rating, sensitivity, Type A marking and breaking
-capacity. The cutaway shows the shrouded comb, separate neutral and earth links,
-and the short, numbered TPS jackets at the protected entries. Red active and
-black neutral conductors run in parallel behind the DIN rail, then sweep forward
-into their device tunnels. The green and yellow earth cores take short routes to
-the earth link.
+| Export | Contents |
+| --- | --- |
+| `board-shell` | White tub and flush surround, knockouts, cable grommets and bonding stud |
+| `board-door` | Crowned, fluted door about its hinge, oval latch, and the circuit schedule |
+| `board-cover` | Lift-off front plate, quarter-turn fasteners and the circuit strip |
+| `board-devices` | RCBO and main switch mouldings, both levers and the test key |
+| `board-chassis` | Black DIN frame, rail, links, MAXBAR comb and every conductor, named `wire:<circuit>:<core>` |
+
+Ratings, labels and the schedule are typeset on one sheet, `board-prints.webp`, by
+`scripts/blender/switchboard/prints.py`. Occlusion is baked into vertex colours with all the
+parts fitted. Rebuild with:
+
+```powershell
+python scripts/blender/switchboard/prints.py
+& 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe' -b --factory-startup --python-exit-code 1 --python scripts/blender/build_switchboard.py
+```
+
+The board follows Clipsal's MAX9 range: the MX9SB113F enclosure, MX9R31xx slim RCBOs, the
+single-pole main switch and the MAXBAR. Levers are up for ON and down for OFF, green on RCBOs
+and red on the main switch. `O.OFF` and `I.ON` are printed on the barrel and turn with it.
+The sub-main feeds the bottom of the isolator and the comb leaves its top. Load
+conductors run in two tied looms, one down each side of the rail, and each pair peels
+off below its own pole. The earths drop behind their link and loop up into its tunnels.
 
 This is an illustrative simulation, not an AS/NZS 3000 compliance certification
 or an installation design. Ratings are examples; cable sizing, protective-device
@@ -95,19 +108,50 @@ library (also used by Next.js). Textures are capped at 1024px and unused GLB buf
 data is stripped. Geometry, names and hinge coordinates
 are preserved. Original assets and attribution stay in their existing locations.
 
-Daylight and dusk change the window fill, reflection intensity and the garden backdrop.
-Downlight and pendant beams originate at their lenses. Only one downlight per pair
-casts a shadow map. The lounge wall lights (`WallLight.tsx`) carry dimmable point lights.
+## Light
+
+The room's sky, bounce and fitted lamps are path-traced in Blender, in the same set and
+grade as the landing film. `scripts/blender/bake_room_gi.py` writes four layers to
+`public/models/learning-room/optimized/gi/`: daylight, dusk, the kitchen circuit and the
+lounge circuit. Each has an irradiance volume (an ambient cube every 200 mm) and an atlas
+for the floor, ceiling and walls. Two reflection panoramas accompany them. Everything
+together is about 360 KB.
+
+`room-gi.ts` adds the layers that are switched on into one volume and one atlas, then
+patches every standard finish in the scene to read them. A wall switch, the dimmer and
+the breakers therefore still change the room, and lamps cost nothing per pixel. A finish
+lying on the floor, ceiling or a wall sets `userData.roomSurface` to read the atlas.
+`RoomGi.tsx` loads the current hour and opens the exposure as circuits go out.
+
+Only the afternoon sun and one guide at the switchboard are drawn as live lights with
+shadow maps. `room-tone-mapping.ts` reproduces Blender's "AgX - Medium High Contrast" for
+both the direct renderer and the desktop effects. Daylight has its own layers, which
+download when a visitor first chooses it.
+
+Re-bake after moving furniture, changing large finishes or replacing the switchboard:
+
+1. Export the live scene to `.cache/house-film/room.blend` as described in
+   `scripts/house-film/README.md`.
+2. Run the bake from the repository root. It takes ten to twenty minutes on an RTX 3060.
+3. Increase `VERSION` in `room-gi.ts` so browsers fetch the new files.
+
+```powershell
+& 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe' --background --factory-startup --python-exit-code 1 --python scripts/blender/bake_room_gi.py
+```
+
+`-- --only surfaces --layer kitchen --samples 128` limits it to one quick preview, and
+`-- --only encode` rewrites the browser's files from the light kept in `.cache/house-film/gi`.
+
 The curtains, frames and sashes have 3D geometry. The garden uses a full photographic
 panorama projected onto the exterior ground at the capture height.
 
-Desktop uses half-resolution ambient occlusion when the frame budget allows it.
-Touch devices start at 1× pixel density and render directly, as do desktop devices
-after a sustained drop in frame rate. Both paths use Neutral tone mapping.
+Both phones and desktops start at up to 1.5× pixel density, and reduce it after a
+sustained drop in frame rate. Desktop adds half-resolution contact shading and a slight
+bloom on the lamps while the frame budget allows it. Touch devices render directly.
 
 ## Blender house kit
 
-The island, switchboard door, breaker parts and portfolio exhibits are original
+The island, switchboard and portfolio exhibits are original
 meshes built in Blender at room scale. The current furniture and light fittings
 include licensed models fitted by `scripts/blender/build_reference_assets.py`.
 Photo references and licenses are in `public/models/learning-room/CREDITS.md`.
@@ -127,9 +171,7 @@ To rebuild just the exhibits, pass `-- --asset portfolio-tablet --asset portfoli
 A partial run saves its editable scene as `learning-house-selected.blend`.
 The browser decodes Meshopt-compressed assets locally.
 `build_reference_assets.py` exports the fitted assets to `optimized/reference/`.
-Its `-- room-reflections` target white-balances the room panorama. After rebuilding
-the sofa or coffee table, `-- rug-contacts` bakes their contact shadows on the rug
-from the exported meshes for both renderers.
+Furniture shadows on the floor and rug come from the light bake above.
 It reads Poly Haven's 1K glTF downloads from `.cache/room-reference/`. The files
 are already exported for the site. Rebuild just the refrigerator with
 `blender --background --python-exit-code 1 --python scripts/blender/build_refrigerator.py`.
@@ -137,6 +179,6 @@ The original sink, mixer and hinged dishwasher are included in the house builder
 The editable file at `.cache/room-reference/fridge-rig.blend` contains the cabinet,
 both door assemblies and both complete drawers. The runtime GLB consolidates each
 section separately so its modelled hinge or slide origin remains available.
-After changing the room, recapture `public/images/room-poster.jpg` at 1905 × 840 and
-`public/images/room-poster-portrait.jpg` at 780 × 1688 using the idle camera and its
-corresponding landscape or portrait field of view.
+The loading picture is the landing film's still of the stop the visitor launched from, and the
+room opens on that still's camera (`lib/room-entry.ts`). After changing the room, rebuild the film
+with `scripts/house-film/README.md` so the two stay identical.

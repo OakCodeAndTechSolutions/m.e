@@ -162,7 +162,7 @@ function UnderCabinetLed({ x0, x1, live }: { x0: number; x1: number; live: boole
         <meshStandardMaterial
           color="#fff6e0"
           emissive="#fff1c2"
-          emissiveIntensity={live ? 1.1 : 0.08}
+          emissiveIntensity={live ? 2.6 : 0}
           roughness={0.3}
         />
       </mesh>
@@ -623,7 +623,6 @@ export function KitchenRun({
   const splashY = KITCHEN.splashGpoY;
   const splashZ = 0.018;
   const splashH = KITCHEN.upperY - (KITCHEN.benchH + BENCH_T) - 0.01;
-  const hood = FIXTURES.rangehood;
 
   const ovenOpen = !!openById.oven;
   const dwOpen = !!openById.dishwasher;
@@ -918,12 +917,6 @@ export function KitchenRun({
         intensity={glow.intensity}
         distance={glow.distance}
         color={glow.color}
-      />
-      <pointLight
-        position={[hood.x, 1.48, 0.28]}
-        intensity={lightsOn ? 0.28 : 0}
-        distance={2.6}
-        color="#f4f1ea"
       />
     </group>
   );

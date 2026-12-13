@@ -1,9 +1,9 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ContactShadows, useProgress } from '@react-three/drei';
+import { useProgress } from '@react-three/drei';
 import { Canvas, useFrame, type RootState } from '@react-three/fiber';
-import { NeutralToneMapping, PCFShadowMap } from 'three';
+import { CustomToneMapping, PCFShadowMap } from 'three';
 import { SwitchboardProvider } from './switchboard/SwitchboardContext';
 import { CanvasPointerGate } from './switchboard/scene/CanvasPointerGate';
 import { CoverLicensePrompt } from './switchboard/learning-room/CoverLicensePrompt';
@@ -19,7 +19,9 @@ import {
 } from './switchboard/learning-room/room-assets';
 import { DiningFurnishings } from './switchboard/learning-room/FinishedInterior';
 import { preloadKeptGltf } from './switchboard/learning-room/useKeptGltf';
-import { IDLE_CAMERA, ROOM } from './switchboard/learning-room/room-layout';
+import { IDLE_CAMERA } from './switchboard/learning-room/room-layout';
+import { applyRoomGi } from './switchboard/learning-room/room-gi';
+import './switchboard/learning-room/room-tone-mapping';
 import { RoomPostFx } from './switchboard/learning-room/RoomPostFx';
 import {
   RoomPortfolioMarkers,
@@ -27,11 +29,9 @@ import {
 } from './switchboard/learning-room/RoomPortfolio';
 import type { RoomPortfolioControls } from './switchboard/learning-room/room-portfolio';
 import { RoomPoster } from './room-poster';
+import type { PortfolioStopId } from '@/lib/portfolio-tour';
 import { COARSE_POINTER_QUERY } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
-
-const CONTACT_AREA: [number, number] = [ROOM.width, ROOM.depth];
-const CONTACT_CENTRE: [number, number, number] = [ROOM.width / 2, 0.018, ROOM.depth / 2];
 
 interface HeroSceneCanvasProps extends RoomPortfolioControls {
   active?: boolean;
@@ -41,11 +41,13 @@ interface HeroSceneCanvasProps extends RoomPortfolioControls {
 
 /** Warm the real room's materials together, before its first visible frame. */
 function RoomLoadingOverlay({
+  stop,
   sceneReady,
   showStatus,
   revealed,
   prepare,
 }: {
+  stop?: PortfolioStopId;
   sceneReady: boolean;
   showStatus: boolean;
   revealed: boolean;
@@ -75,18 +77,15 @@ function RoomLoadingOverlay({
         revealed ? 'opacity-0' : 'opacity-100'
       )}
     >
-      <RoomPoster />
+      <RoomPoster stop={stop} />
       {showStatus && !revealed && (
-        <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-full bg-black/70 px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-sm">
-          <span role="status">Loading room…</span>
-          <span className="relative h-1 w-20 overflow-hidden rounded-full bg-white/20" aria-hidden>
+        <div className="absolute bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+2rem)] left-1/2 w-44 -translate-x-1/2 text-center text-sm font-medium text-white [text-shadow:0_1px_6px_rgb(0_0_0/0.75)]">
+          <span role="status">Opening the house…</span>
+          <span className="mt-2.5 block h-0.5 overflow-hidden rounded-full bg-white/25" aria-hidden>
             <span
-              className="absolute inset-y-0 left-0 rounded-full bg-primary transition-[width] duration-300"
-              style={{ width: `${Math.max(percent, 6)}%` }}
+              className="block h-full origin-left rounded-full bg-white transition-transform duration-300"
+              style={{ transform: `scaleX(${Math.max(percent, 4) / 100})` }}
             />
-          </span>
-          <span className="w-8 tabular-nums text-white/70" aria-hidden>
-            {percent}%
           </span>
         </div>
       )}
@@ -159,17 +158,6 @@ function LearningCanvasScene({
         {revealed && furnish && (
           <Suspense fallback={null}>
             <DiningFurnishings />
-            <ContactShadows
-              position={CONTACT_CENTRE}
-              scale={CONTACT_AREA}
-              opacity={0.43}
-              color="#2b251e"
-              far={0.72}
-              resolution={512}
-              blur={1.9}
-              frames={1}
-              smooth={false}
-            />
           </Suspense>
         )}
       </LearningScene>
@@ -197,7 +185,7 @@ export default function HeroSceneCanvas({
   const [revealed, setRevealed] = useState(false);
   const markerElements: PortfolioMarkerRefs = useRef({});
   const [compact] = useState(() => window.matchMedia(COARSE_POINTER_QUERY).matches);
-  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio, compact ? 1 : 1.25));
+  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio, 1.5));
   const onReady = useCallback(() => setReady(true), []);
   const renderer = useRef<Pick<RootState, 'gl' | 'camera' | 'scene'> | null>(null);
   const preparing = useRef(false);
@@ -215,6 +203,7 @@ export default function HeroSceneCanvas({
     try {
       // Submitting all programs together lets the driver compile in parallel. Compiling during
       // the first draw otherwise blocks input at every new material and light combination.
+      applyRoomGi(context.scene);
       await context.gl.compileAsync(context.scene, context.camera);
     } catch {
       // The first ordinary draw also compiles its programs when a driver cannot prewarm them.
@@ -264,9 +253,8 @@ export default function HeroSceneCanvas({
             renderer.current = { gl, camera, scene };
             gl.setClearColor(0xb8b8be, 1);
             gl.shadowMap.type = PCFShadowMap;
-            // The direct renderer uses the same tone-mapping family as the desktop effects.
-            gl.toneMapping = NeutralToneMapping;
-            gl.toneMappingExposure = 1;
+            // The landing film's own grade (room-tone-mapping.ts). RoomGi sets the exposure.
+            gl.toneMapping = CustomToneMapping;
             gl.domElement.style.pointerEvents = 'none';
             gl.domElement.style.touchAction = 'pan-y';
             gl.domElement.style.display = 'block';
@@ -293,6 +281,7 @@ export default function HeroSceneCanvas({
           </Suspense>
         </Canvas>
         <RoomLoadingOverlay
+          stop={portfolioStop?.id}
           sceneReady={ready}
           showStatus={controlsEnabled}
           revealed={revealed}

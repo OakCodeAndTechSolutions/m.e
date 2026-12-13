@@ -1,22 +1,19 @@
 'use client';
 
-import { Environment } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
-import { useLayoutEffect, useMemo, useRef } from 'react';
-import { Object3D, type RectAreaLight } from 'three';
-import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
+import { useEffect, useMemo } from 'react';
+import { BoxGeometry, Object3D } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { useSwitchboard } from '../SwitchboardContext';
 import { BOARD_MOUNT, FIXTURES, ROOM } from './room-layout';
-import type { RoomLightMode } from './room-lighting';
+import { DAYLIGHT_LEVEL, type RoomLightMode } from './room-lighting';
 import { MINIMUM_DPR } from './frame-budget';
 
-RectAreaLightUniformsLib.init();
-
-/** Glazing in the far wall (see FinishedInterior): x = room width, z 1.32–5.48, y 0.72–2.34. */
-const WINDOW = { z: 3.4, y: 1.53, width: 4.16, height: 1.62 } as const;
 const ROOM_CENTRE: [number, number, number] = [ROOM.width / 2, 0.6, ROOM.depth / 2];
 /** A low afternoon sun that reaches the floor through the actual window opening. */
 const SUN_DIRECTION = [0.89, 0.42, -0.28] as const;
+/** Direct sun in the bake's units. Its bounce is already in the daylight layer. */
+const SUN = 60 * DAYLIGHT_LEVEL;
 
 type Point = [number, number, number];
 
@@ -61,7 +58,7 @@ function LocatorLight({
         decay={2}
         distance={2.5}
         intensity={intensity}
-        color={daylight ? '#f1f5ff' : '#f6d7a6'}
+        color={daylight ? '#f1f5ff' : '#ffdcc4'}
         castShadow={boardOpen}
         shadow-mapSize={[512, 512]}
         shadow-camera-near={0.12}
@@ -73,7 +70,68 @@ function LocatorLight({
   );
 }
 
-/** Daylight and dusk share the room's simulated switch and fixture state. */
+/** Structure outside the linings: [x, y, z] minimum then maximum. The window stays open. */
+const SHELL: readonly [Point, Point][] = [
+  [
+    [-0.2, 2.705, -0.2],
+    [8.6, 2.95, 7.2],
+  ],
+  [
+    [-0.2, -0.1, -0.25],
+    [8.6, 2.95, -0.015],
+  ],
+  [
+    [-0.2, -0.1, 7.015],
+    [8.6, 2.95, 7.25],
+  ],
+  [
+    [-0.35, -0.1, -0.25],
+    [-0.095, 2.95, 7.25],
+  ],
+  [
+    [8.43, -0.1, -0.25],
+    [8.6, 0.72, 7.25],
+  ],
+  [
+    [8.43, 2.34, -0.25],
+    [8.6, 2.95, 7.25],
+  ],
+  [
+    [8.43, -0.1, -0.25],
+    [8.6, 2.95, 1.32],
+  ],
+  [
+    [8.43, -0.1, 5.48],
+    [8.6, 2.95, 7.25],
+  ],
+];
+
+/** The linings are only millimetres thick, too thin for a shadow map. This stops the sun behind them. */
+function SunShell() {
+  const geometry = useMemo(() => {
+    const boxes = SHELL.map(([min, max]) =>
+      new BoxGeometry(max[0] - min[0], max[1] - min[1], max[2] - min[2]).translate(
+        (min[0] + max[0]) / 2,
+        (min[1] + max[1]) / 2,
+        (min[2] + max[2]) / 2
+      )
+    );
+    const merged = mergeGeometries(boxes);
+    boxes.forEach((box) => box.dispose());
+    return merged;
+  }, []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <mesh geometry={geometry} castShadow raycast={() => null}>
+      <meshBasicMaterial colorWrite={false} depthWrite={false} />
+    </mesh>
+  );
+}
+
+/**
+ * The lights that still move: the sun with its window shadows, and one guide at the board.
+ * Sky, bounce and every fitted lamp come from the Cycles bake (RoomGi.tsx).
+ */
 export function RoomLighting({
   mode,
   daylight,
@@ -86,12 +144,9 @@ export function RoomLighting({
   guideLounge: boolean;
 }) {
   const sunTarget = useMemo(() => new Object3D(), []);
-  const windowLight = useRef<RectAreaLight>(null);
   const { coverOpen } = useSwitchboard();
   const constrained = useThree((state) => state.viewport.dpr <= MINIMUM_DPR);
   const sunMapSize = constrained ? 1024 : 2048;
-  const lit = mode === 'lit';
-  const sky = daylight ? '#d7e0e6' : '#253747';
   const switchTarget =
     !coverOpen && mode === 'switches'
       ? guideKitchen
@@ -105,21 +160,20 @@ export function RoomLighting({
     : daylight && coverOpen
       ? BOARD_SIDE_LIGHT
       : BOARD_GUIDE;
+  // Candela in the bake's units, so a guide reads the same at every exposure.
   const guideIntensity = daylight
     ? coverOpen
-      ? 0.94
+      ? 1
       : 0
     : mode === 'board'
-      ? 8.2
-      : coverOpen
-        ? 6.5
-        : switchTarget
-          ? 0.92
-          : 1.15;
-
-  useLayoutEffect(() => {
-    windowLight.current?.lookAt(ROOM_CENTRE[0], WINDOW.y - 0.2, WINDOW.z);
-  }, []);
+      ? 0.05
+      : mode === 'switches'
+        ? coverOpen
+          ? 0.05
+          : 0.014
+        : coverOpen
+          ? 1.5
+          : 0.35;
 
   const sunPosition = useMemo<[number, number, number]>(
     () => [
@@ -132,20 +186,17 @@ export function RoomLighting({
 
   return (
     <>
-      <color attach="background" args={[sky]} />
-      <fog attach="fog" args={[sky, 18, 42]} />
+      {/* The garden dome is the sky. This only fills hairline joints between linings. */}
+      <color attach="background" args={['#17120d']} />
 
-      {/* Bounce: neutral from above, warm from the timber floor. */}
-      <hemisphereLight
-        args={[daylight ? '#e6ecf1' : '#b4c8e7', '#b9ab96', daylight ? 0.16 : lit ? 0.24 : 0.135]}
-      />
-
+      {daylight && <SunShell />}
       <primitive object={sunTarget} position={ROOM_CENTRE} />
       <directionalLight
         position={sunPosition}
         target={sunTarget}
-        intensity={daylight ? 2.25 : 0}
-        color="#fff7ed"
+        visible={daylight}
+        intensity={SUN}
+        color="#fff0da"
         castShadow
         shadow-mapSize={[sunMapSize, sunMapSize]}
         shadow-radius={4}
@@ -159,14 +210,6 @@ export function RoomLighting({
         shadow-normalBias={0.009}
       />
 
-      <rectAreaLight
-        ref={windowLight}
-        position={[ROOM.width - 0.04, WINDOW.y, WINDOW.z]}
-        width={WINDOW.width}
-        height={WINDOW.height}
-        intensity={daylight ? 3.3 : lit ? 0.52 : 0.2}
-        color={daylight ? '#eff4fa' : '#a8bfdf'}
-      />
       <LocatorLight
         from={guideFrom}
         at={switchTarget ?? BOARD_TARGET}
@@ -174,10 +217,6 @@ export function RoomLighting({
         angle={switchTarget ? 0.28 : 0.32}
         boardOpen={coverOpen}
         daylight={daylight}
-      />
-      <Environment
-        files="/models/learning-room/optimized/reference/walkthrough-interior.hdr"
-        environmentIntensity={daylight ? 0.78 : lit ? 0.29 : 0.067}
       />
     </>
   );

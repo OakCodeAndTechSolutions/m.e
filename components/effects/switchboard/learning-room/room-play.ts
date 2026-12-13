@@ -26,8 +26,9 @@ export const INITIAL_ROOM_PLAY: RoomPlayState = {
   sinkOn: false,
   boiling: false,
   openById: {},
-  loungeDimmer: 0,
-  tvOn: false,
+  /** The visitor arrives from the film with the house lit. */
+  loungeDimmer: 0.7,
+  tvOn: true,
   kitchenSocketOn: true,
   fridgeSocketOn: true,
   dishwasherSocketOn: true,

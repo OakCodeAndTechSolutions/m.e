@@ -24,7 +24,7 @@ describe('preloadRoomModelPaths', () => {
 
   it('only preloads models that belong to the board view when entering at the switchboard', () => {
     expect(boardEntryModelPaths).toContain(HOUSE_GLB['board-door']);
-    expect(boardEntryModelPaths).toContain(HOUSE_GLB['rcbo-toggle']);
+    expect(boardEntryModelPaths).toContain(HOUSE_GLB['board-devices']);
     expect(boardEntryModelPaths).toContain(ROOM_GLB.switch);
     expect(boardEntryModelPaths).not.toContain(HOUSE_GLB['board-chassis']);
     expect(boardEntryModelPaths).not.toContain(ROOM_GLB.fridge);

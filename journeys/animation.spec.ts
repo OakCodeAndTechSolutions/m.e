@@ -1,6 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 
+/** Lazy pictures are requested on approach, and decoding one before that is an error in Firefox. */
+const isPainted = (node: Element) =>
+  (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0;
+
 const layouts = [
   { name: 'small phone', width: 320, height: 700, dpr: 2 },
   { name: 'phone', width: 390, height: 844, dpr: 3 },
@@ -146,8 +150,8 @@ for (const [index, layout] of layouts.entries()) {
           'data-board-view',
           'true'
         );
-        await expect(board.locator('img')).toBeHidden();
         // The switchboard stays in the shared camera footage rather than becoming a separate still.
+        await expect(board.locator('img')).toBeHidden();
         await expect(page.locator('[data-house-mode] video')).toBeInViewport();
         await checkLayout(page);
 
@@ -156,54 +160,62 @@ for (const [index, layout] of layouts.entries()) {
           exact: true,
         });
         await expect(chapter).toHaveAttribute('data-pin', /true|false/);
-        const pos = await chapter.evaluate((node) => ({
-          top: node.getBoundingClientRect().top + scrollY,
-          height: node.getBoundingClientRect().height,
-          space: parseFloat(getComputedStyle(node).getPropertyValue('--stage-space')),
-        }));
-        await page.evaluate(
-          (top) => window.scrollTo({ top, behavior: 'instant' }),
-          pos.top + pos.height * 0.12
-        );
-        await chapter.getByRole('heading').scrollIntoViewIfNeeded();
+        await chapter.evaluate((node) => {
+          const { top, height } = node.getBoundingClientRect();
+          const stage = node.querySelector('[data-film-stage]')!.clientHeight;
+          window.scrollTo({
+            top: top + scrollY + Math.max(0, height - stage) / 2,
+            behavior: 'instant',
+          });
+        });
+        await expect
+          .poll(() =>
+            chapter
+              .locator('[data-film-copy]')
+              .evaluate((node) => Number(getComputedStyle(node).opacity))
+          )
+          .toBe(1);
         if ((await chapter.getAttribute('data-pin')) === 'true') {
-          const height = await chapter
-            .locator(':scope > div')
-            .evaluate((node) => node.getBoundingClientRect().height);
-          expect(height).toBeLessThanOrEqual(pos.space + 2);
+          // A held chapter is complete on one screen, below the header.
+          const text = await chapter.locator('[data-film-copy]').evaluate((node) => ({
+            top: node.firstElementChild!.getBoundingClientRect().top,
+            bottom: node.lastElementChild!.getBoundingClientRect().bottom,
+            header: document.querySelector('body header')!.getBoundingClientRect().bottom,
+          }));
+          expect(text.top).toBeGreaterThanOrEqual(text.header);
+          expect(text.bottom).toBeLessThanOrEqual(layout.height);
         }
         await checkLayout(page);
         await checkAccessibility(page);
       }
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await expect(page.locator('[data-field="ready"],[data-lens="ready"]')).toHaveCount(0);
       await expect(page.locator('[data-house-mode] video')).not.toHaveAttribute('src');
       await expect(
         page.getByRole('article', { name: 'Electrician Management App', exact: true })
       ).toHaveAttribute('data-pin', 'false');
       for (const chapter of await page.locator('#selected-work [data-pin]').all()) {
-        const imageFits = await chapter.evaluate((article) => {
-          const image = article.querySelector('img')!;
-          const artboard = article.querySelector('a > div')!;
-          const picture = image.getBoundingClientRect();
-          const bounds = artboard.getBoundingClientRect();
-          return (
-            picture.height > 0 &&
-            picture.top >= bounds.top - 1 &&
-            picture.bottom <= bounds.bottom + 1
-          );
+        const image = await chapter.getByRole('img').evaluate((node) => {
+          const picture = node.getBoundingClientRect();
+          const frame = node.parentElement!.getBoundingClientRect();
+          return {
+            shape: picture.width / picture.height,
+            inside: picture.left >= -1 && picture.right <= innerWidth + 1,
+            cropped: picture.height - frame.height,
+          };
         });
-        expect(imageFits, 'The static project image is visible from top to bottom').toBe(true);
+        expect(image.inside, 'The static project image fits the window').toBe(true);
+        expect(image.cropped).toBeLessThanOrEqual(3);
+        expect(image.shape).toBeGreaterThan(1.4);
       }
       await expect(page.getByRole('link', { name: /Explore the house from the/ })).toHaveCount(0);
       const fallback = page.locator('#switchboard-view img');
-      await fallback.evaluate((node) => (node as HTMLImageElement).decode());
+      await fallback.scrollIntoViewIfNeeded();
+      await expect.poll(() => fallback.evaluate(isPainted)).toBe(true);
       await expect(fallback).toBeVisible();
-      expect(await fallback.evaluate((node) => getComputedStyle(node).objectFit)).toBe('contain');
+      const aspect = layout.width / layout.height;
+      const framing = aspect <= 0.75 ? 'portrait' : aspect <= 1.4 ? 'square' : 'landscape';
       expect(await fallback.evaluate((node) => (node as HTMLImageElement).currentSrc)).toContain(
-        layout.width < 1024 && layout.height > layout.width
-          ? 'open-switchboard-portrait'
-          : 'open-switchboard.webp'
+        `/images/house-film/${framing}-open-board.webp`
       );
       const quote = page.getByRole('link', { name: 'Get a quote', exact: true });
       await quote.scrollIntoViewIfNeeded();
@@ -217,60 +229,46 @@ for (const [index, layout] of layouts.entries()) {
   });
 }
 
-test('the switchboard opens within the camera journey, holds a clear view and reverses', async ({
+test('the switchboard opens within the camera journey, closes in and reverses', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
-  const video = page.locator('[data-house-mode] video');
+  const layer = page.locator('[data-house-mode]');
+  const video = layer.locator('video');
   const board = page.locator('#switchboard-view');
-  const range = await board.evaluate((node) => {
-    const rect = node.getBoundingClientRect();
-    const viewport = document.querySelector('[data-house-mode]')!.clientHeight;
-    const top = document.querySelector('body header')!.getBoundingClientRect().height + 12;
-    return { start: rect.top + scrollY - top, distance: rect.height - viewport };
-  });
 
   async function scrollBoard(fraction: number) {
-    await page.evaluate(
-      (top) => window.scrollTo({ top, behavior: 'instant' }),
-      range.start + range.distance * fraction
-    );
-    await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-mode', 'scrub');
+    await board.evaluate((node, at) => {
+      const { top, height } = node.getBoundingClientRect();
+      const stage = node.querySelector('[data-film-stage]')!.clientHeight;
+      window.scrollTo({ top: top + scrollY + (height - stage) * at, behavior: 'instant' });
+    }, fraction);
+    await expect(layer).toHaveAttribute('data-house-mode', 'scrub');
     await expect(board.locator('img')).toBeHidden();
   }
+  /** The picture a visitor sees at rest: the sharp still if there is one, else the film. */
   async function frame() {
     await expect
       .poll(() => video.evaluate((node) => (node as HTMLVideoElement).seeking))
       .toBe(false);
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-        })
-    );
+    await page.waitForTimeout(400);
     return video.evaluate(async (node) => {
       const media = node as HTMLVideoElement;
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = 64;
       const context = canvas.getContext('2d')!;
-      const layer = media.closest<HTMLElement>('[data-house-mode]')!;
-      const still =
-        layer.dataset.closedPose === 'true'
-          ? (layer.querySelector('picture img') as HTMLImageElement)
-          : null;
-      if (still) {
-        await still.decode();
-        if (
-          !(Number(getComputedStyle(still).zIndex) > (Number(getComputedStyle(media).zIndex) || 0))
-        )
-          throw new Error('The closed-board image must be in front of the video');
-      }
-      context.drawImage(still ?? media, 0, 0, 64, 64);
+      context.drawImage(media, 0, 0, 64, 64);
+      const film = Array.from(context.getImageData(0, 0, 64, 64).data);
+      const still = document.querySelector<HTMLImageElement>(
+        '[data-film-still][data-show="true"] img'
+      );
+      if (still) context.drawImage(still, 0, 0, 64, 64);
       return {
         time: media.currentTime,
-        pixels: Array.from(context.getImageData(0, 0, 64, 64).data),
+        film,
+        still: still && Array.from(context.getImageData(0, 0, 64, 64).data),
       };
     });
   }
@@ -279,44 +277,44 @@ test('the switchboard opens within the camera journey, holds a clear view and re
   }
 
   await scrollBoard(0);
-  await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-closed-pose', 'true');
+  await expect(layer).toHaveAttribute('data-closed-pose', 'true');
+  await expect(layer.locator('[data-film-still="1"]')).toHaveAttribute('data-show', 'true');
   const closed = await frame();
-  await scrollBoard(0.3);
+  expect(closed.still, 'The resting board resolves to its sharp still').not.toBeNull();
+  expect(
+    difference(closed.film, closed.still!),
+    'The still and the film show the same picture'
+  ).toBeLessThan(9);
+  await scrollBoard(0.4);
   await expect
     .poll(() => video.evaluate((node) => (node as HTMLVideoElement).currentTime))
-    .toBeGreaterThan(closed.time + 0.1);
-  await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-closed-pose', 'false');
+    .toBeGreaterThan(closed.time + 1);
+  await expect(layer).toHaveAttribute('data-closed-pose', 'false');
   const open = await frame();
   expect(
-    difference(closed.pixels, open.pixels),
+    difference(closed.film, open.film),
     'The rendered door and cover should visibly open'
-  ).toBeGreaterThan(1);
-  await scrollBoard(0.62);
+  ).toBeGreaterThan(4);
+  await scrollBoard(0.95);
   await expect
     .poll(() => video.evaluate((node) => (node as HTMLVideoElement).currentTime))
-    .toBeGreaterThan(open.time + 0.1);
-  const detail = await frame();
+    .toBeGreaterThan(open.time + 1);
+  const energised = await frame();
   expect(
-    difference(open.pixels, detail.pixels),
-    'Scroll moves closer to the open RCBO row'
-  ).toBeGreaterThan(2);
-  await scrollBoard(0.8);
-  // The hold reuses one decoded frame, even as native scrolling continues.
-  await expect
-    .poll(() => video.evaluate((node) => (node as HTMLVideoElement).currentTime))
-    .toBeCloseTo(detail.time, 3);
-  const held = await frame();
-  expect(
-    difference(detail.pixels, held.pixels),
-    'The open board should remain still for inspection'
-  ).toBeLessThan(2);
+    difference(open.film, energised.film),
+    'The camera closes in on the main switch'
+  ).toBeGreaterThan(4);
   await scrollBoard(0);
   await expect
-    .poll(() => video.evaluate((node) => (node as HTMLVideoElement).currentTime))
-    .toBeLessThan(closed.time + 0.1);
+    .poll(async () =>
+      Math.abs(
+        (await video.evaluate((node) => (node as HTMLVideoElement).currentTime)) - closed.time
+      )
+    )
+    .toBeLessThan(0.5 / 24);
   // A paused WebKit decoder can report seeked before it presents the frame to canvas.
   await expect
-    .poll(async () => difference(closed.pixels, (await frame()).pixels), {
+    .poll(async () => difference(closed.film, (await frame()).film), {
       message: 'Scrolling back should present the same closed view',
     })
     .toBeLessThan(2);
@@ -345,10 +343,10 @@ test('rotation, resizing and preference changes keep the camera and layout usabl
       .getByRole('heading')
       .scrollIntoViewIfNeeded();
     const aspect = viewport.width / viewport.height;
-    const framing = aspect <= 0.75 ? '-mobile' : aspect <= 1.4 ? '-square' : '';
+    const framing = aspect <= 0.75 ? 'portrait' : aspect <= 1.4 ? 'square' : 'landscape';
     await expect(page.locator('video')).toHaveAttribute(
       'src',
-      new RegExp('/house-route' + framing + '\\.mp4\\?')
+      new RegExp('/house-film-' + framing + '\\.mp4\\?')
     );
     try {
       await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-mode', 'scrub', {
