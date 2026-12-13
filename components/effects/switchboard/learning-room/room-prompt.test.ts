@@ -29,11 +29,19 @@ describe('contextual fitting prompts', () => {
   });
 
   it('keeps a mechanical wall switch actionable when its supply is off', () => {
-    expect(roomActionPrompt('switch', INITIAL_ROOM_PLAY, { ...live, kitchenLightLive: false })).toEqual({
+    expect(
+      roomActionPrompt('switch', INITIAL_ROOM_PLAY, { ...live, kitchenLightLive: false })
+    ).toEqual({
       text: 'Lights off · circuit off',
       actionable: true,
     });
-    expect(roomActionPrompt('loungeDimmerA', INITIAL_ROOM_PLAY, { ...live, loungeLightLive: false })).toEqual({
+    expect(
+      roomActionPrompt(
+        'loungeDimmerA',
+        { ...INITIAL_ROOM_PLAY, loungeDimmer: 0 },
+        { ...live, loungeLightLive: false }
+      )
+    ).toEqual({
       text: 'Lounge lights on · circuit off',
       actionable: true,
     });

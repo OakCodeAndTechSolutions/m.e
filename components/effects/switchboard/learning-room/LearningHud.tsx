@@ -9,12 +9,15 @@ import { useSwitchboard } from '../SwitchboardContext';
 import { CIRCUIT_TRACES } from './circuit-trace';
 import { ROOM_LOADS } from './room-layout';
 import { useGameHud, useGameInput } from './GameInputContext';
+import { HUD_PILL, HUD_TOP } from './hud-style';
 import { TouchButton } from './TouchButton';
 
-const BUTTON =
-  'pointer-events-auto flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-black/75 px-3 text-xs font-medium text-white transition hover:bg-black/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white';
-const TOP_LEFT =
-  'absolute left-[max(0.75rem,env(safe-area-inset-left))] top-[calc(max(0.75rem,env(safe-area-inset-top))+3.25rem)]';
+const BUTTON = HUD_PILL;
+// The exit button sits in the corner; tracing continues the same row.
+const TOP_LEFT = cn(
+  'absolute left-[calc(max(0.75rem,env(safe-area-inset-left))+3.25rem)]',
+  HUD_TOP
+);
 const TOUCH_HINT =
   'bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+7.25rem)] [@media(max-height:430px)]:bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+1rem)]';
 
@@ -67,7 +70,7 @@ export function LearningHud({ visible }: { visible: boolean }) {
       <div
         className={cn(
           TOP_LEFT,
-          'right-[max(8rem,env(safe-area-inset-right))] flex flex-wrap gap-2'
+          'right-[calc(max(0.75rem,env(safe-area-inset-right))+3.25rem)] flex flex-wrap gap-2 sm:right-[max(18rem,env(safe-area-inset-right))]'
         )}
       >
         <TouchButton
@@ -116,9 +119,9 @@ export function LearningHud({ visible }: { visible: boolean }) {
       {showTrace && (
         <section
           id="room-circuit-trace"
-          className="pointer-events-auto absolute left-[max(0.75rem,env(safe-area-inset-left))] top-[calc(max(0.75rem,env(safe-area-inset-top))+6.55rem)] max-h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top))-max(0.75rem,env(safe-area-inset-bottom))-6.55rem)] w-[min(17rem,calc(100vw-max(0.75rem,env(safe-area-inset-left))-max(0.75rem,env(safe-area-inset-right))))] touch-pan-y overflow-y-auto overscroll-contain rounded-xl border border-white/15 bg-black/90 p-3 text-white shadow-lg"
+          className="pointer-events-auto absolute left-[max(0.75rem,env(safe-area-inset-left))] top-[calc(max(0.75rem,env(safe-area-inset-top))+3.25rem)] max-h-[calc(100dvh-max(0.75rem,env(safe-area-inset-top))-max(0.75rem,env(safe-area-inset-bottom))-3.25rem)] w-[min(17rem,calc(100vw-max(0.75rem,env(safe-area-inset-left))-max(0.75rem,env(safe-area-inset-right))))] touch-pan-y overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#15110d]/95 p-4 text-white"
         >
-          <label className="block text-xs font-semibold" htmlFor="room-trace-circuit">
+          <label className="block text-sm font-semibold" htmlFor="room-trace-circuit">
             Circuit to trace
           </label>
           <select
@@ -138,7 +141,7 @@ export function LearningHud({ visible }: { visible: boolean }) {
             ))}
           </select>
           {trace && (
-            <div className="mt-2 space-y-2 text-xs leading-relaxed text-white/85">
+            <div className="mt-3 space-y-2 text-sm leading-relaxed text-white/85">
               <p role="status" className="font-semibold text-amber-100">
                 {trace.id === 'submain'
                   ? 'Incoming supply'
@@ -233,7 +236,7 @@ export function LearningHud({ visible }: { visible: boolean }) {
         <p
           role={hint ? 'status' : undefined}
           className={cn(
-            'absolute left-1/2 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-full bg-black/75 px-3.5 py-2 text-center text-xs leading-snug text-white/95',
+            'absolute left-1/2 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-full bg-[#15110d]/70 px-4 py-2 text-center text-sm leading-snug text-white',
             coarse ? TOUCH_HINT : 'bottom-[max(1.5rem,env(safe-area-inset-bottom))]'
           )}
         >

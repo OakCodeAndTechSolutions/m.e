@@ -1,5 +1,5 @@
 import { ELECTRICAL_CREDENTIALS } from '@/lib/site';
-import styles from './homepage-continuation.module.css';
+import styles from './continuation.module.css';
 
 const details = [
   {
@@ -17,22 +17,18 @@ const details = [
 export default function TrustStrip() {
   return (
     <section className={styles.credentials} aria-labelledby="home-credentials-title">
-      <div className={`container ${styles.credentialGrid}`}>
-        <div>
-          <h2 id="home-credentials-title" className={styles.credentialTitle}>
-            Electrical credentials
-          </h2>
-          <p className={styles.registration}>{ELECTRICAL_CREDENTIALS}</p>
-        </div>
-        <dl className={styles.facts}>
-          {details.map(({ title, description }) => (
-            <div key={title}>
-              <dt>{title}</dt>
-              <dd>{description}</dd>
-            </div>
-          ))}
-        </dl>
+      <div>
+        <h2 id="home-credentials-title">Electrical credentials</h2>
+        <p>{ELECTRICAL_CREDENTIALS}</p>
       </div>
+      <dl>
+        {details.map(({ title, description }) => (
+          <div key={title}>
+            <dt>{title}</dt>
+            <dd>{description}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

@@ -9,6 +9,7 @@ import { generateSeoMetadata } from '@/components/seo/Seo';
 import { BASE_URL } from '@/lib/site';
 import { ImmersiveJourney } from '@/components/sections/home/immersive-journey';
 import SwitchboardView from '@/components/sections/home/switchboard-view';
+import styles from '@/components/sections/home/continuation.module.css';
 
 export const metadata: Metadata = generateSeoMetadata({
   title: 'A-Grade Electrician & Web Developer Melbourne | OakCodeAndTechSolutions',
@@ -20,14 +21,20 @@ export const metadata: Metadata = generateSeoMetadata({
 
 export default function Home() {
   return (
-    <ImmersiveJourney>
-      <ImmersiveHero />
-      <SwitchboardView />
-      <SelectedWork />
+    <>
+      <ImmersiveJourney>
+        <ImmersiveHero />
+        <SwitchboardView />
+        <SelectedWork />
+        <div className={styles.interval}>
+          <div className="container">
+            <DualTradeTeaser />
+            <TrustStrip />
+          </div>
+        </div>
+        <ContactCta />
+      </ImmersiveJourney>
       <SwitchboardShowcase />
-      <TrustStrip />
-      <DualTradeTeaser />
-      <ContactCta />
-    </ImmersiveJourney>
+    </>
   );
 }

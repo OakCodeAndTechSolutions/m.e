@@ -4,17 +4,17 @@ import { Component, Suspense, useEffect, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
 import { RoomPoster } from './room-poster';
+import type { PortfolioStopId } from '@/lib/portfolio-tour';
 import type { RoomPortfolioControls } from './switchboard/learning-room/room-portfolio';
 
 function LoadingRoom() {
   return (
     <div className="absolute inset-0">
-      <RoomPoster />
       <p
         role="status"
-        className="absolute left-1/2 top-1/2 w-max -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/80 px-4 py-2 text-sm text-white"
+        className="absolute bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+3rem)] left-1/2 w-44 -translate-x-1/2 text-center text-sm font-medium text-white [text-shadow:0_1px_6px_rgb(0_0_0/0.75)]"
       >
-        Loading the room…
+        Opening the house…
       </p>
     </div>
   );
@@ -28,6 +28,7 @@ const HeroSceneCanvas = dynamic(() => import('./hero-scene-canvas'), {
 class SceneErrorBoundary extends Component<
   {
     children: ReactNode;
+    stop?: PortfolioStopId;
     onBrowseWork?: (opener: HTMLElement) => void;
   },
   { failed: boolean }
@@ -40,7 +41,7 @@ class SceneErrorBoundary extends Component<
     if (!this.state.failed) return this.props.children;
     return (
       <div className="absolute inset-0">
-        <RoomPoster />
+        <RoomPoster stop={this.props.stop} />
         <div className="absolute inset-0 grid place-content-center overflow-auto bg-black/65 p-6 text-center text-white">
           <p role="status" className="text-base font-semibold">
             The 3D room couldn’t load.
@@ -102,7 +103,12 @@ export function HeroScene({
       aria-hidden={!controlsEnabled}
       style={{ pointerEvents: controlsEnabled ? 'auto' : 'none' }}
     >
-      <SceneErrorBoundary onBrowseWork={onBrowseWork}>
+      {/* The film dissolves to its own still while the live room prepares the same view. */}
+      <RoomPoster
+        stop={portfolioStop?.id}
+        className="duration-300 animate-in fade-in motion-reduce:animate-none"
+      />
+      <SceneErrorBoundary stop={portfolioStop?.id} onBrowseWork={onBrowseWork}>
         <Suspense fallback={<LoadingRoom />}>
           <HeroSceneCanvas
             active={pageVisible && controlsEnabled}

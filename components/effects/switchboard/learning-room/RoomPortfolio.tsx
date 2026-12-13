@@ -6,6 +6,8 @@ import { ArrowUpRight } from 'lucide-react';
 import { Vector3 } from 'three';
 import type { PortfolioStopId } from '@/lib/portfolio-tour';
 import { useSwitchboard } from '../SwitchboardContext';
+import { cn } from '@/lib/utils';
+import { HUD_PILL } from './hud-style';
 import { HouseModel } from './HouseModel';
 import {
   APP_TABLET,
@@ -46,10 +48,10 @@ export function RoomPortfolioMarkers({
           aria-haspopup="dialog"
           onClick={() => onSelect(id)}
           style={{ visibility: 'hidden' }}
-          className="pointer-events-auto absolute left-0 top-0 flex min-h-11 w-max max-w-44 items-center gap-1.5 rounded-full border border-[#ecd4a2]/55 bg-[#161a16]/90 px-3 text-left text-xs font-semibold leading-tight text-[#fff4d9] shadow-lg touch-manipulation hover:border-[#fff4d9] hover:bg-[#29342e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className={cn(HUD_PILL, 'absolute left-0 top-0 px-3.5')}
         >
           {ROOM_EXHIBITS[id].label}
-          <ArrowUpRight className="h-4 w-4 shrink-0 text-[#ebc782]" aria-hidden />
+          <ArrowUpRight className="h-4 w-4 shrink-0 text-white/70" aria-hidden />
         </button>
       ))}
     </div>

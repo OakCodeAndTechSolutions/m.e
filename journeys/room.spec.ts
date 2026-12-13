@@ -88,12 +88,12 @@ test('board entry and the lounge television work while a remote appliance is loa
     await room.getByRole('button', { name: 'Trace wiring', exact: true }).tap();
     await room.getByLabel('Circuit to trace').selectOption('power-2');
     await room.getByRole('button', { name: 'Follow route' }).tap();
-    await expect(room.getByText('TV on', { exact: true })).toBeVisible({ timeout: 60_000 });
+    await expect(room.getByText('TV off', { exact: true })).toBeVisible({ timeout: 60_000 });
     const canvas = room.locator('canvas');
     const bounds = await canvas.boundingBox();
     if (!bounds) throw new Error('The interactive room canvas has no bounds');
     await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-    await expect(room.getByText('TV off', { exact: true })).toBeVisible();
+    await expect(room.getByText('TV on', { exact: true })).toBeVisible();
 
     const received = page.waitForResponse('**/reference/fridge.glb*');
     releaseFridge();

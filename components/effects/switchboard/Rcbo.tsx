@@ -4,12 +4,12 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, type Group } from 'three';
 import { BOARD, circuitDisplayName, moduleBodyZ, rcboX, type CircuitPole } from './circuit-data';
-import { BOARD_METRES_PER_UNIT, DIN_Z, MM, NOSE_LAYOUT } from './din';
+import { Print, type PrintName } from './BoardModel';
+import { DIN_Z, MM, NOSE_LAYOUT } from './din';
+import { DevicePart } from './devices/DeviceRow';
 import { TOGGLE_OFF, TOGGLE_ON, useDampRotation } from './hooks/useDampRotation';
 import { useRoomTarget } from './learning-room/use-room-target';
-import { HouseModel } from './learning-room/HouseModel';
 import { ModuleToggle } from './parts/ModuleToggle';
-import { useRcboFaceTexture } from './textures';
 
 type Props = {
   circuit: CircuitPole;
@@ -21,11 +21,9 @@ type Props = {
 };
 
 const TEST = NOSE_LAYOUT.test;
-const MODULE_SCALE = 1 / BOARD_METRES_PER_UNIT;
 
 /** The printed face and the two independent controls of a DIN-rail RCBO. */
 export function Rcbo({ circuit, on, onToggle, onTest, onHover, disabled = false }: Props) {
-  const face = useRcboFaceTexture(circuit.rating);
   const handleRef = useDampRotation(on ? TOGGLE_ON : TOGGLE_OFF);
   const testRef = useRef<Group>(null);
   const testPress = useRef(0);
@@ -58,14 +56,10 @@ export function Rcbo({ circuit, on, onToggle, onTest, onHover, disabled = false 
       name={'rcbo:' + circuit.id}
       position={[rcboX(circuit.index), BOARD.railY, moduleBodyZ()]}
     >
-      <mesh
-        position={[0, NOSE_LAYOUT.label.y, nose + 0.08 * MM]}
-        receiveShadow
-        raycast={() => null}
-      >
-        <planeGeometry args={[BOARD.rcboWidth * 0.92, NOSE_LAYOUT.label.height]} />
-        <meshStandardMaterial map={face} transparent depthWrite={false} roughness={0.84} />
-      </mesh>
+      <Print
+        name={`face-${circuit.rating}` as PrintName}
+        at={[0, NOSE_LAYOUT.label.y, nose + 0.05 * MM]}
+      />
 
       <group name={'interact:' + circuit.id + ':toggle'} position={[0, NOSE_LAYOUT.toggle.y, nose]}>
         <ModuleToggle
@@ -82,7 +76,7 @@ export function Rcbo({ circuit, on, onToggle, onTest, onHover, disabled = false 
 
       <group position={[TEST.x, TEST.y, nose]}>
         <group ref={testRef}>
-          <HouseModel asset="rcbo-test" at={[0, 0, -0.75 * MM]} scale={MODULE_SCALE} />
+          <DevicePart name="test-button" />
         </group>
         <mesh
           visible={false}

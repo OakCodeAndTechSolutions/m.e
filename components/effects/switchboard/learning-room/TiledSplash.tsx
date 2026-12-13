@@ -93,11 +93,16 @@ export function TiledSplash({
     <group position={at}>
       <mesh position={[width / 2, height / 2, -0.0035]} receiveShadow>
         <planeGeometry args={[width, height]} />
-        <meshStandardMaterial color="#c1bcb3" roughness={0.94} />
+        <meshStandardMaterial
+          color="#c1bcb3"
+          roughness={0.94}
+          userData={{ roomSurface: 'kitchen' }}
+        />
       </mesh>
       <mesh geometry={geometry} receiveShadow>
         <meshPhysicalMaterial
           {...maps}
+          userData={{ roomSurface: 'kitchen' }}
           normalScale={[0.17, 0.17]}
           roughness={0.94}
           clearcoat={0.56}

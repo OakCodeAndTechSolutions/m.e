@@ -1,7 +1,7 @@
 'use client';
 
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import {
   Group,
   MathUtils,
@@ -37,6 +37,7 @@ import {
 import { boardControlTarget, roomTargetAtPointer, roomTargetAtView } from './room-target';
 import type { RoomPlayState } from './room-play';
 import { emptyKeys, usePlayerInput, type Zoom } from './use-player-input';
+import { entryFilmView } from '@/lib/room-entry';
 import { hasLeftBoardView, roomPortfolioPose, type RoomPortfolioControls } from './room-portfolio';
 
 type Props = {
@@ -46,6 +47,9 @@ type Props = {
   play: RoomPlayState;
 } & Pick<RoomPortfolioControls, 'portfolioStop' | 'portfolioPaused'>;
 
+// The room appears on the film's camera, rests while the still clears, then walks in.
+const ARRIVAL_REST = 0.5;
+const ARRIVAL_TRAVEL = 1.9;
 const FOV_DEFAULT = 64;
 const FOV_ZOOM = 28;
 // Ordered by increasing camera yaw, with positive Z towards the lounge.
@@ -118,6 +122,9 @@ export function Player({
   const hoverRefresh = useRef(0);
   const promptRefresh = useRef(0);
   const cameraTransition = useRef(0);
+  const arrival = useRef<{ eye: Vector3; facing: Quaternion; fov: number; at: number } | null>(
+    null
+  );
   const visitedStop = useRef<number | null>(null);
   const visitedCircuit = useRef<number | null>(null);
   const plugView = useRef<{ id: string; circuit: string } | null>(null);
@@ -133,10 +140,6 @@ export function Player({
   useEffect(() => {
     if (process.env.NODE_ENV === 'production') return;
     const w = window as unknown as Record<string, unknown>;
-    w.__roomBake = async () => {
-      const { captureRoomLight } = await import('./capture-room-light');
-      captureRoomLight(scene, gl);
-    };
     w.__roomCam = (p: [number, number, number], t: [number, number, number], fov = 64) => {
       devCam.current = { p, t, fov };
       invalidate();
@@ -150,10 +153,7 @@ export function Player({
       pose.current = { ...pose.current, x, z, yaw, pitch };
       cameraTransition.current = 0;
     };
-    return () => {
-      delete w.__roomBake;
-    };
-  }, [invalidate, gl, scene]);
+  }, [invalidate]);
 
   useEffect(() => {
     cameraTransition.current = 0.8;
@@ -165,6 +165,26 @@ export function Player({
     }
     invalidate();
   }, [enabled, coverOpen, invalidate, setHovered, setTraceDetail]);
+
+  const entry = useRef({ stop: portfolioStop?.id, aspect: size.width / size.height });
+  useLayoutEffect(() => {
+    entry.current = { stop: portfolioStop?.id, aspect: size.width / size.height };
+  }, [portfolioStop, size]);
+  useLayoutEffect(() => {
+    arrival.current = null;
+    if (!enabled || reducedMotion) return;
+    const view = entryFilmView(entry.current.stop, entry.current.aspect);
+    const film = new PerspectiveCamera();
+    film.position.set(...view.position);
+    film.lookAt(...view.target);
+    arrival.current = {
+      eye: film.position.clone(),
+      facing: film.quaternion.clone(),
+      fov: view.fov,
+      at: 0,
+    };
+    invalidate();
+  }, [enabled, reducedMotion, invalidate]);
 
   useEffect(() => {
     invalidate();
@@ -449,7 +469,23 @@ export function Player({
     const targetFov =
       inspection?.fov ??
       (coverOpen && enabled ? FOV_BOARD : MathUtils.lerp(roomFov, FOV_ZOOM, zoomT));
-    if (Math.abs(persp.fov - targetFov) > 0.05) {
+    // Any control takes over at once. The ordinary camera damping carries it from there.
+    if (
+      arrival.current &&
+      (!enabled ||
+        circuitJump ||
+        coverOpen ||
+        portfolioPaused ||
+        moveIntent(merged) ||
+        merged.turnLeft ||
+        merged.turnRight ||
+        isLookDragActive())
+    ) {
+      arrival.current = null;
+      cameraTransition.current = 0.8;
+    }
+    if (arrival.current) cameraTransition.current = 0;
+    else if (Math.abs(persp.fov - targetFov) > 0.05) {
       persp.fov =
         jump || reducedMotion
           ? targetFov
@@ -531,6 +567,16 @@ export function Player({
       look.current.z = MathUtils.damp(look.current.z, anchor.lookZ, lookLambda, delta);
     }
     camera.lookAt(look.current.x, look.current.y, look.current.z);
+    if (arrival.current) {
+      const from = arrival.current;
+      from.at += delta;
+      const t = MathUtils.smootherstep(from.at, ARRIVAL_REST, ARRIVAL_REST + ARRIVAL_TRAVEL);
+      camera.position.lerpVectors(from.eye, camera.position, t);
+      camera.quaternion.slerpQuaternions(from.facing, camera.quaternion, t);
+      persp.fov = MathUtils.lerp(from.fov, targetFov, t);
+      persp.updateProjectionMatrix();
+      if (t === 1) arrival.current = null;
+    }
     if (portfolioPaused) return;
     promptRefresh.current += delta;
     if (promptRefresh.current > 0.12 && !isLookDragActive()) {

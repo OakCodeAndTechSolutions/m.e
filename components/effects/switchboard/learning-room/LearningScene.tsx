@@ -16,6 +16,7 @@ import type { RoomLive } from './room-play';
 import { useGameInput } from './GameInputContext';
 import { CeilingLights } from './FinishedInterior';
 import { ScenePerformance } from './ScenePerformance';
+import { RoomGi, useDaylightReady } from './RoomGi';
 import { RoomLighting } from './RoomLighting';
 import { resolveRoomLighting } from './room-lighting';
 import {
@@ -53,7 +54,7 @@ function LearningSceneInner({
   onDprChange,
   portfolioStop,
   portfolioPaused,
-  timeOfDay = 'daylight',
+  timeOfDay = 'dusk',
   markerElements,
 }: Props) {
   const { liveById, mainOn } = useSwitchboard();
@@ -76,7 +77,9 @@ function LearningSceneInner({
     kitchenSwitch: play.lightSwitchOn,
     loungeDimmer: play.loungeDimmer,
   });
-  const { daylight } = light;
+  const daylightReady = useDaylightReady(light.daylight);
+  const daylight = light.daylight && daylightReady;
+  const circuits = { daylight, kitchenOn: light.kitchenOn, loungeLevel: light.loungeLevel };
   const live = useMemo<RoomLive>(
     () => ({ powerLive, hobLive, loungePowerLive }),
     [powerLive, hobLive, loungePowerLive]
@@ -164,11 +167,8 @@ function LearningSceneInner({
         guideKitchen={light.guideKitchen}
         guideLounge={light.guideLounge}
       />
-      <LearningRoom
-        furnish={furnish}
-        daylight={daylight}
-        lightLevel={((light.kitchenOn ? 1 : 0) + light.loungeLevel) / 2}
-      />
+      <RoomGi {...circuits} />
+      <LearningRoom furnish={furnish} light={circuits} />
       <group
         position={[BOARD_MOUNT.x, BOARD_MOUNT.y, BOARD_MOUNT.z]}
         rotation={[0, BOARD_MOUNT.rotY, 0]}

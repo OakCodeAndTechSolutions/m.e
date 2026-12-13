@@ -1,225 +1,92 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
-import { CanvasTexture, MeshStandardMaterial, SRGBColorSpace } from 'three';
-import { CIRCUITS, circuitNumber, type Vec3 } from './circuit-data';
-import { useRoomTarget } from './learning-room/use-room-target';
-import { useGameInput } from './learning-room/GameInputContext';
+import { useEffect, useLayoutEffect, useMemo } from 'react';
+import { Mesh, MeshStandardMaterial, type Material } from 'three';
+import { partName, useBoardModel } from './BoardModel';
+import { CIRCUITS, circuitDisplayName, type Vec3 } from './circuit-data';
 import { BOARD_METRES_PER_UNIT, MM } from './din';
-import type { SwitchboardMaterials } from './materials';
-import { useEarthStripeTexture } from './textures';
-import { CABLE_COLOR, CABLE_SIZE } from './wiring/board-cables';
-import { tieBandGeometry } from './wiring/cable-geometry';
-import { Cable } from './wiring/Cable';
-import { sampleRoute } from './wiring/cable-route';
-import { buildWirePaths } from './wiring/wire-paths';
+import { useGameInput } from './learning-room/GameInputContext';
+import { useRoomTarget } from './learning-room/use-room-target';
+import { BOARD_CABLE_ENTRIES, CABLE_SIZE } from './wiring/board-cables';
 
-const FACE: Vec3 = [0, 0, 1];
-
-function sample(points: Vec3[], radius: number) {
-  return sampleRoute(
-    points.map((at) => ({ at, face: FACE })),
-    {
-      radius,
-      step: 0.058,
-      wander: 0,
-    }
-  );
-}
-
-/** A small identification tag wrapped around each jacket immediately inside the entry. */
-function JacketTag({
-  at,
-  id,
-  width,
-  circuitId,
-}: {
-  at: Vec3;
-  id: string;
-  width: number;
-  circuitId: string;
-}) {
+/** The numbered tag on each sheath selects its circuit to trace. */
+function CableTag({ circuitId, at, width }: { circuitId: string; at: Vec3; width: number }) {
   const { setTraceCircuit, setTraceDetail } = useGameInput();
-  const name =
-    CIRCUITS.find((c) => c.id === circuitId)
-      ?.label.replace(/^PROTECTED /, '')
-      .toLowerCase() ?? 'incoming supply';
+  const circuit = CIRCUITS.find((c) => c.id === circuitId);
   const target = useRoomTarget({
-    prompt: 'Trace ' + name,
+    prompt:
+      'Trace ' + (circuit ? circuitDisplayName(circuit.label).toLowerCase() : 'incoming supply'),
     activate: () => {
       setTraceDetail(false);
       setTraceCircuit(circuitId);
     },
   });
-  const map = useMemo(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 96;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('2D context unavailable');
-    ctx.fillStyle = '#f3eee0';
-    ctx.fillRect(0, 0, 256, 96);
-    ctx.fillStyle = '#30332e';
-    ctx.fillRect(0, 0, 256, 9);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '700 43px "Segoe UI", sans-serif';
-    ctx.fillText(id, 128, 56, 235);
-    const t = new CanvasTexture(canvas);
-    t.colorSpace = SRGBColorSpace;
-    return t;
-  }, [id]);
-  useEffect(() => () => map.dispose(), [map]);
-
   return (
-    <group position={at}>
-      <mesh raycast={() => null}>
-        <planeGeometry args={[width, 4.4 * MM]} />
-        <meshStandardMaterial map={map} roughness={0.72} />
-      </mesh>
-      <mesh visible={false} {...target}>
-        <boxGeometry args={[width + 5 * MM, 17 * MM, 3 * MM]} />
-      </mesh>
-    </group>
+    <mesh visible={false} position={at} {...target}>
+      <boxGeometry args={[width + 5 * MM, 19 * MM, 3 * MM]} />
+    </mesh>
   );
 }
 
-export function Wiring({
-  materials,
-  traceCircuit,
-}: {
-  materials: SwitchboardMaterials;
-  traceCircuit: string;
-}) {
-  const earthMap = useEarthStripeTexture();
-  const earth = useMemo(() => {
-    const mat = materials.wireEarth.clone();
-    mat.color.set('#ffffff');
-    mat.map = earthMap;
-    return mat;
-  }, [materials.wireEarth, earthMap]);
-  useEffect(() => () => earth.dispose(), [earth]);
+type Run = { mesh: Mesh; circuit: string; sheath: boolean; finish: Material };
 
-  const insulation = useMemo(() => {
-    const active = materials.wireActive;
-    const neutral = materials.wireNeutral;
-    const physical = { active, neutral, earth };
-    const selected = {
-      active: active.clone(),
-      neutral: neutral.clone(),
-      earth: earth.clone(),
-    };
-    for (const mat of Object.values(selected)) {
-      mat.emissive.set('#d88328');
-      mat.emissiveIntensity = 0.17;
+function showTrace(runs: Run[], traced: Map<Material, MeshStandardMaterial>, selected: string) {
+  for (const { mesh, circuit, finish } of runs) {
+    mesh.material = (circuit === selected && traced.get(finish)) || finish;
+  }
+}
+
+/**
+ * The carrier, links, comb and every dressed conductor. Blender names each run
+ * `wire:<circuit>:<core>`, so tracing a circuit only exchanges its finishes.
+ */
+export function Wiring({ traceCircuit }: { traceCircuit: string }) {
+  const source = useBoardModel('board-chassis');
+  const { model, runs } = useMemo(() => {
+    const model = source.clone(true);
+    const runs: Run[] = [];
+    for (const node of model.children) {
+      const [type, circuit, core] = partName(node).split(':');
+      if (type !== 'wire' || !circuit || core === 'tag') continue;
+      node.traverse((part) => {
+        if (part instanceof Mesh && !Array.isArray(part.material)) {
+          runs.push({ mesh: part, circuit, sheath: core === 'sheath', finish: part.material });
+        }
+      });
     }
-    return { physical, selected };
-  }, [materials.wireActive, materials.wireNeutral, earth]);
-  useEffect(
-    () => () => Object.values(insulation.selected).forEach((mat) => mat.dispose()),
-    [insulation]
-  );
+    return { model, runs };
+  }, [source]);
 
-  const sheath = useMemo(() => {
-    const plastic = (color: string) => new MeshStandardMaterial({ color, roughness: 0.48 });
-    const trace = plastic('#ffc05b');
-    trace.emissive.set('#f28b23');
-    trace.emissiveIntensity = 0.65;
-    return {
-      light: plastic(CABLE_COLOR.light),
-      power: plastic(CABLE_COLOR.power),
-      cooking: plastic(CABLE_COLOR.cooking),
-      submain: plastic(CABLE_COLOR.submain),
-      trace,
-    };
-  }, []);
-  useEffect(() => () => Object.values(sheath).forEach((mat) => mat.dispose()), [sheath]);
+  const traced = useMemo(() => {
+    const finishes = new Map<Material, MeshStandardMaterial>();
+    for (const { finish, sheath } of runs) {
+      if (finishes.has(finish) || !(finish instanceof MeshStandardMaterial)) continue;
+      const lit = finish.clone();
+      if (sheath) lit.color.set('#ffc05b');
+      lit.emissive.set(sheath ? '#f28b23' : '#d88328');
+      lit.emissiveIntensity = sheath ? 0.65 : 0.17;
+      finishes.set(finish, lit);
+    }
+    return finishes;
+  }, [runs]);
+  useEffect(() => () => traced.forEach((material) => material.dispose()), [traced]);
 
-  const { looms, links, ties } = useMemo(() => {
-    const paths = buildWirePaths();
-    const sampleCore = (core: (typeof paths.links)[number]) => ({
-      ...core,
-      samples: sample(core.points, core.diameter * 3),
-    });
-    const looms = [paths.source, ...paths.circuits].map(({ circuitId, kind, jacket, cores }) => {
-      const { w, t } = CABLE_SIZE[kind];
-      const width = w / BOARD_METRES_PER_UNIT;
-      const thickness = t / BOARD_METRES_PER_UNIT;
-      const [x, y, z] = jacket[0]!;
-      const tag = CIRCUITS.find((c) => c.id === circuitId);
-      return {
-        circuitId,
-        kind,
-        width,
-        thickness,
-        tag: tag ? circuitNumber(tag).padStart(2, '0') : 'SUB',
-        tagAt: [x, y - 0.052, z + thickness / 2 + 0.005] as Vec3,
-        samples: sample(jacket, width * 2.5),
-        cores: cores.map(sampleCore),
-      };
-    });
-    const loadCores = paths.circuits.flatMap(({ cores }) => cores.slice(0, 2));
-    const ties = [-1, 1].map((side) => {
-      const trunk = loadCores.filter((core) => Math.sign(core.points[2][0]) === side);
-      const left = Math.min(...trunk.map((c) => c.points[2][0] - c.diameter / 2));
-      const right = Math.max(...trunk.map((c) => c.points[2][0] + c.diameter / 2));
-      const thickness = Math.max(...trunk.map((c) => c.diameter));
-      const x = (left + right) / 2;
-      const y = side < 0 ? 0.53 : 0.62;
-      const z = trunk[0].points[2][2];
-      const band = tieBandGeometry(
-        (right - left) * BOARD_METRES_PER_UNIT,
-        thickness * BOARD_METRES_PER_UNIT,
-        0.0025,
-        0.0007
-      );
-      band
-        .rotateX(Math.PI / 2)
-        .scale(1 / BOARD_METRES_PER_UNIT, 1 / BOARD_METRES_PER_UNIT, 1 / BOARD_METRES_PER_UNIT);
-      band.translate(x, y, z);
-      return { side, band };
-    });
-    return { looms, links: paths.links.map(sampleCore), ties };
-  }, []);
+  useLayoutEffect(() => showTrace(runs, traced, traceCircuit), [runs, traced, traceCircuit]);
 
-  useEffect(() => () => ties.forEach(({ band }) => band.dispose()), [ties]);
   return (
     <group>
-      {ties.map(({ side, band }) => (
-        <mesh key={side} geometry={band} material={materials.plasticDark} receiveShadow />
-      ))}
-      {looms.map(({ circuitId, kind, cores, samples, width, thickness, tag, tagAt }) => {
-        const highlighted = circuitId === traceCircuit;
+      <primitive object={model} scale={1 / BOARD_METRES_PER_UNIT} dispose={null} />
+      {BOARD_CABLE_ENTRIES.map(({ circuitId, point: [x, y, z], kind }) => {
+        const { w, t } = CABLE_SIZE[kind];
         return (
-          <group key={circuitId}>
-            <Cable
-              samples={samples}
-              width={width}
-              thickness={thickness}
-              material={highlighted ? sheath.trace : sheath[kind]}
-            />
-            <JacketTag circuitId={circuitId} id={tag} at={tagAt} width={width + 0.6 * MM} />
-            {cores.map((core) => (
-              <Cable
-                key={core.kind}
-                samples={core.samples}
-                width={core.diameter}
-                thickness={core.diameter}
-                material={insulation[highlighted ? 'selected' : 'physical'][core.kind]}
-              />
-            ))}
-          </group>
+          <CableTag
+            key={circuitId}
+            circuitId={circuitId}
+            width={w / BOARD_METRES_PER_UNIT}
+            at={[x, y - 8 * MM, z + t / BOARD_METRES_PER_UNIT / 2]}
+          />
         );
       })}
-      {links.map((core) => (
-        <Cable
-          key={core.kind}
-          samples={core.samples}
-          width={core.diameter}
-          thickness={core.diameter}
-          material={insulation.physical[core.kind]}
-        />
-      ))}
     </group>
   );
 }

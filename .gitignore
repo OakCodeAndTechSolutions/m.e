@@ -41,3 +41,7 @@ pnpm-lock.yaml
 /test-results/
 .claude/launch.json
 /.cache/
+
+# python
+__pycache__/
+*.pyc

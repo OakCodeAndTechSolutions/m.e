@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import styles from './selected-work.module.css';
+import styles from './film.module.css';
 
+/** One project beside the object that carries it in the house. */
 export function ProjectStage({
   labelledBy,
   children,
@@ -16,35 +17,30 @@ export function ProjectStage({
   useEffect(() => {
     const section = chapter.current;
     const surface = stage.current;
-    if (!section || !surface) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const copy = surface?.querySelector<HTMLElement>('[data-film-copy]');
+    if (!section || !surface || !copy) return;
+    const motion = window.matchMedia(
+      '(prefers-reduced-motion: no-preference) and (forced-colors: none)'
+    );
     const header = document.querySelector('body header');
-    const caption = surface.querySelector<HTMLElement>('[data-project-caption]');
-    const supportsScroll = CSS.supports('animation-timeline: view()');
 
     function fit() {
-      if (!section || !surface) return;
-      const top = (header?.getBoundingClientRect().height ?? 64) + 12;
-      const viewport = section
-        .closest('[data-house-journey]')
-        ?.querySelector<HTMLElement>('[data-house-mode]');
-      const available = (viewport?.clientHeight || window.innerHeight) - top - 16;
-      section.style.setProperty('--stage-top', `${top}px`);
-      section.style.setProperty('--stage-space', `${available}px`);
-      const scene = caption?.parentElement;
-      const gap = scene ? parseFloat(getComputedStyle(scene).rowGap) || 0 : 0;
-      const art = available - (caption?.offsetHeight ?? 250) - gap;
-      const fits = art >= Math.max(180, Math.min(220, available * 0.34));
-      section.style.setProperty('--stage-art', `${Math.max(0, art)}px`);
-      // Pin only a complete, readable scene. Enlarged text and short screens use normal flow.
-      const pin = String(supportsScroll && motion.matches && fits);
-      if (section.dataset.pin !== pin) section.dataset.pin = pin;
+      const previous = section!.dataset.pin;
+      let pin = 'false';
+      if (motion.matches) {
+        // Always judge the held layout: the scrolling one is wider and would flip the answer.
+        section!.dataset.pin = 'true';
+        const top = copy!.firstElementChild!.getBoundingClientRect().top;
+        const bottom = copy!.lastElementChild!.getBoundingClientRect().bottom;
+        const clear = surface!.clientHeight - (header?.getBoundingClientRect().height ?? 64) - 20;
+        // Hold only a complete, readable chapter. Enlarged text and very short screens scroll.
+        pin = String(bottom - top <= clear);
+      }
+      if (previous !== pin || section!.dataset.pin !== pin) section!.dataset.pin = pin;
     }
 
     const observer = new ResizeObserver(fit);
-    observer.observe(surface);
-    if (caption) observer.observe(caption);
-    if (header) observer.observe(header);
+    observer.observe(copy);
     window.addEventListener('resize', fit);
     motion.addEventListener('change', fit);
     fit();
@@ -59,26 +55,10 @@ export function ProjectStage({
     <article
       ref={chapter}
       aria-labelledby={labelledBy}
-      className={styles.chapter}
-      onPointerMove={(event) => {
-        if (event.pointerType !== 'mouse') return;
-        const rect = event.currentTarget.getBoundingClientRect();
-        const frame = event.currentTarget.firstElementChild?.getBoundingClientRect() ?? rect;
-        event.currentTarget.style.setProperty(
-          '--look-x',
-          `${Math.max(-0.5, Math.min(0.5, (event.clientX - rect.left) / rect.width - 0.5)) * 7}deg`
-        );
-        event.currentTarget.style.setProperty(
-          '--look-y',
-          `${Math.max(-0.5, Math.min(0.5, (event.clientY - frame.top) / frame.height - 0.5)) * -5}deg`
-        );
-      }}
-      onPointerLeave={(event) => {
-        event.currentTarget.style.setProperty('--look-x', '0deg');
-        event.currentTarget.style.setProperty('--look-y', '0deg');
-      }}
+      data-film-chapter="project"
+      className={`${styles.chapter} ${styles.project}`}
     >
-      <div ref={stage} className={styles.stage}>
+      <div ref={stage} className={styles.stage} data-film-stage>
         {children}
       </div>
     </article>

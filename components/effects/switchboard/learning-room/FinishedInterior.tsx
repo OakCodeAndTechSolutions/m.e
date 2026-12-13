@@ -1,25 +1,23 @@
 'use client';
 
-import { useSwitchboard } from '../SwitchboardContext';
-
 import { useTexture } from '@react-three/drei';
 import { Suspense, useLayoutEffect, useMemo } from 'react';
-import { useCoarsePointer } from '@/lib/hooks';
 import {
   BackSide,
+  LinearSRGBColorSpace,
   Mesh,
   MeshBasicMaterial,
-  Object3D,
   SphereGeometry,
   SRGBColorSpace,
   Vector3,
   type Texture,
 } from 'three';
 import { reflectGlass } from './room-reflections';
-import { useSurfaceOcclusion, type RoomSurface } from './surface-occlusion';
+import type { RoomSurface } from './room-gi';
 import { DiningSet } from './DiningSet';
 import { FRAME } from './exposed-wall';
 import { HouseModel } from './HouseModel';
+import { gardenLight, type Switched } from './room-lighting';
 import { POLYHAVEN } from './room-assets';
 import { DINING, GUM, ISLAND, ROOM } from './room-layout';
 import { useRepeatingPbr } from './room-textures';
@@ -29,27 +27,22 @@ type V3 = [number, number, number];
 export function PaintedPlaster({
   size,
   color,
-  bounce = 0,
   ceiling = false,
   surface,
 }: {
   size: [number, number];
   color: string;
-  bounce?: number;
   ceiling?: boolean;
   surface?: RoomSurface;
 }) {
-  const visibility = useSurfaceOcclusion(surface ?? 'kitchen');
   const maps = useRepeatingPbr(POLYHAVEN.whitePlaster, size);
   return (
     <meshStandardMaterial
       {...maps}
-      {...(surface ? visibility : {})}
+      userData={{ roomSurface: surface }}
       color={color}
       roughness={ceiling ? 1 : 0.92}
       normalScale={ceiling ? [0.045, 0.045] : [0.09, 0.09]}
-      emissive={color}
-      emissiveIntensity={bounce}
     />
   );
 }
@@ -72,7 +65,7 @@ function Plaster({ at, size }: { at: V3; size: V3 }) {
  * Lined walls. The kitchen and lounge linings run on into the corners behind the open
  * board wall's end studs, as they would on site.
  */
-export function FinishedInterior({ daylight, furnish }: { daylight: boolean; furnish: boolean }) {
+export function FinishedInterior({ light, furnish }: { light: Switched; furnish: boolean }) {
   const { width: w, depth: d, height: h } = ROOM;
   const lined = w - FRAME.back;
   return (
@@ -119,7 +112,7 @@ export function FinishedInterior({ daylight, furnish }: { daylight: boolean; fur
       </group>
       {furnish && (
         <Suspense fallback={null}>
-          <GardenBackdrop daylight={daylight} />
+          <GardenBackdrop light={light} />
           <HouseModel asset="room-mouldings" at={[0, 0, 0]} />
         </Suspense>
       )}
@@ -141,7 +134,7 @@ function configureGardenMap(texture: Texture) {
   texture.colorSpace = SRGBColorSpace;
 }
 
-function GardenBackdrop({ daylight }: { daylight: boolean }) {
+function GardenBackdrop({ light }: { light: Switched }) {
   const map = useTexture(
     '/models/learning-room/optimized/house/garden-sphere.webp',
     configureGardenMap
@@ -185,10 +178,10 @@ function GardenBackdrop({ daylight }: { daylight: boolean }) {
     dome.raycast = () => {};
     return dome;
   }, [map]);
+  const [r, g, b] = gardenLight(light);
   useLayoutEffect(() => {
-    // The source is exposed for the garden; a camera metered for the room sees brighter glazing.
-    garden.material.color.set(daylight ? '#ffffff' : '#56647f').multiplyScalar(daylight ? 1.85 : 1);
-  }, [daylight, garden]);
+    garden.material.color.setRGB(r, g, b, LinearSRGBColorSpace);
+  }, [r, g, b, garden]);
   useLayoutEffect(
     () => () => {
       garden.geometry.dispose();
@@ -199,55 +192,13 @@ function GardenBackdrop({ daylight }: { daylight: boolean }) {
   return <primitive object={garden} position={[ROOM.width + 1.4, 1.39, 3.4]} rotation-y={-0.25} />;
 }
 
-function FixturePool({
-  x,
-  y,
-  z,
-  level,
-  angle,
-  intensity,
-  shadow = false,
-}: {
-  x: number;
-  y: number;
-  z: number;
-  level: number;
-  angle: number;
-  intensity: number;
-  shadow?: boolean;
-}) {
-  const target = useMemo(() => new Object3D(), []);
-  const { coarse } = useCoarsePointer();
-  return (
-    <>
-      <primitive object={target} position={[x, 0, z]} />
-      <spotLight
-        position={[x, y, z]}
-        target={target}
-        angle={angle}
-        penumbra={0.85}
-        decay={2}
-        distance={7}
-        intensity={level * intensity}
-        color="#ffe2bd"
-        castShadow={shadow}
-        shadow-mapSize={coarse ? [512, 512] : [1024, 1024]}
-        shadow-camera-near={0.08}
-        shadow-camera-far={7}
-        shadow-bias={-0.00015}
-        shadow-normalBias={0.006}
-      />
-    </>
-  );
-}
-
 const PENDANTS = [
   { x: ISLAND.x - 0.44, z: ISLAND.z, scale: 1 },
   { x: ISLAND.x + 0.44, z: ISLAND.z, scale: 1 },
   { x: DINING.x, z: DINING.z, scale: 1.18 },
 ];
 
-/** Recessed downlights share the same switched circuits as the wall fittings. */
+/** The visible fittings. Their light in the room is baked per circuit (see room-gi.ts). */
 export function CeilingLights({
   kitchenOn,
   loungeLevel,
@@ -255,7 +206,6 @@ export function CeilingLights({
   kitchenOn: boolean;
   loungeLevel: number;
 }) {
-  const { coverOpen } = useSwitchboard();
   return (
     <group>
       <Suspense fallback={null}>
@@ -265,7 +215,7 @@ export function CeilingLights({
             asset="pendant"
             at={[x, ROOM.height, z]}
             scale={scale}
-            emissive={kitchenOn ? 0.38 : 0}
+            emissive={kitchenOn ? 3.4 : 0}
           />
         ))}
       </Suspense>
@@ -289,39 +239,10 @@ export function CeilingLights({
             <meshStandardMaterial
               color="#ebeae4"
               emissive="#ffeaca"
-              emissiveIntensity={level * 2.5}
+              emissiveIntensity={level * 9}
             />
           </mesh>
         </group>
-      ))}
-      {/* Aim beams from the actual lenses. The board inspection light takes over the lounge shadow slot while the door is open. */}
-      {[
-        { z: 1.5, level: kitchenOn ? 1 : 0 },
-        { z: 5.5, level: loungeLevel },
-      ].flatMap(({ z, level }) =>
-        [2, 4.4].map((x, index) => (
-          <FixturePool
-            key={`${x}-${z}`}
-            x={x}
-            y={ROOM.height - 0.03}
-            z={z}
-            level={level}
-            angle={0.71}
-            intensity={11}
-            shadow={index === 0 && (z === 1.5 || !coverOpen)}
-          />
-        ))
-      )}
-      {PENDANTS.map(({ x, z, scale }) => (
-        <FixturePool
-          key={`${x}-${z}`}
-          x={x}
-          y={ROOM.height - 0.867 * scale}
-          z={z}
-          level={kitchenOn ? 1 : 0}
-          angle={0.64}
-          intensity={4.2}
-        />
       ))}
     </group>
   );

@@ -235,6 +235,46 @@
     text-shadow: 0 0 36px hsl(var(--glow-primary) / 0.4);
   }
 
+  /* Over the homepage film the header keeps only a short shade behind its links. */
+  .film-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: calc(100% + 2.5rem);
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      hsl(24 12% 5% / 0.74),
+      hsl(24 12% 5% / 0.56) 50%,
+      transparent
+    );
+  }
+  .film-header nav a,
+  .film-header nav button {
+    color: hsl(36 30% 96%);
+  }
+  .film-header nav a[href='/contact'] {
+    border-color: hsl(var(--primary) / 0.85);
+    background: hsl(24 12% 5% / 0.45);
+  }
+
+  /* With no film behind them, the evening palette gives way to the visitor's own colours. */
+  @media (forced-colors: active) {
+    :is(header.dark, [data-house-journey]),
+    :is(header.dark, [data-house-journey]) * {
+      color: CanvasText !important;
+      background-color: Canvas !important;
+    }
+    .film-header::before {
+      display: none;
+    }
+    :is(header.dark, [data-house-journey]) a,
+    :is(header.dark, [data-house-journey]) a * {
+      color: LinkText !important;
+    }
+  }
+
   .surface-card {
     @apply rounded-xl border border-border bg-card/95 text-card-foreground backdrop-blur-sm shadow-sm;
   }

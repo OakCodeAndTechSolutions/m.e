@@ -21,7 +21,7 @@ export const ROOM_OBJECTIVES: readonly RoomObjective[] = [
   },
   {
     id: 'dimmer',
-    label: 'Turn up the lounge dimmer',
+    label: 'Turn the lounge dimmer',
     where: 'Next to the board, or on the lounge wall',
     fact: 'LED lamps need a matched dimmer, or they flicker and buzz.',
   },
@@ -63,7 +63,7 @@ export type ObjectiveSignals = {
 export function objectivesShown(signals: ObjectiveSignals): ObjectiveId[] {
   const shown: ObjectiveId[] = [];
   if (signals.play.lightSwitchOn !== INITIAL_ROOM_PLAY.lightSwitchOn) shown.push('lights');
-  if (signals.play.loungeDimmer > 0) shown.push('dimmer');
+  if (signals.play.loungeDimmer !== INITIAL_ROOM_PLAY.loungeDimmer) shown.push('dimmer');
   if (!signals.play.isolatorOn) shown.push('isolator');
   if (signals.coverOpen) shown.push('board');
   if (signals.tripReason === 'test') shown.push('rcdTest');

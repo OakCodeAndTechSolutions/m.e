@@ -7,7 +7,7 @@ export type FrameBudget = {
   warmup: number;
 };
 export const MINIMUM_DPR = 0.5;
-export const DPR_LEVELS = [1.25, 1, 0.85, 0.7, MINIMUM_DPR] as const;
+export const DPR_LEVELS = [1.5, 1.25, 1, 0.85, 0.7, MINIMUM_DPR] as const;
 const LAST_NORMAL_LEVEL = DPR_LEVELS.length - 2;
 
 export function createFrameBudget(initialDpr: number = DPR_LEVELS[0]): FrameBudget {

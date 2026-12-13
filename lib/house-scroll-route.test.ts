@@ -1,102 +1,129 @@
 import { describe, expect, it } from 'vitest';
 import {
+  HOUSE_FRAME_COUNT,
   HOUSE_ROUTE_FPS,
-  houseFrameTime,
-  houseProgressAtScroll,
+  atClosedBoardPose,
+  houseFilmPosition,
+  houseFilmSource,
+  houseFrameAt,
+  houseFrameSeconds,
+  houseProgressThroughHolds,
   houseScrollStops,
-  sampleHouseRoute,
+  houseStillSource,
+  houseStopFrames,
+  sampleHouseFrame,
+  type HouseFraming,
 } from './house-scroll-route';
 
-describe('the house scroll route', () => {
-  it('seeks to the centre of a captured frame, including at both ends', () => {
-    const duration = 325 / HOUSE_ROUTE_FPS;
-    for (const [progress, frame] of [
-      [-1, 0],
-      [0.5, 162],
-      [2, 324],
-    ]) {
-      expect(houseFrameTime(progress, duration) * HOUSE_ROUTE_FPS).toBe(frame + 0.5);
-    }
-    expect(houseFrameTime(0.5, Number.NaN)).toBe(0);
-    const held = houseFrameTime(3 / 9, duration);
-    expect(houseFrameTime(3.5 / 9, duration)).toBe(held);
-    expect(houseFrameTime(4 / 9, duration)).toBe(held);
-    expect(houseFrameTime(4.2 / 9, duration)).toBeGreaterThan(held);
-  });
-  it('maps uneven page sections to their matching camera stops in either direction', () => {
-    const anchors = [0, 800, 1250, 2800, 4100, 6000];
-    for (let i = 0; i < anchors.length; i++) {
-      expect(houseProgressAtScroll(anchors[i], anchors)).toBeCloseTo(i / 5);
-    }
-    expect(houseProgressAtScroll(4775, anchors)).toBeGreaterThan(
-      houseProgressAtScroll(2900, anchors)
-    );
-    expect(houseProgressAtScroll(1025, anchors)).toBeCloseTo(0.3);
-    expect(houseProgressAtScroll(-100, anchors)).toBe(0);
-    expect(houseProgressAtScroll(9000, anchors)).toBe(1);
-  });
+const framings: HouseFraming[] = ['portrait', 'square', 'landscape'];
+const segments = houseScrollStops.length - 1;
 
-  it('arrives at the real camera positions and looks toward each exhibit', () => {
-    houseScrollStops.forEach((stop, i) => {
-      const pose = sampleHouseRoute(i / (houseScrollStops.length - 1));
-      pose.position.forEach((value, axis) => expect(value).toBeCloseTo(stop.position[axis]));
-      const actual = pose.target.map((value, axis) => value - pose.position[axis]);
-      const expected = stop.target.map((value, axis) => value - stop.position[axis]);
-      const length = Math.hypot(...expected);
-      actual.forEach((value, axis) => expect(value).toBeCloseTo(expected[axis] / length));
+describe('the house film route', () => {
+  it('shows each chapter’s rendered stop exactly when the page reaches it', () => {
+    houseScrollStops.forEach((_, index) => {
+      expect(houseFrameAt(index / segments)).toBe(houseStopFrames[index]);
+      expect(houseFilmPosition(houseStopFrames[index])).toBe(index);
     });
+    expect(houseStopFrames.at(-1)).toBe(HOUSE_FRAME_COUNT - 1);
+    expect(houseFrameAt(-1)).toBe(0);
+    expect(houseFrameAt(2)).toBe(HOUSE_FRAME_COUNT - 1);
   });
 
-  it('reveals the full board, moves in on the breakers and holds the inspection view', () => {
-    const intervals = houseScrollStops.length - 1;
-    const closed = sampleHouseRoute(1 / intervals);
-    for (const offset of [-2, 2]) {
-      const besideClosed = sampleHouseRoute((1 + offset / 36) / intervals);
-      expect(besideClosed.position).toEqual(closed.position);
-      expect(besideClosed.fov).toBe(closed.fov);
-      expect(besideClosed.boardOpen).toBe(0);
+  it('seeks to the centre of a rendered frame, including at both ends', () => {
+    const duration = HOUSE_FRAME_COUNT / HOUSE_ROUTE_FPS;
+    for (const frame of [0, 124, HOUSE_FRAME_COUNT - 1]) {
+      expect(houseFrameSeconds(frame, duration) * HOUSE_ROUTE_FPS).toBeCloseTo(frame + 0.5);
     }
-    const opening = sampleHouseRoute(1.5 / intervals);
-    const open = sampleHouseRoute(2 / intervals);
-    expect(closed.boardOpen).toBe(0);
-    expect(opening.boardOpen).toBeGreaterThan(0);
-    expect(opening.boardOpen).toBeLessThan(1);
-    expect(open.boardOpen).toBe(1);
-    for (const framing of ['landscape', 'square', 'portrait'] as const) {
-      const detail = sampleHouseRoute(3 / intervals, framing);
-      expect(detail.boardOpen).toBe(1);
-      expect(detail.position[0]).toBeLessThan(open.position[0]);
-      expect(detail.fov).toBeLessThan(sampleHouseRoute(2 / intervals, framing).fov);
-      expect(sampleHouseRoute(3.7 / intervals, framing)).toEqual(detail);
+    // A gliding camera lies between frames and still selects one whole picture.
+    expect(houseFrameSeconds(41.4, duration) * HOUSE_ROUTE_FPS).toBeCloseTo(41.5);
+    expect(houseFrameSeconds(9000, duration)).toBe(duration);
+  });
+
+  it('keeps one picture while the board is closed, from either direction', () => {
+    const held = houseFrameAt(1 / segments);
+    for (const position of [0.9, 0.97, 1, 1.05, 1.08]) {
+      expect(atClosedBoardPose(position / segments)).toBe(true);
+      expect(houseFrameAt(position / segments)).toBe(held);
     }
-    const detail = sampleHouseRoute(3 / intervals);
-    const arrival = sampleHouseRoute(3 / intervals - 0.0001);
-    const departure = sampleHouseRoute(4 / intervals + 0.0001);
-    for (const pose of [arrival, departure]) {
-      expect(
-        Math.hypot(...pose.position.map((value, axis) => value - detail.position[axis]))
-      ).toBeLessThan(0.00001);
+    expect(atClosedBoardPose(0.85 / segments)).toBe(false);
+    expect(houseFrameAt(1.2 / segments)).toBeGreaterThan(held);
+  });
+
+  it('rests while a chapter is read and travels between chapters', () => {
+    const holds = [
+      { arrive: 0, depart: 0 },
+      { arrive: 800, depart: 800 },
+      { arrive: 2000, depart: 2600 },
+      { arrive: 3400, depart: 4000 },
+    ];
+    expect(houseProgressThroughHolds(-20, holds)).toBe(0);
+    expect(houseProgressThroughHolds(400, holds)).toBeCloseTo(0.5 / 3);
+    expect(houseProgressThroughHolds(800, holds)).toBeCloseTo(1 / 3);
+    for (const scroll of [2000, 2300, 2600])
+      expect(houseProgressThroughHolds(scroll, holds)).toBeCloseTo(2 / 3);
+    expect(houseProgressThroughHolds(3000, holds)).toBeCloseTo(2.5 / 3);
+    expect(houseProgressThroughHolds(9000, holds)).toBe(1);
+    let previous = 0;
+    for (let scroll = 0; scroll <= 4200; scroll += 25) {
+      const progress = houseProgressThroughHolds(scroll, holds);
+      expect(progress).toBeGreaterThanOrEqual(previous);
+      previous = progress;
     }
   });
 
-  it('turns between exhibits without looking abruptly down at crossing focal points', () => {
-    let previous = sampleHouseRoute(0);
-    for (let i = 1; i <= 180; i++) {
-      const pose = sampleHouseRoute(i / 180);
-      expect(pose.position.every(Number.isFinite)).toBe(true);
-      const direction = pose.target.map((value, axis) => value - pose.position[axis]);
-      expect(Math.hypot(...direction)).toBeCloseTo(1);
-      expect(Math.abs(direction[1])).toBeLessThan(0.8);
-      expect(
-        Math.hypot(...pose.position.map((value, axis) => value - previous.position[axis]))
-      ).toBeLessThan(0.3);
-      const previousDirection = previous.target.map(
-        (value, axis) => value - previous.position[axis]
-      );
-      expect(
-        direction.reduce((dot, value, axis) => dot + value * previousDirection[axis], 0)
-      ).toBeGreaterThan(0.97);
-      previous = pose;
+  it('arrives at every stop on the camera set for that framing', () => {
+    for (const framing of framings) {
+      houseScrollStops.forEach((stop, index) => {
+        const view = stop.view[framing];
+        const pose = sampleHouseFrame(houseStopFrames[index], framing);
+        pose.position.forEach((value, axis) => expect(value).toBeCloseTo(view.position[axis]));
+        const direction = view.target.map((value, axis) => value - view.position[axis]);
+        const length = Math.hypot(...direction);
+        pose.target.forEach((value, axis) =>
+          expect(value - pose.position[axis]).toBeCloseTo(direction[axis] / length)
+        );
+        expect(pose.fov).toBeCloseTo(view.fov);
+      });
     }
+  });
+
+  it('opens the board before the camera moves in on it', () => {
+    const at = (id: string) =>
+      houseStopFrames[houseScrollStops.findIndex((stop) => stop.id === id)];
+    expect(sampleHouseFrame(at('closed-board')).board).toEqual({ door: 0, cover: 0 });
+    const opening = sampleHouseFrame((at('closed-board') + at('open-board')) / 2).board;
+    expect(opening.door).toBeGreaterThan(0);
+    expect(opening.door).toBeLessThan(1);
+    expect(sampleHouseFrame(at('open-board')).board).toEqual({ door: 1, cover: 1 });
+    for (const framing of framings) {
+      const whole = sampleHouseFrame(at('open-board'), framing);
+      const detail = sampleHouseFrame(at('main-switch'), framing);
+      expect(detail.position[0]).toBeLessThan(whole.position[0]);
+      expect(detail.board).toEqual({ door: 1, cover: 1 });
+    }
+  });
+
+  it('never jumps or whips between neighbouring frames', () => {
+    for (const framing of framings) {
+      let previous = sampleHouseFrame(0, framing);
+      for (let frame = 1; frame < HOUSE_FRAME_COUNT; frame++) {
+        const pose = sampleHouseFrame(frame, framing);
+        const direction = pose.target.map((value, axis) => value - pose.position[axis]);
+        expect(Math.hypot(...direction)).toBeCloseTo(1);
+        expect(
+          Math.hypot(...pose.position.map((value, axis) => value - previous.position[axis]))
+        ).toBeLessThan(0.25);
+        const before = previous.target.map((value, axis) => value - previous.position[axis]);
+        expect(
+          direction.reduce((dot, value, axis) => dot + value * before[axis], 0)
+        ).toBeGreaterThan(0.99);
+        previous = pose;
+      }
+    }
+  });
+
+  it('names the film and the matching still for each framing', () => {
+    expect(houseFilmSource('portrait')).toMatch(/^\/videos\/house-film-portrait\.mp4\?v=\d+$/);
+    expect(houseStillSource('square', 'dining')).toBe('/images/house-film/square-dining.webp');
   });
 });

@@ -1,8 +1,6 @@
 'use client';
 
 import { RoundedBox } from '@react-three/drei';
-import { useMemo } from 'react';
-import { Object3D } from 'three';
 
 type Props = {
   position: [number, number, number];
@@ -14,7 +12,6 @@ const bronze = { color: '#53483f', metalness: 0.77, roughness: 0.39 };
 
 /** Existing dimmed outlets carry the two gallery lights, centred over their prints. */
 export function WallLight({ position, rotationY, level }: Props) {
-  const aim = useMemo(() => new Object3D(), []);
   return (
     <group position={position} rotation-y={rotationY}>
       <RoundedBox args={[0.104, 0.052, 0.022]} radius={0.0016} smoothness={2} position-z={0.011}>
@@ -38,21 +35,11 @@ export function WallLight({ position, rotationY, level }: Props) {
           <meshStandardMaterial
             color="#eee3c9"
             emissive="#ffdeb2"
-            emissiveIntensity={level * 2.3}
+            emissiveIntensity={level * 9}
             roughness={0.47}
           />
         </mesh>
       </group>
-      <primitive object={aim} position={[0, -0.63, 0.035]} />
-      <spotLight
-        position={[0, 0.002, 0.177]}
-        target={aim}
-        angle={0.54}
-        penumbra={0.82}
-        intensity={level * 2.5}
-        distance={2.5}
-        color="#ffe1bd"
-      />
     </group>
   );
 }

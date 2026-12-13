@@ -16,7 +16,7 @@ There is exactly one service: the Next.js app.
 - Validation commands are `npm run lint`, `npm run type-check`, and `npm run test`. Keep all three passing before release.
 - All `process.env.NEXT_PUBLIC_*` variables (EmailJS, reCAPTCHA, PostHog, Google Analytics/GSC) are optional and only gate third-party integrations. The app builds and runs fully without them.
 - Because of the above, the multi-step contact form at `/contact` walks through its steps and client-side validation without any secrets, but the final submit intentionally fails with "reCAPTCHA site key is not configured." unless `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` and the `NEXT_PUBLIC_EMAILJS_*` vars are provided. This failure is expected in the cloud environment.
-- The switchboard uses real millimetre dimensions from `components/effects/switchboard/din-profile.json`. The enclosure, escutcheon and wiring are procedural. To regenerate the Blender furniture, board door and breaker meshes, run `blender --background --python scripts/blender/build_learning_house.py`.
+- The switchboard uses real millimetre dimensions from `components/effects/switchboard/din-profile.json`. The board is one Blender model in `scripts/blender/switchboard/`, exported with `scripts/blender/build_switchboard.py`. To regenerate the furniture, run `blender --background --python scripts/blender/build_learning_house.py`. The homepage film is path-traced from the same room; see `scripts/house-film/README.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
