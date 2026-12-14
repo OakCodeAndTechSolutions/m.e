@@ -12,6 +12,8 @@ import {
   generatePostMetadata,
 } from '@/lib/blog/posts-data';
 import { BASE_URL } from '@/lib/site';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbSchema } from '@/lib/seo/structured-data';
 
 export async function generateStaticParams() {
   return getAllPostSlugs().map((slug) => ({ slug }));
@@ -49,16 +51,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     { name: 'Blog', url: `${BASE_URL}/blog` },
     { name: post.title, url: `${BASE_URL}/blog/${post.slug}` },
   ];
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: breadcrumbItems.map(({ name, url }, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name,
-      item: url,
-    })),
-  };
 
   const articleSchema = {
     '@context': 'https://schema.org',
@@ -67,7 +59,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     description: post.excerpt,
     datePublished: post.date,
     dateModified: post.date,
-    author: { '@type': 'Person', name: post.author },
+    author: { '@id': `${BASE_URL}/#person` },
     publisher: {
       '@id': `${BASE_URL}/#organization`,
     },
@@ -79,10 +71,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([articleSchema, breadcrumbSchema]) }}
-      />
+      <JsonLd data={articleSchema} />
+      <JsonLd data={breadcrumbSchema(breadcrumbItems)} />
       <article className="container max-w-3xl pb-10 pt-4 sm:pb-16 sm:pt-8">
         <Link
           href="/blog"

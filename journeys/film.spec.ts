@@ -16,6 +16,7 @@ test('the idle hero and non-scrolling input leave the video unloaded', async ({ 
         else window.setTimeout(resolve, 700);
       })
   );
+  await page.evaluate(() => window.scrollTo({ top: 1, behavior: 'instant' }));
   await page.keyboard.press('Shift');
   await page.locator('h1').dispatchEvent('pointerdown');
   await page.evaluate(
@@ -26,6 +27,19 @@ test('the idle hero and non-scrolling input leave the video unloaded', async ({ 
   );
   await expect(video).not.toHaveAttribute('src');
   await page.evaluate(() => window.scrollTo({ top: 40, behavior: 'instant' }));
+  await expect(video).toHaveAttribute('src', /house-film-/);
+});
+
+test('jumping to Work leaves the film unloaded until scrolling continues', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'View selected work', exact: true }).click();
+  await expect(page.locator('[data-film-still][data-show="true"] img')).toHaveAttribute(
+    'src',
+    /lit-house/
+  );
+  const video = page.locator('video');
+  await expect(video).not.toHaveAttribute('src');
+  await page.evaluate(() => window.scrollBy({ top: 120, behavior: 'instant' }));
   await expect(video).toHaveAttribute('src', /house-film-/);
 });
 

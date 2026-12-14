@@ -27,7 +27,7 @@ export function ProjectStage({
     function fit() {
       const previous = section!.dataset.pin;
       let pin = 'false';
-      if (motion.matches) {
+      if (motion.matches && !section!.closest('[data-film-flow], [data-film-failed]')) {
         // Always judge the held layout: the scrolling one is wider and would flip the answer.
         section!.dataset.pin = 'true';
         const top = copy!.firstElementChild!.getBoundingClientRect().top;

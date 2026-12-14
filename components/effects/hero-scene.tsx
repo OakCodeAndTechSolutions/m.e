@@ -1,8 +1,9 @@
 'use client';
 
-import { Component, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
+import { RoomBoundary } from './room-boundary';
 import { RoomPoster } from './room-poster';
 import type { PortfolioStopId } from '@/lib/portfolio-tour';
 import type { RoomPortfolioControls } from './house/portfolio/room-portfolio';
@@ -25,48 +26,40 @@ const HeroSceneCanvas = dynamic(() => import('./hero-scene-canvas'), {
   loading: LoadingRoom,
 });
 
-class SceneErrorBoundary extends Component<
-  {
-    children: ReactNode;
-    stop?: PortfolioStopId;
-    onBrowseWork?: (opener: HTMLElement) => void;
-  },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    if (!this.state.failed) return this.props.children;
-    return (
-      <div className="absolute inset-0">
-        <RoomPoster stop={this.props.stop} />
-        <div className="absolute inset-0 grid place-content-center overflow-auto bg-black/65 p-6 text-center text-white">
-          <p role="status" className="text-base font-semibold">
-            The 3D room couldn’t load.
-          </p>
-          {this.props.onBrowseWork && (
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              className="mx-auto mt-3 min-h-11 rounded-lg bg-amber-200 px-4 py-2 text-sm font-semibold text-stone-950 outline-offset-4 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-              onClick={(event) => this.props.onBrowseWork?.(event.currentTarget)}
-            >
-              View selected work
-            </button>
-          )}
+function SceneFailure({
+  stop,
+  onBrowseWork,
+}: {
+  stop?: PortfolioStopId;
+  onBrowseWork?: (opener: HTMLElement) => void;
+}) {
+  return (
+    <div className="absolute inset-0">
+      <RoomPoster stop={stop} />
+      <div className="absolute inset-0 grid place-content-center overflow-auto bg-black/65 p-6 text-center text-white">
+        <p role="status" className="text-base font-semibold">
+          The 3D room couldn’t load.
+        </p>
+        {onBrowseWork && (
           <button
             type="button"
-            className="mx-auto mt-3 min-h-11 rounded-md px-4 underline underline-offset-4"
-            onClick={() => window.location.reload()}
+            aria-haspopup="dialog"
+            className="mx-auto mt-3 min-h-11 rounded-lg bg-amber-200 px-4 py-2 text-sm font-semibold text-stone-950 outline-offset-4 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            onClick={(event) => onBrowseWork?.(event.currentTarget)}
           >
-            Reload page
+            View selected work
           </button>
-        </div>
+        )}
+        <button
+          type="button"
+          className="mx-auto mt-3 min-h-11 rounded-md px-4 underline underline-offset-4"
+          onClick={() => window.location.reload()}
+        >
+          Reload page
+        </button>
       </div>
-    );
-  }
+    </div>
+  );
 }
 
 interface HeroSceneProps extends RoomPortfolioControls {
@@ -85,6 +78,7 @@ export function HeroScene({
   portfolioPaused,
   timeOfDay,
   movementButtons,
+  tourControls,
   onPortfolioStop,
 }: HeroSceneProps) {
   const [pageVisible, setPageVisible] = useState(true);
@@ -108,7 +102,9 @@ export function HeroScene({
         stop={portfolioStop?.id}
         className="duration-300 animate-in fade-in motion-reduce:animate-none"
       />
-      <SceneErrorBoundary stop={portfolioStop?.id} onBrowseWork={onBrowseWork}>
+      <RoomBoundary
+        fallback={<SceneFailure stop={portfolioStop?.id} onBrowseWork={onBrowseWork} />}
+      >
         <Suspense fallback={<LoadingRoom />}>
           <HeroSceneCanvas
             active={pageVisible && controlsEnabled}
@@ -118,10 +114,11 @@ export function HeroScene({
             portfolioPaused={portfolioPaused}
             timeOfDay={timeOfDay}
             movementButtons={movementButtons}
+            tourControls={tourControls}
             onPortfolioStop={onPortfolioStop}
           />
         </Suspense>
-      </SceneErrorBoundary>
+      </RoomBoundary>
     </div>
   );
 }

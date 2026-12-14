@@ -126,8 +126,8 @@
 
 /* The picture sinks into the plain section and surfaces again after it. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) and (scripting: enabled) {
-  .interval::before,
-  .interval::after {
+  [data-house-journey]:not([data-film-flow], [data-film-failed]) .interval::before,
+  [data-house-journey]:not([data-film-flow], [data-film-failed]) .interval::after {
     content: '';
     position: absolute;
     inset-inline: 0;

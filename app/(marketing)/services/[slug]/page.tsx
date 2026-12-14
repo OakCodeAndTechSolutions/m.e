@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
 import { ServicePageLayout } from '@/components/layout/service-page-layout';
 import {
@@ -41,10 +42,11 @@ export default async function ServicePage({
     notFound();
   }
 
+  const serviceName = serviceData.title.split('|')[0].trim();
   const breadcrumbItems = [
     { name: 'Home', url: BASE_URL },
     { name: 'Services', url: `${BASE_URL}/services` },
-    { name: serviceData.title, url: `${BASE_URL}/services/${slug}` },
+    { name: serviceName, url: `${BASE_URL}/services/${slug}` },
   ];
 
   const allSlugs = getAllServiceSlugs().filter((s) => s !== slug);
@@ -68,13 +70,11 @@ export default async function ServicePage({
   const serviceSchema = {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: serviceData.title.split('|')[0].trim(),
+    name: serviceName,
     description: serviceData.description,
     url: `${BASE_URL}/services/${slug}`,
     provider: { '@id': `${BASE_URL}/#organization` },
-    areaServed: serviceData.location
-      ? { '@type': 'City', name: serviceData.location, addressCountry: 'AU' }
-      : { '@type': 'City', name: 'Melbourne', addressCountry: 'AU' },
+    areaServed: { '@type': 'Place', name: serviceData.location ?? 'Melbourne' },
   };
 
   const faqSchema =
@@ -96,16 +96,8 @@ export default async function ServicePage({
   return (
     <>
       <Breadcrumbs items={breadcrumbItems} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
-      />
-      {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-        />
-      )}
+      <JsonLd data={serviceSchema} />
+      {faqSchema && <JsonLd data={faqSchema} />}
       <ServicePageLayout
         serviceData={serviceData}
         relatedServices={relatedServices}

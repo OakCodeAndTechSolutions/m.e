@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { PortfolioStopId } from '@/lib/portfolio-tour';
 import type { RoomTimeOfDay } from '../lighting/room-lighting';
 import {
@@ -26,6 +27,7 @@ export type RoomPortfolioControls = {
   portfolioPaused?: boolean;
   timeOfDay?: RoomTimeOfDay;
   movementButtons?: boolean;
+  tourControls?: ReactNode;
 };
 
 export const APP_TABLET: Point = [DINING.x - 0.34, 0.745, DINING.z];

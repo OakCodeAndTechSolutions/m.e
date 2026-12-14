@@ -39,7 +39,7 @@ export function generatePostMetadata(slug: string): Metadata | null {
   const publishedTime = new Date(post.date).toISOString();
 
   return generateSeoMetadata({
-    title: `${post.title} | Blog | OakCodeAndTechSolutions`,
+    title: `${post.title} | Ricky Oakley`,
     description: post.excerpt,
     type: 'article',
     publishedTime,
@@ -51,7 +51,7 @@ export function generatePostMetadata(slug: string): Metadata | null {
 
 export function generateBlogListMetadata(): Metadata {
   return generateSeoMetadata({
-    title: 'Blog | Web Development & Electrical Services | OakCodeAndTechSolutions',
+    title: 'Electrical and Web Development Notes | Ricky Oakley',
     description:
       'Project stories and practical notes from a Melbourne electrician and developer, covering websites, software and electrical services.',
     type: 'website',

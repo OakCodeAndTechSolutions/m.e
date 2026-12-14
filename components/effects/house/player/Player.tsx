@@ -385,7 +385,6 @@ export function Player({
     if (
       !enabled ||
       coverOpen ||
-      portfolioPaused ||
       traceCircuit !== plugView.current?.circuit ||
       walking ||
       dragging.current

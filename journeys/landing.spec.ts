@@ -195,8 +195,12 @@ test('the board and enquiry remain available when the film fails', async ({ page
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/#switchboard-view');
-  await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-failed', 'true');
   const board = page.locator('#switchboard-view');
+  // A direct chapter link shows the still. Move into the sequence to exercise decoder failure.
+  await board.evaluate((node) =>
+    window.scrollTo({ top: node.getBoundingClientRect().top + scrollY + 120, behavior: 'instant' })
+  );
+  await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-failed', 'true');
   await expect(board.getByRole('img')).toBeVisible();
   expect(
     await board.getByRole('img').evaluate((node) => node.getBoundingClientRect().height)

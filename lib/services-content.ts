@@ -1,8 +1,14 @@
 import type { ServicePageData } from './services';
 
+const homeWiringDemo = {
+  slug: 'interactive-house',
+  title: 'See how the switchboard powers the kitchen',
+};
+
 export const servicePagesContent = {
   'electrician-melbourne': {
     slug: 'electrician-melbourne',
+    exampleProject: homeWiringDemo,
     title: 'A-Grade Electrician Melbourne | Residential, Commercial & Industrial',
     description:
       'Electrical installations, repairs and maintenance for Melbourne homes, businesses and industrial sites. A-Grade electrician. Request a written quote.',
@@ -11,11 +17,11 @@ export const servicePagesContent = {
     content: {
       heading: 'Electrical Services in Melbourne',
       intro:
-        'I’m Ricky, a Victorian A-Grade electrician and registered electrical contractor. I install, repair and maintain electrical systems for homes, businesses and industrial sites across Melbourne.',
-      overviewHeading: 'Planning electrical work',
+        'I’m Ricky Oakley, an A-Grade electrician and registered electrical contractor. I trace faults, upgrade switchboards and install lighting and power in Melbourne homes, shops and industrial sites.',
+      overviewHeading: 'Getting an electrical quote',
       paragraphs: [
-        'Whether you need extra power points at home, lighting for a shop fit-out or power for workshop equipment, I start by understanding the job and checking what the existing installation can support.',
-        'Tell me your suburb, the type of property and what you need done. I’ll confirm availability and whether a site visit is needed, then provide a written quote before work starts.',
+        'For a new cooktop, tell me the model and what it’s replacing. For a shop fit-out, a floor plan or a list of equipment helps me work out where you’ll need power and lighting.',
+        'I’ll check what the existing installation can support and let you know if I need to visit. You’ll get a written quote covering the work, cost and timing before I start.',
       ],
       commonJobs: [
         'Switchboard upgrades and safety switches',
@@ -37,7 +43,7 @@ export const servicePagesContent = {
         {
           question: 'Can you quote without visiting?',
           answer:
-            'Some straightforward jobs can be assessed from a description and photos. Fault finding, larger installations and work with unclear access may need a site visit. I’ll let you know what is needed after your enquiry.',
+            'For some jobs a description is enough to get started. If photos would help, I’ll arrange how to share them after you enquire. Fault finding, larger installations and jobs with limited access may need a visit.',
         },
         {
           question: 'Can I book an urgent job?',
@@ -49,7 +55,8 @@ export const servicePagesContent = {
       proofItems: [
         {
           title: 'My electrical work',
-          detail: 'My trade experience on residential, commercial and industrial sites across Melbourne.',
+          detail:
+            'See the kinds of jobs I handle, from lighting at home to three-phase power for workshop equipment.',
           href: '/projects/filter/electrical',
         },
         {
@@ -65,11 +72,12 @@ export const servicePagesContent = {
           href: '/services/electrician-melbourne-cbd',
         },
       ],
-      cta: 'Tell me what needs fixing or installing, your suburb and your preferred timing. I’ll reply with the next steps for a quote.',
+      cta: 'Include your suburb, property type and preferred timing. If something has stopped working, tell me what you noticed and which rooms or appliances are affected.',
     },
   },
   'electrician-melbourne-cbd': {
     slug: 'electrician-melbourne-cbd',
+    exampleProject: homeWiringDemo,
     title: 'Electrician Melbourne CBD | A-Grade Apartments & Offices',
     description:
       'Electrical repairs, switchboard upgrades, lighting and power for Melbourne CBD apartments, offices and shops, with building access planned before the visit.',
@@ -142,6 +150,7 @@ export const servicePagesContent = {
   },
   'wordpress-developer-melbourne': {
     slug: 'wordpress-developer-melbourne',
+    exampleProject: { slug: 'perri-electrics' },
     title: 'WordPress Developer Melbourne | Custom Themes & WooCommerce',
     description:
       'WordPress websites, redesigns and WooCommerce stores for Melbourne businesses. Easy content editing, mobile layouts and support after launch.',
@@ -150,10 +159,10 @@ export const servicePagesContent = {
     content: {
       heading: 'WordPress Development in Melbourne',
       intro:
-        'I build WordPress websites that make your services easy to understand and your content easy to update. From a small business site to an online shop, the design starts with what your customers need to do.',
+        'I build WordPress sites and WooCommerce shops for Melbourne businesses that want to edit their own pages, publish news or manage products.',
       overviewHeading: 'Editing your site after handover',
       paragraphs: [
-        'A charity needs to update meal service times. An electrician needs to change the services and suburbs on the site. I built WordPress sites for Reaching Out in the Inner West and Perri Electrics with those different editing jobs in mind.',
+        'At Perri Electrics, the owner can change service descriptions and replace photos in Elementor. For Reaching Out in the Inner West, the priority was keeping meal times and donation information easy to find.',
         'We agree on which pages you’ll update yourself. At handover I show you how to edit their content, manage account access and check your backups. Ongoing maintenance can be arranged separately.',
       ],
       commonJobs: [
@@ -197,11 +206,12 @@ export const servicePagesContent = {
           href: '/blog/perri-electrics-website-tradie-developer',
         },
       ],
-      cta: 'Share your current website, or describe the site you want to build. Include the pages and features you need and whether you’ll be updating the content yourself.',
+      cta: 'Share your website address if you have one. Tell me which pages or products you want to manage and whether customers need to pay online.',
     },
   },
   'web-developer-melbourne': {
     slug: 'web-developer-melbourne',
+    exampleProject: { slug: 'interactive-house', title: 'How I built a 3D house in Next.js' },
     title: 'Web Developer Melbourne | Custom Next.js & React Sites',
     description:
       'Custom websites for Melbourne businesses, built with React and Next.js. Responsive design, clear navigation, hosting setup and a practical handover.',
@@ -214,11 +224,11 @@ export const servicePagesContent = {
     content: {
       heading: 'Custom Web Development in Melbourne',
       intro:
-        'I build and rebuild business websites in React and Next.js, including landing pages, enquiry forms and interfaces that connect to other tools.',
-      overviewHeading: 'Planning the route to an enquiry',
+        'I build custom websites in React and Next.js. That can be a service website with a tailored quote form or an interactive product demo like the 3D house on this site.',
+      overviewHeading: 'A website for a local business',
       paragraphs: [
-        'Someone landing on a service page usually has a question about a particular job. We work out which details belong on that page, what the enquiry form should ask and who will receive the message.',
-        'You review working pages on a phone and a computer before launch. We agree on hosting, the analytics you want and who will maintain the site after handover.',
+        'Say you run a trade business. A customer finds your lighting page on their phone, checks that you work in their suburb and taps “Request a quote”. Lighting is already selected on the form.',
+        'For a site like that, we’d plan a homepage, service pages, examples of your work and an enquiry form. You can review the working site on your phone and computer before launch.',
       ],
       commonJobs: [
         'Business and marketing websites',
@@ -232,7 +242,12 @@ export const servicePagesContent = {
         {
           question: 'Do I need a custom website or WordPress?',
           answer:
-            'Who will update the site? I used WordPress for Perri Electrics so the owner could edit service descriptions and photos. If visitors need a tailored interface that connects to another tool, I can scope that in React and Next.js.',
+            'WordPress works well if your team regularly updates pages, photos or products. I’d consider a custom build for a product configurator, a quote calculator or a form that connects to your job management software.',
+        },
+        {
+          question: 'What goes into a website quote?',
+          answer:
+            'We agree on the pages, who supplies the words and photos, where enquiries go and which tools the site needs to connect to. I’ll confirm the cost and timing, and explain any ongoing hosting or maintenance fees.',
         },
         {
           question: 'Can you build booking tools or customer accounts?',
@@ -248,9 +263,9 @@ export const servicePagesContent = {
       proofHeading: 'Explore my web work',
       proofItems: [
         {
-          title: 'Perri Electrics website',
+          title: 'Perri Electrics · WordPress',
           detail:
-            'See the two routes through Perri’s WordPress homepage, from browsing appliance installations to asking the electrician for a quote.',
+            'See how a Melbourne electrician’s customers can check installation services on a phone and ask for a quote.',
           href: '/projects/perri-electrics',
         },
         {
@@ -260,11 +275,12 @@ export const servicePagesContent = {
           href: '/projects/filter/web',
         },
       ],
-      cta: 'Tell me who the website is for, what visitors should be able to do and whether you have an existing site. I’ll help define the scope and next steps.',
+      cta: 'Tell me what a customer should be able to do on your site. Include your current web address, any tools you use and your preferred launch date.',
     },
   },
   'app-development-melbourne': {
     slug: 'app-development-melbourne',
+    exampleProject: { slug: 'electrician-management-app' },
     title: 'App Development Melbourne | Web Apps & Trade Tools',
     description:
       'Custom web apps for Melbourne businesses: quoting tools, customer portals, dashboards and integrations. Plan, build and improve the tools your team uses.',
@@ -337,6 +353,7 @@ export const servicePagesContent = {
   },
   'iot-solutions-melbourne': {
     slug: 'iot-solutions-melbourne',
+    exampleProject: { slug: 'zegamame-pokedex' },
     title: 'IoT Melbourne | Sensors, Raspberry Pi & Connected Hardware',
     description:
       'Connected hardware, sensors and Raspberry Pi projects in Melbourne. Prototype devices, collect readings and build dashboards for monitoring and control.',

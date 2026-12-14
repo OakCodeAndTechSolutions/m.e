@@ -80,6 +80,26 @@ export default function PricingPage() {
                 {section.description}
               </p>
             </header>
+            {section.examples && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {section.examples.map((example) => (
+                  <div
+                    key={example.service}
+                    className="flex flex-col items-start rounded-2xl border border-border bg-surface-1 p-4 sm:p-5"
+                  >
+                    <h3 className="font-display text-lg font-semibold">{example.title}</h3>
+                    <p className="mb-4 mt-1 flex-1 text-sm leading-relaxed text-muted-foreground">
+                      {example.description}
+                    </p>
+                    <Button asChild variant="outline" className="w-full justify-between sm:w-auto">
+                      <Link href={contactHref(example.service)}>
+                        {example.ctaLabel} <ArrowUpRight aria-hidden />
+                      </Link>
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
               {section.tiers.map((tier) => (
                 <PricingTierCard key={tier.id} tier={tier} services={section.services} />
@@ -98,23 +118,6 @@ export default function PricingPage() {
                     {section.callout.ctaLabel} <ArrowUpRight aria-hidden />
                   </Link>
                 </Button>
-              </div>
-            )}
-            {section.infoCards && (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {section.infoCards.map((card) => (
-                  <div
-                    key={card.title}
-                    className="rounded-2xl border border-border bg-surface-1 p-4 sm:p-5"
-                  >
-                    <h3 className="font-display text-lg font-semibold">{card.title}</h3>
-                    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
-                      {card.items.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
               </div>
             )}
           </div>

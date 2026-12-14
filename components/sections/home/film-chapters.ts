@@ -24,6 +24,15 @@ function setVisibility(chapter: Chapter, opacity: number) {
   chapter.element.toggleAttribute('data-film-faded', opacity < 0.5);
 }
 
+/** Allow room for the heading, inspection cue and service links. Measure the
+ * viewport in rem so switching to normal flow cannot change our reference. */
+export function openingFits(journey: HTMLElement) {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const fits = Math.min(window.innerWidth, window.innerHeight) >= 20 * rem;
+  journey.toggleAttribute('data-film-flow', !fits);
+  return fits;
+}
+
 /** Read layout only on resize. The frame loop then writes styles from cached ranges. */
 export function measureFilmChapters(journey: HTMLElement, surface: HTMLElement) {
   let boardRange = { start: 0, end: 0 };

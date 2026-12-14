@@ -388,6 +388,7 @@ test('a failed native decoder retries once at the current scroll position', asyn
   await page.getByRole('link', { name: 'View selected work', exact: true }).click();
   const layer = page.locator('[data-house-mode]');
   const video = layer.locator('video');
+  await page.evaluate(() => window.scrollBy({ top: 120, behavior: 'instant' }));
   await expect(layer).toHaveAttribute('data-house-mode', 'scrub');
   async function reportDecodeError() {
     await video.evaluate((node) => {
@@ -417,6 +418,27 @@ test('system appearance and forced colours retain readable navigation', async ({
   await expect(page.getByRole('heading', { name: 'Selected work', exact: true })).toBeInViewport();
   await checkLayout(page);
   await checkAccessibility(page);
+});
+
+test('enlarged text keeps both services and 3D accessible with motion enabled', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height, percent] of [
+    [390, 844, 200],
+    [320, 568, 150],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.addStyleTag({ content: `html{font-size:${percent}% !important}` });
+    await expect(page.locator('[data-house-journey]')).toHaveAttribute('data-film-flow');
+    await checkLayout(page);
+    const links = page.locator('#immersive-hero a');
+    await expect(links).toHaveCount(3);
+    for (const link of await links.all()) await link.click({ trial: true });
+    await expect(page.locator('video')).not.toHaveAttribute('src');
+  }
 });
 
 test('enlarged text keeps navigation, project copy and enquiry controls within reach', async ({

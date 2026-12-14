@@ -441,9 +441,31 @@ html:has(.journey) {
   }
 }
 
+/* Give large type its own space when the opening cannot fit above the fold. */
+.journey[data-film-flow] {
+  overflow-wrap: anywhere;
+  .headline {
+    font-size: min(2.6rem, 14vw);
+  }
+  .chapterTitle {
+    font-size: min(2.25rem, 11vw);
+  }
+  .opening .actions,
+  .captions {
+    grid-template-columns: 1fr;
+  }
+  .boardCue {
+    max-width: calc(100% - 2 * var(--gutter));
+    white-space: normal;
+  }
+  .boardCue svg {
+    flex-shrink: 0;
+  }
+}
+
 /* ------------------------------------------------------------------ the film */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) and (scripting: enabled) {
-  .journey:not([data-film-failed]) .film {
+  .journey:not([data-film-failed], [data-film-flow]) .film {
     position: absolute;
     inset: 0;
     display: block;
@@ -548,7 +570,7 @@ html:has(.journey) {
     );
   }
 
-  .journey:not([data-film-failed]) {
+  .journey:not([data-film-failed], [data-film-flow]) {
     .still {
       display: none;
     }
@@ -738,14 +760,14 @@ html:has(.journey) {
 
   /* Leave the top right of the portrait frame clear for the table setting. */
   @media (max-aspect-ratio: 3/4) {
-    .journey:not([data-film-failed]) .visitLink {
+    .journey:not([data-film-failed], [data-film-flow]) .visitLink {
       left: var(--gutter);
       right: auto;
     }
   }
   /* Short phones give the picture back some height. */
   @media (max-aspect-ratio: 3/4) and (max-height: 43rem) {
-    .journey:not([data-film-failed]) {
+    .journey:not([data-film-failed], [data-film-flow]) {
       .lead,
       .summary,
       .caption p {
@@ -771,7 +793,7 @@ html:has(.journey) {
     }
   }
   @media (min-aspect-ratio: 3/4) {
-    .journey:not([data-film-failed]) {
+    .journey:not([data-film-failed], [data-film-flow]) {
       .copy,
       .boardCopy {
         padding-block-end: max(clamp(1.5rem, 5svh, 3.5rem), env(safe-area-inset-bottom));
@@ -783,7 +805,7 @@ html:has(.journey) {
     }
   }
   @media (aspect-ratio > 7/5) {
-    .journey:not([data-film-failed]) {
+    .journey:not([data-film-failed], [data-film-flow]) {
       .copy {
         inset: 0 auto 0 0;
         display: flex;
@@ -835,7 +857,7 @@ html:has(.journey) {
   }
   /* Phones on their side */
   @media (aspect-ratio > 7/5) and (max-height: 30rem) {
-    .journey:not([data-film-failed]) {
+    .journey:not([data-film-failed], [data-film-flow]) {
       --gutter: max(1.25rem, env(safe-area-inset-left));
       .copy {
         width: min(54vw, calc(var(--gutter) + 27rem));

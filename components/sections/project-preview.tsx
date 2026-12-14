@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import { featuredProjects } from '@/lib/portfolio-projects';
 
-export function ProjectPreview({ slug }: { slug: string }) {
+export function ProjectPreview({ slug, title }: { slug: string; title?: string }) {
   const project = featuredProjects.find((entry) => entry.slug === slug);
   if (!project) return null;
   const { image } = project;
@@ -27,7 +27,7 @@ export function ProjectPreview({ slug }: { slug: string }) {
         <div>
           <p className="text-sm text-muted-foreground">{project.category}</p>
           <p className="font-semibold tracking-tight underline-offset-4 group-hover:underline">
-            {project.title}
+            {title ?? project.title}
           </p>
         </div>
         <ArrowRight aria-hidden size={20} className="shrink-0 text-primary" />

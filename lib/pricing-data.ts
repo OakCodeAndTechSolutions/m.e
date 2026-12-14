@@ -22,7 +22,7 @@ export interface PricingPackageSection {
   callout?: PricingOffer & {
     ctaLabel: string;
   };
-  infoCards?: Array<{ title: string; items: string[] }>;
+  examples?: Array<{ title: string; description: string; service: ProjectType; ctaLabel: string }>;
 }
 
 export interface ElectricalRate {
@@ -49,7 +49,7 @@ export const packageSections: PricingPackageSection[] = [
     services: ['website'],
     title: 'WordPress Packages',
     description:
-      'Packages for a single-page website, a growing business or a larger site with more features.',
+      'Choose a WordPress package by page count, online shop features and how much support you need after launch.',
     tiers: [
       {
         id: 'wordpress-single-page',
@@ -107,7 +107,23 @@ export const packageSections: PricingPackageSection[] = [
     services: ['custom_app', 'website'],
     title: 'Custom Development Rates',
     description:
-      'Hourly rates for fixes, new features and application development. The rate depends on the complexity and responsibilities of the project.',
+      'For a new website or app, tell me what your customers or team need to do. I’ll confirm the scope, cost and timing in your quote. The hourly rates below depend on the complexity of the work.',
+    examples: [
+      {
+        title: 'Small business website example',
+        description:
+          'A homepage, service pages and a gallery of recent jobs. A quote form sends the customer’s suburb and job details to your inbox.',
+        service: 'website',
+        ctaLabel: 'Request a website quote',
+      },
+      {
+        title: 'Custom web app example',
+        description:
+          'A job tracker for a trade business. Office staff can prepare a quote and assign the job. The team on site can update its status by phone.',
+        service: 'custom_app',
+        ctaLabel: 'Request an app quote',
+      },
+    ],
     tiers: [
       {
         id: 'development-small',
@@ -151,21 +167,6 @@ export const packageSections: PricingPackageSection[] = [
           'Technical team leadership',
           'Ongoing project coordination',
         ],
-      },
-    ],
-    infoCards: [
-      {
-        title: 'Project Examples',
-        items: [
-          'E-commerce platforms',
-          'Business management systems',
-          'Web apps for desktop and mobile',
-          'IoT and embedded systems',
-        ],
-      },
-      {
-        title: 'Technologies',
-        items: ['React/Next.js', 'Vue.js/Django', 'Node.js/Python', 'Database design'],
       },
     ],
   },

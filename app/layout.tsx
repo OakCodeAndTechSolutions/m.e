@@ -4,6 +4,7 @@ import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
 import { generateSeoMetadata } from '@/components/seo/Seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { PostHogProvider } from '@/components/providers/PostHogProvider';
 import { rootStructuredData } from '@/lib/seo/structured-data';
 
@@ -51,12 +52,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
 
-        {rootStructuredData.map((data, index) => (
-          <script
-            key={index}
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-          />
+        {rootStructuredData.map((data) => (
+          <JsonLd key={data['@id']} data={data} />
         ))}
 
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />

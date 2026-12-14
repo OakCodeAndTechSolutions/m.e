@@ -1,10 +1,11 @@
-import { Metadata } from 'next';
-import { BASE_URL, DEFAULT_OG_IMAGE } from '@/lib/site';
+import type { Metadata } from 'next';
+import type { FeaturedProject } from '@/lib/portfolio-projects';
+import { BASE_URL, DEFAULT_OG_IMAGE, SITE_AUTHOR, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
 interface SeoProps {
   title?: string;
   description?: string;
-  image?: string;
+  previewProject?: FeaturedProject;
   type?: 'website' | 'article' | 'profile';
   publishedTime?: string;
   modifiedTime?: string;
@@ -13,17 +14,28 @@ interface SeoProps {
 }
 
 export const generateSeoMetadata = ({
-    title = 'OakCodeAndTechSolutions | A-Grade Electrician & Web Developer Melbourne',
-    description =
-      'A-Grade licensed electrician and full-stack developer in Melbourne. Residential, commercial, and industrial electrical work, plus websites, apps, cybersecurity, and marketing.',
-  image = DEFAULT_OG_IMAGE,
+  title = 'Melbourne A-Grade Electrician & Web Developer | Ricky Oakley',
+  description = SITE_DESCRIPTION,
+  previewProject,
   type = 'website',
   publishedTime,
   modifiedTime,
-  author = 'Ricky',
-  canonical,
+  author = SITE_AUTHOR,
+  canonical = BASE_URL,
 }: SeoProps = {}): Metadata => {
-  const canonicalUrl = canonical || BASE_URL;
+  const images = [
+    {
+      url: previewProject
+        ? `${BASE_URL}/images/share/${previewProject.slug}.jpg`
+        : DEFAULT_OG_IMAGE,
+      width: 1200,
+      height: 630,
+      type: 'image/jpeg',
+      alt:
+        previewProject?.image.alt ??
+        '“Electrician. Developer.” beside Ricky Oakley’s 3D model of a switchboard in a timber wall',
+    },
+  ];
 
   return {
     title,
@@ -32,27 +44,20 @@ export const generateSeoMetadata = ({
     openGraph: {
       title,
       description,
-      url: canonicalUrl,
-      siteName: 'OakCodeAndTechSolutions',
-      images: [
-        {
-          url: image,
-          width: 1200,
-          height: 630,
-          alt: title,
-        },
-      ],
+      url: canonical,
+      siteName: SITE_NAME,
+      images,
       type,
       publishedTime,
       modifiedTime,
-      authors: [author],
+      authors: [`${BASE_URL}/about`],
       locale: 'en_AU',
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [image],
+      images,
     },
     robots: {
       index: true,
@@ -62,13 +67,9 @@ export const generateSeoMetadata = ({
         follow: true,
       },
     },
-    alternates: {
-      canonical: canonicalUrl,
-    },
+    alternates: { canonical },
     authors: [{ name: author }],
     creator: author,
-    publisher: 'OakCodeAndTechSolutions',
-    category: 'Technology',
-    classification: 'Business',
+    publisher: SITE_NAME,
   };
 };

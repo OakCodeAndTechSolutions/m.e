@@ -9,7 +9,6 @@ import { CanvasPointerGate } from './scene/CanvasPointerGate';
 import { GameInputProvider } from './scene/GameInputContext';
 import { LearningHud } from './house/player/LearningHud';
 import { LearningScene } from './house/LearningScene';
-import { MobileControls } from './house/player/MobileControls';
 import { boardEntryModelPaths, diningModelPaths, preloadRoomModelPaths } from './scene/room-assets';
 import { DiningFurnishings } from './house/FinishedInterior';
 import { preloadKeptGltf } from './scene/useKeptGltf';
@@ -165,6 +164,7 @@ export default function HeroSceneCanvas({
   portfolioStop,
   onPortfolioStop,
   movementButtons = false,
+  tourControls,
   timeOfDay,
 }: HeroSceneCanvasProps) {
   const [boardEntry] = useState(() => portfolioStop?.id === 'wired-home');
@@ -285,8 +285,9 @@ export default function HeroSceneCanvas({
             onSelect={onPortfolioStop}
           />
         )}
-        {inputEnabled && revealed && <LearningHud />}
-        <MobileControls visible={inputEnabled && revealed} movementButtons={movementButtons} />
+        {inputEnabled && revealed && (
+          <LearningHud movementButtons={movementButtons}>{tourControls}</LearningHud>
+        )}
       </GameInputProvider>
     </SwitchboardProvider>
   );

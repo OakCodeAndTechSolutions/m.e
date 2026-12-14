@@ -29,12 +29,12 @@ export function HouseComparison({ finished }: { finished: FeaturedProject['image
     <section aria-labelledby="board-views" className="border-t pt-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 id="board-views" className="font-display text-2xl font-bold tracking-tight">
-          Inside the model
+          Compare the switchboard views
         </h2>
         <div
           role="group"
-          aria-label="Render view"
-          className="flex flex-wrap gap-1 rounded-xl border bg-surface-1 p-1"
+          aria-labelledby="board-views"
+          className="flex w-full flex-wrap gap-1 rounded-xl border bg-surface-1 p-1 sm:w-auto"
         >
           {views.map(({ label }, index) => (
             <button
@@ -42,7 +42,7 @@ export function HouseComparison({ finished }: { finished: FeaturedProject['image
               type="button"
               aria-pressed={index === selected}
               onClick={() => setSelected(index)}
-              className="min-h-11 rounded-lg px-3 text-sm font-semibold hover:underline aria-pressed:bg-foreground aria-pressed:text-background"
+              className="min-h-11 flex-auto rounded-lg px-3 text-sm font-semibold hover:underline aria-pressed:bg-foreground aria-pressed:text-background"
             >
               {label}
             </button>

@@ -1,14 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-for (const [service, slug, type, label, proof] of [
-  [
-    'Electrical services',
-    'electrician-melbourne',
-    'electrical',
-    'Electrical work',
-    'interactive-house',
-  ],
-  ['Web development', 'web-developer-melbourne', 'website', 'Website', 'perri-electrics'],
+const housePath = '/projects/interactive-house';
+
+for (const [service, slug, type, label] of [
+  ['Electrical services', 'electrician-melbourne', 'electrical', 'Electrical work'],
+  ['Web development', 'web-developer-melbourne', 'website', 'Website'],
 ]) {
   test(`${service} leads to relevant work and a preselected quote in two clicks`, async ({
     page,
@@ -20,7 +16,7 @@ for (const [service, slug, type, label, proof] of [
       .locator('main section')
       .filter({ has: page.locator('h1') })
       .first();
-    await expect(hero.locator(`a[href="/projects/${proof}"]`)).toBeVisible();
+    await expect(hero.locator(`a[href="${housePath}"]`)).toBeVisible();
     await expect(hero.getByRole('link', { name: 'View pricing' })).toHaveAttribute(
       'href',
       /^\/pricing/
@@ -31,6 +27,44 @@ for (const [service, slug, type, label, proof] of [
   });
 }
 
+for (const [entry, action, type, label] of [
+  ['/projects/filter/electrical', 'Request an electrical quote', 'electrical', 'Electrical work'],
+  ['/services/web-developer-melbourne', 'Discuss a website', 'website', 'Website'],
+]) {
+  test(`the house links ${entry} to a relevant enquiry`, async ({ page }) => {
+    await page.goto(entry);
+    await page.locator(`main a[href="${housePath}"]`).click();
+    await expect(page).toHaveURL(housePath);
+    await page.getByRole('link', { name: 'Get a quote', exact: true }).click();
+    const options = page.locator('#project-enquiries');
+    await expect(options.getByRole('link')).toHaveCount(2);
+    const quote = options.getByRole('link', { name: action });
+    await expect(quote).toBeInViewport();
+    await quote.click();
+    await expect(page).toHaveURL(`/contact?service=${type}`);
+    await expect(page.locator('form').getByText(label, { exact: true })).toBeVisible();
+  });
+}
+
+test('WordPress features a client site and custom development keeps the website quote open', async ({
+  page,
+}) => {
+  await page.goto('/services/wordpress-developer-melbourne');
+  const hero = page
+    .locator('main section')
+    .filter({ has: page.locator('h1') })
+    .first();
+  await expect(hero.locator('a[href="/projects/perri-electrics"]')).toBeVisible();
+
+  await page.goto('/services/web-developer-melbourne');
+  await expect(page.locator('#examples a[href="/projects/perri-electrics"]')).toBeVisible();
+  await hero.getByRole('link', { name: 'View pricing' }).click();
+  await expect(page).toHaveURL('/pricing?service=website#custom-development');
+  await page.getByRole('link', { name: 'Request a website quote' }).click();
+  await expect(page).toHaveURL('/contact?service=website');
+  await expect(page.locator('form').getByText('Website', { exact: true })).toBeVisible();
+});
+
 test('the switchboard case study compares matched renders without loading the room', async ({
   page,
 }) => {
@@ -38,7 +72,7 @@ test('the switchboard case study compares matched renders without loading the ro
   page.on('request', (req) => {
     if (new URL(req.url()).pathname.startsWith('/models/')) models.push(req.url());
   });
-  await page.goto('/projects/interactive-house');
+  await page.goto(housePath);
   const figure = page.locator('main figure');
   for (const [name, asset] of [
     ['Clay', 'house-clay'],

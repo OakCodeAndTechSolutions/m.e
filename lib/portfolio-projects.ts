@@ -18,6 +18,7 @@ interface ProjectDetails {
 
 interface CaseStudy extends ProjectDetails {
   category: string;
+  enquiryCategories?: ProjectCategory[];
   image: ProjectImage;
   challenge: string;
   approach: string;
@@ -45,9 +46,10 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
   'interactive-house': {
     title: 'How I built the interactive house',
     summary:
-      'I modelled a Melbourne home in Blender and turned it into a working 3D demo. Open the switchboard, follow a circuit and see which lights change.',
+      'Explore a 3D simulation of a Melbourne home. Follow a circuit from the switchboard to the kitchen lights and see how I built it in Blender and Next.js.',
     category: 'Interactive website · 3D demonstration',
     categoryKey: 'web',
+    enquiryCategories: ['electrical', 'web'],
     image: {
       src: '/images/house-film/landscape-open-board.webp',
       alt: 'A 3D render of an open switchboard between timber studs, with the schedule on the door and the cover beside it',
@@ -57,15 +59,15 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
         'The finished Blender render with printed labels, metal connections and the last light of the day.',
     },
     challenge:
-      'A wall hides most of an electrician’s work. I wanted you to be able to start at a light in the kitchen, see its cable behind the plaster and find the matching switch at the board. I built this house as a simulation so you can explore every layer.',
+      'Once the plaster goes up, the wiring disappears. In the simulation, choose “Trace wiring”, select “Dishwasher” and tap “View dishwasher plug”. You can follow the circuit from the board to the socket inside the kitchen cupboard.',
     approach:
-      'I used millimetre dimensions for the enclosure, rail and devices. Each circuit has one entry that both Blender and the website read. That keeps the printed schedule, the switch you select and the room it controls in step.',
+      'I modelled the enclosure, rail and switches in Blender using millimetre dimensions. Blender and the website read the same list of circuits, so the labels on the board match the cables you trace and the lights you control.',
     outcome:
-      'Blender renders the moving light and reflections in advance for the scroll sequence. The site loads the real-time scene when you choose to explore. You can use a keyboard or touch controls, or turn on reduced motion and browse the project stills at your own pace.',
+      'I rendered the homepage film in Blender. The Next.js site loads the interactive scene when you choose to explore. Three.js draws the room as you move, so you can inspect it by touch or keyboard. With reduced motion on, the homepage shows stills.',
     chapterTitles: [
       'What’s behind the wall?',
-      'One model, two views',
-      'A choice of how to explore',
+      'Matching each label to its circuit',
+      'From film to interactive room',
     ],
     technology: ['Blender', 'Three.js', 'React Three Fiber', 'TypeScript', 'Next.js'],
     links: [
@@ -88,7 +90,7 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
       caption: 'An earlier version of Smythy’s homepage, showing a worked shed supply example.',
     },
     challenge:
-      'A quote, a task list and a site calculation can all belong to the same electrical job. I wanted to keep the working with the job record so I could refer back to it on site.',
+      'When I went back to a job, I wanted the quote, task list and calculations in one place. That way I could check the figures I’d used for the quote while I was on site.',
     approach:
       'I built the job-management interface in Vue and Nuxt, with Django and PostgreSQL behind it. It brought quoting, job tracking and electrical calculations into the same application.',
     outcome:
@@ -129,7 +131,7 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
       {
         title: 'Review the working',
         description:
-          'The result stays next to its inputs and calculation details so you can see how it was arrived at.',
+          'The result sits alongside the inputs and calculation steps, so you can see how each change affects the answer.',
       },
     ],
     walkthroughImage: {
@@ -143,8 +145,8 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
   'perri-electrics': {
     title: 'Perri Electrics',
     summary:
-      'A WordPress website for a Melbourne electrician. Customers can find appliance installations, rental safety audits and the areas Perri services.',
-    category: 'Client website',
+      'A WordPress site for a Melbourne electrician. Customers can check their suburb, find appliance installation services and request a quote.',
+    category: 'Client website · WordPress',
     categoryKey: 'web',
     image: {
       src: '/images/work/perri-electrics.webp',
@@ -157,7 +159,7 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
     challenge:
       'Someone replacing an oven needs to know whether Perri installs that appliance, works in their suburb and can quote for the job. Those answers had to be easy to find on a phone.',
     approach:
-      'I used my trade experience to group the service information around work people actually ask for. I built the site in WordPress and Elementor so routine copy and photo updates can be made after handover.',
+      'I grouped pages by the jobs customers ask electricians about, from appliance installations to rental safety audits. I built the site in WordPress with Elementor so Perri could edit those pages after handover.',
     outcome:
       'Perri can update a service description or replace a photo in Elementor. The service pages have their own addresses, so the owner can send a customer straight to the relevant installation or audit.',
     chapterTitles: ['Replacing an oven', 'Organising the service pages', 'Handover to Perri'],
@@ -167,7 +169,7 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
         {
           title: 'Find the right service',
           detail:
-            'An oven installation and a rental safety audit have different requirements. Services in the main navigation takes visitors to the jobs Perri handles.',
+            'The Services link takes visitors to a list of jobs. Someone replacing an oven can go straight to appliance installations.',
           focus: '86% 4%',
           href: 'https://perrielectrics.com/services/',
           linkLabel: 'See Perri’s service pages',

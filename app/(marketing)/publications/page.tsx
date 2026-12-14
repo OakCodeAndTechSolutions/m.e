@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
 import Link from 'next/link';
 import { contactHref } from '@/lib/contact-form';
 import { Button } from '@/components/ui/button';
@@ -8,7 +9,7 @@ import { operatedPublications } from '@/lib/operated-sites';
 import { BASE_URL } from '@/lib/site';
 
 export const metadata: Metadata = generateSeoMetadata({
-  title: 'Publications | Independent Australian directories & guides | OakCodeAndTechSolutions',
+  title: 'Australian Directories and Guides | Ricky Oakley',
   description:
     'Australian directories and guides built by Ricky Oakley, covering op shops, local services, EV charging and granny flats.',
   type: 'website',
@@ -29,10 +30,7 @@ export default function PublicationsPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <JsonLd data={structuredData} />
       <section
         aria-labelledby="publications-heading"
         className="container pb-12 pt-4 sm:pb-20 sm:pt-8"

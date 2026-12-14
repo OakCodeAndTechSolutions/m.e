@@ -11,7 +11,7 @@ import {
   houseScrollStops,
   houseStopFrames,
 } from '@/lib/house-scroll-route';
-import { measureFilmChapters } from './film-chapters';
+import { measureFilmChapters, openingFits } from './film-chapters';
 import { followFilmCamera, type FilmCamera } from './film-motion';
 import { createFilmPlayer, filmAllowed } from './film-player';
 import { FilmStill } from './film-still';
@@ -21,6 +21,7 @@ import styles from './film.module.css';
 const FILM_QUERY =
   '(prefers-reduced-motion: no-preference) and (forced-colors: none) and (scripting: enabled)';
 const REST_DELAY = 70;
+const SCROLL_THRESHOLD = 32;
 const segments = houseScrollStops.length - 1;
 type Playback = 'poster' | 'scrub' | 'failed';
 
@@ -43,6 +44,7 @@ export function HouseScrollBackdrop() {
     const source = () =>
       houseFilmSource(portrait.matches ? 'portrait' : compact.matches ? 'square' : 'landscape');
     const player = createFilmPlayer(media, wake, onMediaError);
+    let fits = openingFits(journey);
     let layout = measureFilmChapters(journey, surface);
     let frame = 0;
     let previousTick = 0;
@@ -54,6 +56,11 @@ export function HouseScrollBackdrop() {
     const near = new Set<number>();
 
     function measure() {
+      fits = openingFits(journey!);
+      if (!fits && player.source) {
+        player.release();
+        changeMode('poster');
+      }
       layout = measureFilmChapters(journey!, surface!);
       wake();
     }
@@ -122,10 +129,14 @@ export function HouseScrollBackdrop() {
       const closed = motion.matches && atClosedBoardPose(progress);
       if (surface!.dataset.closedPose !== String(closed))
         surface!.dataset.closedPose = String(closed);
-      if (!motion.matches || mode === 'failed') return;
+      if (!motion.matches || mode === 'failed' || !fits) return;
 
-      // Landing on the hero, tabbing, and opening the 3D room need only the poster.
-      if (!player.source && scroll > 0 && filmAllowed()) player.load(source());
+      // A navigation jump to a chapter can use its still until the visitor moves on.
+      const atAnchor =
+        location.hash === houseScrollStops[stop].selector &&
+        Math.abs(scroll - layout.holds[stop].arrive) <= SCROLL_THRESHOLD;
+      if (!player.source && scroll > SCROLL_THRESHOLD && !atAnchor && filmAllowed())
+        player.load(source());
       const target = houseFrameAt(progress);
       camera = followFilmCamera(
         camera,
@@ -180,6 +191,8 @@ export function HouseScrollBackdrop() {
 
     const observer = new ResizeObserver(measure);
     observer.observe(journey);
+    const openingCopy = journey.querySelector('[data-film-chapter="opening"] [data-film-copy]');
+    if (openingCopy) observer.observe(openingCopy);
     const room = new MutationObserver(wake);
     room.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     const listeners = new AbortController();
@@ -197,7 +210,7 @@ export function HouseScrollBackdrop() {
     journey.addEventListener(
       'focusin',
       (event) => {
-        if (motion.matches && mode !== 'failed') layout.revealFocus(event.target);
+        if (motion.matches && mode !== 'failed' && fits) layout.revealFocus(event.target);
       },
       options
     );

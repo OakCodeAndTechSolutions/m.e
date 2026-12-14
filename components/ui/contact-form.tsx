@@ -2,7 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   CONTACT_FORM_STEPS,
@@ -10,6 +10,7 @@ import {
   PROJECT_TYPES,
   canDeliverEnquiries,
   checkSubmissionRateLimit,
+  contactMessage,
   emptyContactFormData,
   mapSubmissionError,
   submitContactForm,
@@ -43,6 +44,41 @@ export function ContactEnquiryForm() {
       initialService={initialService}
       initialOfferId={offer?.id}
     />
+  );
+}
+
+function EnquiryCopy({ data }: { data: ContactFormData }) {
+  const [result, setResult] = useState<'copied' | 'manual'>();
+  const service = PROJECT_TYPES.find(({ value }) => value === data.project_type)?.label;
+  const draft = [service, data.name, data.email, '', contactMessage(data)].join('\n');
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(draft);
+      setResult('copied');
+    } catch {
+      setResult('manual');
+    }
+  }
+  return (
+    <div className="mt-3 text-sm">
+      <Button type="button" variant="outline" onClick={copy}>
+        <Copy aria-hidden size={16} /> Copy enquiry
+      </Button>
+      <span role="status" className="ml-2">
+        {result === 'copied' && 'Copied to clipboard.'}
+        {result === 'manual' && 'Select and copy your enquiry below.'}
+      </span>
+      {result === 'manual' && (
+        <textarea
+          readOnly
+          className={cn(inputClass, 'mt-2')}
+          rows={6}
+          aria-label="Enquiry to copy"
+          value={draft}
+          onFocus={(event) => event.target.select()}
+        />
+      )}
+    </div>
   );
 }
 
@@ -419,7 +455,11 @@ function ContactForm({ initialService, initialOfferId }: ContactFormProps) {
           </p>
         )}
 
-        <div className="mt-6 flex items-stretch gap-2">
+        {step === lastStep && (!deliveryAvailable || (issue && !issue.field)) && (
+          <EnquiryCopy data={formData} />
+        )}
+
+        <div className="mt-6 flex flex-wrap items-stretch gap-2">
           {step > 0 && (
             <Button
               type="button"
@@ -441,6 +481,8 @@ function ContactForm({ initialService, initialOfferId }: ContactFormProps) {
             {step === lastStep ? (
               isSubmitting ? (
                 'Sending…'
+              ) : issue && !issue.field ? (
+                'Retry enquiry'
               ) : (
                 'Send enquiry'
               )

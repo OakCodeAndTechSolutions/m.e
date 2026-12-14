@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, Blocks, Code2, PanelsTopLeft, Zap } from 'lucide-react';
 import { getAllServiceSlugs, getServicePageData, type ServicePageData } from '@/lib/services';
@@ -10,9 +11,9 @@ import { ServiceLinkCard } from '@/components/services/service-link-card';
 import { BASE_URL, ELECTRICAL_CREDENTIALS } from '@/lib/site';
 
 export const metadata: Metadata = generateSeoMetadata({
-  title: 'Services | Electrical & Digital Melbourne | OakCodeAndTechSolutions',
+  title: 'Electrical and Web Services in Melbourne | Ricky Oakley',
   description:
-    'Electrical, web, apps, IoT, cybersecurity, marketing, and CAD in Melbourne. Licensed A-Grade electrician and developer. View all services.',
+    'Find an electrician for a Melbourne home or business, plan a new website or discuss a custom app. Compare services and ask Ricky Oakley for a quote.',
   canonical: `${BASE_URL}/services`,
 });
 
@@ -77,10 +78,7 @@ export default function ServicesIndexPage() {
   return (
     <>
       <Breadcrumbs items={breadcrumbItems} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
-      />
+      <JsonLd data={itemListSchema} />
       <PageHero
         title="Services"
         description="Electrical work, websites and software for Melbourne homes and businesses."

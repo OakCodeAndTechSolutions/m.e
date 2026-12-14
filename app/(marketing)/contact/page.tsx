@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { Suspense } from 'react';
 import { ArrowUpRight, Github, MapPin } from 'lucide-react';
 import Link from 'next/link';
@@ -13,7 +14,7 @@ import { BASE_URL } from '@/lib/site';
 export const metadata: Metadata = generateSeoMetadata({
   title: 'Contact | Licensed Electrician & Web Developer Melbourne',
   description:
-    'Contact OakCodeAndTechSolutions for residential, commercial, or industrial electrical work, or web development in Melbourne. Free quotes via the contact form.',
+    'Request a quote from Ricky Oakley for electrical work in Melbourne, a website or a custom app. Choose a service and describe the job.',
   canonical: `${BASE_URL}/contact`,
 });
 
@@ -34,10 +35,7 @@ export default function ContactPage() {
       {siteKey && canDeliverEnquiries() && (
         <Script src={`https://www.google.com/recaptcha/api.js?render=${siteKey}`} />
       )}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }}
-      />
+      <JsonLd data={contactSchema} />
       <PageHero
         title="Get in touch"
         description="Tell me what you need help with and I’ll reply with the next steps."

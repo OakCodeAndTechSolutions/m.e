@@ -81,32 +81,41 @@ export function mapSubmissionError(error: unknown): string {
   return rawMessage;
 }
 
-export async function waitForRecaptcha(maxAttempts = 20, intervalMs = 500): Promise<void> {
-  if (typeof window === 'undefined') return;
-
-  let attempts = 0;
-  while (!window.grecaptcha && attempts < maxAttempts) {
-    await new Promise((resolve) => setTimeout(resolve, intervalMs));
-    attempts++;
-  }
-
-  if (!window.grecaptcha) {
-    throw new Error('reCAPTCHA script failed to load. Please try again.');
-  }
-}
-
+/** One deadline covers script loading, readiness and token creation. Delivery only starts after this resolves. */
 export async function getRecaptchaToken(siteKey: string): Promise<string> {
-  await waitForRecaptcha();
-  const grecaptcha = window.grecaptcha;
-  if (!grecaptcha) {
-    throw new Error('reCAPTCHA script failed to load. Please try again.');
-  }
+  let poll: ReturnType<typeof setTimeout> | undefined;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  let expired = false;
+  try {
+    return await new Promise<string>((resolve, reject) => {
+      timeout = setTimeout(() => {
+        expired = true;
+        reject(new Error('reCAPTCHA verification timed out'));
+      }, 10_000);
 
-  return new Promise((resolve, reject) => {
-    grecaptcha.ready(() => {
-      grecaptcha.execute(siteKey, { action: 'contact_form' }).then(resolve).catch(reject);
+      function verify() {
+        const captcha = window.grecaptcha;
+        if (!captcha) {
+          poll = setTimeout(verify, 250);
+          return;
+        }
+        try {
+          captcha.ready(() => {
+            if (expired) return;
+            Promise.resolve()
+              .then(() => captcha.execute(siteKey, { action: 'contact_form' }))
+              .then(resolve, reject);
+          });
+        } catch (error) {
+          reject(error);
+        }
+      }
+      verify();
     });
-  });
+  } finally {
+    clearTimeout(timeout);
+    clearTimeout(poll);
+  }
 }
 
 function getEmailSettings() {

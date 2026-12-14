@@ -3,6 +3,7 @@ import {
   contactHref,
   contactMessage,
   emptyContactFormData,
+  getRecaptchaToken,
   mapSubmissionError,
   submitContactForm,
   validateContactStep,
@@ -42,6 +43,38 @@ describe('contact form validation', () => {
       'has not been sent'
     );
   });
+});
+
+describe('enquiry verification', () => {
+  it.each(['script', 'ready', 'execute'])(
+    'releases a stalled %s and permits a retry',
+    async (stage) => {
+      vi.useFakeTimers();
+      let delayedReady: (() => void) | undefined;
+      const execute = vi.fn(() => new Promise<string>(() => {}));
+      const ready = (callback: () => void) => {
+        if (stage === 'ready') delayedReady = callback;
+        else callback();
+      };
+      vi.stubGlobal('window', stage === 'script' ? {} : { grecaptcha: { ready, execute } });
+      try {
+        const pending = expect(getRecaptchaToken('test')).rejects.toThrow('timed out');
+        await vi.advanceTimersByTimeAsync(10_000);
+        await pending;
+        delayedReady?.();
+        await Promise.resolve();
+        expect(execute).toHaveBeenCalledTimes(stage === 'execute' ? 1 : 0);
+        vi.stubGlobal('window', {
+          grecaptcha: { ready: (cb: () => void) => cb(), execute: async () => 'fresh' },
+        });
+        await expect(getRecaptchaToken('test')).resolves.toBe('fresh');
+        expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        vi.unstubAllGlobals();
+        vi.useRealTimers();
+      }
+    }
+  );
 });
 
 describe('pricing enquiries', () => {

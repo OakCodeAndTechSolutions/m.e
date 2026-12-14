@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { Button } from '@/components/ui/button';
 import { featuredProjects, type FeaturedProject } from '@/lib/portfolio-projects';
@@ -40,27 +40,12 @@ async function findProject(params: ProjectPageProps['params']) {
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { project } = await findProject(params);
-  const metadata = generateSeoMetadata({
+  return generateSeoMetadata({
     title: `${project.title} | Ricky Oakley’s Portfolio`,
     description: project.summary,
-    image: `${BASE_URL}${project.image.src}`,
+    previewProject: project,
     canonical: `${BASE_URL}/projects/${project.slug}`,
   });
-
-  return {
-    ...metadata,
-    openGraph: {
-      ...metadata.openGraph,
-      images: [
-        {
-          url: `${BASE_URL}${project.image.src}`,
-          width: project.image.width,
-          height: project.image.height,
-          alt: project.image.alt,
-        },
-      ],
-    },
-  };
 }
 
 function ProjectFigure({
@@ -226,7 +211,7 @@ function ProjectLink({
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { project, previousProject, nextProject } = await findProject(params);
   const [primaryLink, ...relatedLinks] = project.links;
-  const projectEnquiry = enquiry[project.categoryKey];
+  const enquiries = project.enquiryCategories ?? [project.categoryKey];
   const story = [
     { title: project.chapterTitles[0], body: project.challenge },
     { title: project.chapterTitles[1], body: project.approach },
@@ -250,8 +235,16 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           {project.summary}
         </p>
         {primaryLink && (
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
             <ProjectLink link={primaryLink} primary />
+            {enquiries.length > 1 && (
+              <a
+                href="#project-enquiries"
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+              >
+                Get a quote <ArrowDown aria-hidden size={16} />
+              </a>
+            )}
           </div>
         )}
       </header>
@@ -298,11 +291,18 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               ))}
             </div>
           )}
-          <Button asChild className="mt-5 min-h-11 max-w-full whitespace-normal">
-            <Link href={contactHref(projectEnquiry.service)}>
-              {projectEnquiry.label} <ArrowRight aria-hidden size={16} />
-            </Link>
-          </Button>
+          <div id="project-enquiries" className="mt-5 grid gap-2 border-t pt-4">
+            {enquiries.map((category) => {
+              const { service, label } = enquiry[category];
+              return (
+                <Button key={service} asChild>
+                  <Link href={contactHref(service)}>
+                    {label} <ArrowRight aria-hidden />
+                  </Link>
+                </Button>
+              );
+            })}
+          </div>
         </aside>
       </div>
       <nav

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { generateSeoMetadata } from '@/components/seo/Seo';
+import { featuredProjects } from '@/lib/portfolio-projects';
 import { BASE_URL } from '@/lib/site';
 import { servicePagesContent } from './services-content';
 
@@ -33,6 +34,7 @@ export interface ServicePageData {
     cta: string;
   };
   category: 'electrical' | 'web-dev' | 'app-dev' | 'other';
+  exampleProject?: { slug: string; title?: string };
   location?: string;
 }
 
@@ -53,6 +55,7 @@ export function generateServiceMetadata(slug: string): Metadata | null {
   return generateSeoMetadata({
     title: data.title,
     description: data.description,
+    previewProject: featuredProjects.find((project) => project.slug === data.exampleProject?.slug),
     type: 'website',
     canonical: `${BASE_URL}/services/${slug}`,
   });

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { ArrowRight, Building, Heart, Zap } from 'lucide-react';
@@ -83,10 +84,7 @@ const aboutSchema = {
 export default function AboutPage() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
-      />
+      <JsonLd data={aboutSchema} />
       <section
         aria-labelledby="about-heading"
         className="container grid items-center gap-8 py-8 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-12"
