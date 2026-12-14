@@ -343,8 +343,8 @@ export function RoomPortfolioPanel({
         {panel.view === 'publications' && (
           <>
             <p className="text-sm leading-relaxed text-stone-300">
-              These are the Australian directories and guides I operate, covering local services,
-              shopping, housing and home technology.
+              I build and run these Australian sites. Find an op shop, plan a charging stop or check
+              whether your bag fits on a flight.
             </p>
             <ul className="divide-y divide-white/10">
               {operatedPublications.map(({ name, url }) => (

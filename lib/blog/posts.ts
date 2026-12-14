@@ -18,34 +18,38 @@ export const blogPosts: BlogPost[] = [
     date: '2025-05-15',
     author: 'Ricky',
     excerpt:
-      'How I organised appliance installations, rental safety audits and quote enquiries on a Melbourne electrician’s WordPress website.',
+      'How I used a kitchen photo to help Perri Electrics customers find appliance installation details and gave existing bookings a separate enquiry link.',
     tags: ['wordpress developer melbourne', 'electrician website', 'trade websites'],
     published: true,
     content: `
   <p class="lead">
-    Someone replacing an oven and someone arranging a rental safety audit need different
-    information from the same electrician. When I built the
-    <a href="https://perrielectrics.com">Perri Electrics website</a>, I used those jobs to
-    organise the service pages.
+    Two people buying the same oven can arrive on the
+    <a href="https://perrielectrics.com">Perri Electrics website</a> with different questions.
+    One wants an installation quote. The other has already booked through the store and
+    wants to check the timing.
   </p>
 
-  <h2>From a specific job to an enquiry</h2>
+  <h2>Start with the kitchen photo</h2>
   <p>
-    The homepage groups appliance installations, residential electrical work and rental
-    safety audits. A customer can find ovens and cooktops under installation, check the
-    Melbourne service areas and use the contact page to ask about their particular job.
+    I put a link beside each appliance in the photo. Choose the oven and you land on
+    <a href="https://perrielectrics.com/services/appliance-installation/#oven-installation">Perri’s oven installation guide</a>.
+    It explains which measurements are useful and links to an oven quote request.
+    The cooktop and rangehood have their own sections on the same page.
   </p>
 
-  <h2>Make everyday editing manageable</h2>
+  <h2>Help with a store booking</h2>
   <p>
-    I used WordPress and Elementor so Perri can change a service description, swap a photo
-    or update the suburbs listed on the site. Those are changes the owner can make after handover.
+    If the store arranged installation, the customer can choose “Help with my booking”
+    on the homepage. That opens the enquiry form for an existing booking, where they
+    can include the store name and reference with their question.
   </p>
 
-  <h2>Finding the contact page on a phone</h2>
+  <h2>Keeping the site easy to update</h2>
   <p>
-    The opening section links to both Services and Contact. Someone who already knows what
-    needs installing can go straight to the enquiry. Someone comparing services can read on first.
+    I built the site in WordPress with Elementor. The appliance labels are links in a text
+    widget, so Perri can edit the wording or change a destination without replacing the photo.
+    The <a href="https://perrielectrics.com/services/">electrical services page</a> covers
+    other work, including lighting, switchboard upgrades and rental safety checks.
   </p>
 
   <h2>Planning a trade website?</h2>
@@ -139,18 +143,17 @@ export const blogPosts: BlogPost[] = [
 
   <h2>What goes into an enquiry</h2>
   <p>
-    When someone asks about an installation, the appliance, the property and the suburb
-    all affect the quote. That experience shapes how I organise trade websites. On the
-    <a href="/projects/perri-electrics">Perri Electrics website</a>, a customer can find
-    appliance installations, check the service area and contact the electrician.
+    For an oven installation, I’d want to know the model and where it’s going.
+    On the <a href="/projects/perri-electrics">Perri Electrics website</a>, choosing
+    the oven in a kitchen photo takes customers to the details they’ll need for a quote.
   </p>
 
   <h2>Building tools for everyday work</h2>
   <p>
-    I built an <a href="/projects/electrician-management-app">electrician management app</a>
-    to bring quotes, job tasks and site calculations together. Quoting a job gave me a concrete
-    question to design around: which details did I already have, and which would I need again
-    once I was on site?
+    I built <a href="/projects/electrician-management-app">Smythy for electricians</a>
+    to keep calculations and site records together. The public site includes calculators,
+    printable worksheets and reports. I’m also testing a separate app for managing quotes,
+    jobs and invoices.
   </p>
 
   <h2>Where hardware and software meet</h2>

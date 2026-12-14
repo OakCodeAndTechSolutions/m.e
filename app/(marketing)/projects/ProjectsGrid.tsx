@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { operatedSites } from '@/lib/operated-sites';
+import { operatedPublications } from '@/lib/operated-sites';
 import { archiveProjects, featuredProjects, type ArchiveProject } from '@/lib/portfolio-projects';
 import { cn } from '@/lib/utils';
 
@@ -106,10 +106,10 @@ export function ProjectArchive({ category = 'all' }: { category?: Category }) {
           <div className="mt-3 flex flex-wrap gap-x-5">
             <Link
               href={`/projects/${project.slug}`}
-              aria-label={`Read the build for ${project.title}`}
+              aria-label={`View project – ${project.title}`}
               className={archiveLink}
             >
-              Read the build <ArrowRight aria-hidden className="h-4 w-4" />
+              View project <ArrowRight aria-hidden className="h-4 w-4" />
             </Link>
             {project.links[0]?.external && (
               <a
@@ -134,8 +134,8 @@ export function ProjectArchive({ category = 'all' }: { category?: Category }) {
         <article className={archiveCard}>
           <h3 className="text-xl font-bold">Australian directories and guides</h3>
           <p className="mt-2 flex-1 text-sm text-muted-foreground">
-            A collection of {operatedSites.length} independent publications I built and maintain,
-            from Op Shops Hub to the Granny Flat Guide.
+            A collection of {operatedPublications.length} independent publications I built and
+            maintain, from Op Shops Hub to the Granny Flat Guide.
           </p>
           <Link href="/publications" className={`mt-3 ${archiveLink}`}>
             View the collection <ArrowRight aria-hidden className="h-4 w-4" />

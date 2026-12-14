@@ -47,8 +47,8 @@ export default function ImmersiveHero() {
             </span>
           </h1>
           <p className={styles.lead}>
-            I wire homes and businesses across Melbourne. I also build websites and apps, including
-            this interactive 3D house.
+            I wire homes and businesses across Melbourne. I also build websites and apps like
+            Smythy, my toolkit for electricians.
           </p>
           <div className={styles.actions}>
             <Link href="/services/electrician-melbourne" className={styles.primaryAction}>

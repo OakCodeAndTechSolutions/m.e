@@ -79,7 +79,7 @@ test('each project is read over its own place in the house and the enquiry is re
     chapter.locator('[data-film-copy]').evaluate((node) => Number(getComputedStyle(node).opacity));
 
   for (const [name, stop] of [
-    ['Electrician Management App', 'Dining table'],
+    ['Smythy for electricians', 'Dining table'],
     ['Perri Electrics', 'Lounge TV'],
     ['ZegaMame Pokédex', 'Coffee table'],
   ]) {
@@ -89,7 +89,7 @@ test('each project is read over its own place in the house and the enquiry is re
     for (const part of [
       chapter.getByRole('heading'),
       chapter.getByRole('img'),
-      chapter.getByText('Read the build'),
+      chapter.getByText('View project'),
     ])
       await expect(part).toBeInViewport({ ratio: 0.98 });
     // The text clears the screen while the camera travels, so two chapters never overlap.
@@ -169,14 +169,14 @@ test('reduced motion presents every chapter as its own picture and text', async 
     });
     expect(overlap, 'Text follows its picture').toBeLessThanOrEqual(1);
   }
-  const project = page.getByRole('article', { name: 'Electrician Management App', exact: true });
+  const project = page.getByRole('article', { name: 'Smythy for electricians', exact: true });
   await expect(project).toHaveAttribute('data-pin', 'false');
   const width = await project
     .getByRole('img')
     .evaluate((node) => node.getBoundingClientRect().width / innerWidth);
   expect(width, 'The project screenshot is large enough to read').toBeGreaterThan(0.8);
   await expect(page.locator('#switchboard-view [data-film-beat]').last()).toBeVisible();
-  await project.getByRole('link', { name: 'Electrician Management App', exact: true }).click();
+  await project.getByRole('link', { name: 'Smythy for electricians', exact: true }).click();
   await expect(page).toHaveURL('/projects/electrician-management-app');
   expect(films).toEqual([]);
 });
@@ -270,7 +270,7 @@ test('scrolling moves through the house, settles on sharp stills and reverses', 
   const video = page.locator('[data-house-mode] video');
   await page.evaluate(() => document.fonts.ready);
 
-  await readChapter(page, 'Electrician Management App');
+  await readChapter(page, 'Smythy for electricians');
   await expect(page.locator('[data-house-mode]')).toHaveAttribute('data-house-mode', 'scrub');
   await expect.poll(() => filmTime(page)).toBeGreaterThan(11);
   const still = page.locator('[data-film-still][data-show="true"] img');
@@ -288,7 +288,7 @@ test('scrolling moves through the house, settles on sharp stills and reverses', 
   await expect(
     page.getByRole('link', { name: 'Explore the house from the lounge tv', exact: true })
   ).toBeVisible();
-  await readChapter(page, 'Electrician Management App');
+  await readChapter(page, 'Smythy for electricians');
   // The same picture again, within half of one film frame.
   await expect
     .poll(async () => Math.abs((await filmTime(page)) - diningTime))
@@ -311,7 +311,7 @@ test('a resting chapter shows its still while the film is waiting for a seek', a
   await layer.locator('video').evaluate((video) => {
     Object.defineProperty(video, 'seeking', { configurable: true, value: true });
   });
-  await readChapter(page, 'Electrician Management App');
+  await readChapter(page, 'Smythy for electricians');
   await expect(layer.locator('[data-film-still][data-show="true"] img')).toHaveAttribute(
     'src',
     /dining\.webp/
@@ -342,7 +342,7 @@ test('a house location opens its corresponding exhibit without a tour prompt', a
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
-  await readChapter(page, 'Electrician Management App');
+  await readChapter(page, 'Smythy for electricians');
   await page
     .getByRole('link', { name: 'Explore the house from the dining table', exact: true })
     .click();
@@ -353,7 +353,7 @@ test('a house location opens its corresponding exhibit without a tour prompt', a
   ).not.toBeVisible();
   await room.getByRole('button', { name: 'Open exhibit', exact: true }).click();
   await expect(
-    page.getByRole('dialog', { name: 'Electrician Management App', exact: true })
+    page.getByRole('dialog', { name: 'Smythy for electricians', exact: true })
   ).toBeVisible();
   await page.keyboard.press('Escape');
   await room.getByRole('button', { name: 'Exit', exact: true }).click();

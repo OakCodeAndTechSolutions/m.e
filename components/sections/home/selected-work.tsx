@@ -81,7 +81,7 @@ export default function SelectedWork() {
                 <div className={styles.projectFoot}>
                   <p className={styles.technology}>{project.technology.join(' · ')}</p>
                   <span className={styles.readLink}>
-                    Read the build <ArrowRight size={16} aria-hidden />
+                    View project <ArrowRight size={16} aria-hidden />
                   </span>
                 </div>
               </div>

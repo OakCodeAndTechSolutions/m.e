@@ -110,16 +110,16 @@ export const packageSections: PricingPackageSection[] = [
       'For a new website or app, tell me what your customers or team need to do. I’ll confirm the scope, cost and timing in your quote. The hourly rates below depend on the complexity of the work.',
     examples: [
       {
-        title: 'Small business website example',
+        title: 'Business website',
         description:
-          'A homepage, service pages and a gallery of recent jobs. A quote form sends the customer’s suburb and job details to your inbox.',
+          'On the Perri Electrics site, customers can choose an appliance, request a quote or follow up a booking made through a store. Tell me what customers need to do on your site.',
         service: 'website',
         ctaLabel: 'Request a website quote',
       },
       {
-        title: 'Custom web app example',
+        title: 'Custom web app',
         description:
-          'A job tracker for a trade business. Office staff can prepare a quote and assign the job. The team on site can update its status by phone.',
+          'Smythy turns site measurements into a printable report. If you want to replace a spreadsheet or paper form, tell me what goes into it and who needs the result.',
         service: 'custom_app',
         ctaLabel: 'Request an app quote',
       },

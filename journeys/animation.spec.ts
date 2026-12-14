@@ -154,7 +154,7 @@ for (const [index, layout] of layouts.entries()) {
         await checkLayout(page);
 
         const chapter = page.getByRole('article', {
-          name: 'Electrician Management App',
+          name: 'Smythy for electricians',
           exact: true,
         });
         await expect(chapter).toHaveAttribute('data-pin', /true|false/);
@@ -189,7 +189,7 @@ for (const [index, layout] of layouts.entries()) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await expect(page.locator('[data-house-mode] video')).not.toHaveAttribute('src');
       await expect(
-        page.getByRole('article', { name: 'Electrician Management App', exact: true })
+        page.getByRole('article', { name: 'Smythy for electricians', exact: true })
       ).toHaveAttribute('data-pin', 'false');
       for (const chapter of await page.locator('#selected-work [data-pin]').all()) {
         const image = await chapter.getByRole('img').evaluate((node) => {
@@ -333,7 +333,7 @@ test('rotation, resizing and preference changes keep the camera and layout usabl
   ]) {
     await page.setViewportSize(viewport);
     await expect(
-      page.getByRole('article', { name: 'Electrician Management App', exact: true })
+      page.getByRole('article', { name: 'Smythy for electricians', exact: true })
     ).toHaveAttribute('data-pin', /true|false/);
     await checkLayout(page);
     await page

@@ -96,7 +96,7 @@ function CalculatorWalkthrough({
   return (
     <section aria-labelledby="calculator-heading" className="border-t pt-4 sm:pt-6">
       <h2 id="calculator-heading" className="mb-4 font-display text-2xl font-bold sm:mb-6">
-        A calculator walkthrough on Smythy
+        An EV charger enquiry, from site visit to report
       </h2>
       <div className={styles.sequence}>
         {chapters.map((chapter) => (

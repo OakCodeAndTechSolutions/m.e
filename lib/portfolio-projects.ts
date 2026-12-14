@@ -77,41 +77,46 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
     ],
   },
   'electrician-management-app': {
-    title: 'Electrician Management App',
+    title: 'Smythy for electricians',
     summary:
-      'I built an app for quotes, job tracking and site calculations. Its web address is now home to Smythy’s electrical calculators.',
-    category: 'Web app for electricians',
+      'I built Smythy for Australian electricians. You can use 33 free calculators, prepare a circuit worksheet and print a site report without an account.',
+    category: 'Electrical calculators and field tools',
     categoryKey: 'software',
     image: {
       src: '/images/work/electrician-app.webp',
-      alt: 'The Smythy website introduces Australian electrical calculators and a worked shed-supply example',
+      alt: 'Smythy’s homepage shows an example EV charger enquiry and a cable route across a garage.',
       width: 1280,
       height: 800,
-      caption: 'An earlier version of Smythy’s homepage, showing a worked shed supply example.',
+      caption: 'The example starts with a quote request for a garage EV charger.',
     },
     challenge:
-      'When I went back to a job, I wanted the quote, task list and calculations in one place. That way I could check the figures I’d used for the quote while I was on site.',
+      'A result on its own is hard to check later. Each calculator shows the values you entered, the method and the result together. You can download a PDF to keep with the job.',
     approach:
-      'I built the job-management interface in Vue and Nuxt, with Django and PostgreSQL behind it. It brought quoting, job tracking and electrical calculations into the same application.',
+      'I used Vue and Nuxt for the website and Django for the backend. The circuit worksheet keeps the calculations for one circuit together. Electricians can record their own readings and observations in a separate inspection report.',
     outcome:
-      'The original app’s public address now opens Smythy. The screenshots on this page show its electrical calculators. Its worked example follows a cable run from a switchboard to a workshop, then carries the inputs into the voltage drop tool.',
+      'I’m also developing a separate Smythy app for electrical contractors to manage customers, quotes, schedules, jobs and invoices. It shares the calculator code with the public site and is currently in private testing.',
     chapterTitles: [
-      'Why I built a job record',
-      'The original management app',
-      'What you can open today',
+      'How the calculators show their working',
+      'Calculations and site records',
+      'A contractor app in development',
     ],
-    technologyHeading: 'Original management app stack',
-    technology: ['Vue', 'Nuxt', 'Django', 'Python', 'PostgreSQL'],
+    technology: ['Vue', 'Nuxt', 'TypeScript', 'Django', 'Python'],
     links: [
       {
-        label: 'Try the electrical calculators',
+        label: 'Walk through the EV charger job',
         href: 'https://smythy.app/',
         external: true,
         nofollow: true,
       },
       {
-        label: 'Try the worked example',
-        href: 'https://smythy.app/#voltage-example',
+        label: 'Try the electrical calculators',
+        href: 'https://smythy.app/electrical-calculators',
+        external: true,
+        nofollow: true,
+      },
+      {
+        label: 'Reports and worksheets',
+        href: 'https://smythy.app/electrical-reports',
         external: true,
         nofollow: true,
       },
@@ -119,68 +124,68 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
     ],
     steps: [
       {
-        title: 'Open the worked example',
+        title: 'Start with the enquiry',
         description:
-          'On Smythy’s homepage, the workshop diagram shows the run from the board to the load. The calculator sits beside it.',
+          'Choose “Walk the job” on Smythy’s homepage. Change the charger rating to see how much current it draws.',
       },
       {
-        title: 'Carry the inputs into the tool',
+        title: 'Follow the cable route',
         description:
-          'The example opens the voltage drop calculator with the job inputs already filled in, ready to compare with changes you make.',
+          'Adjust the length of the run, then pin a site note at the switchboard or in the garage. The example carries those details into the report.',
       },
       {
-        title: 'Review the working',
+        title: 'Compare the options',
         description:
-          'The result sits alongside the inputs and calculation steps, so you can see how each change affects the answer.',
+          'Compare the voltage drop for two cable sizes. Open the site report to see the selected option, your notes and any checks still marked “To confirm”.',
       },
     ],
     walkthroughImage: {
       src: '/images/work/electrician-app-example.webp',
-      alt: 'The Smythy voltage drop calculator with the example inputs and output visible',
+      alt: 'Smythy shows two cable sizes with their calculated voltage drops beside a cutaway of the cable.',
       width: 1280,
-      height: 880,
-      caption: 'The voltage drop calculator opened from the public worked example.',
+      height: 800,
+      caption: 'The comparison uses the charger rating and cable length you selected.',
     },
   },
   'perri-electrics': {
     title: 'Perri Electrics',
     summary:
-      'A WordPress site for a Melbourne electrician. Customers can check their suburb, find appliance installation services and request a quote.',
+      'I built Perri Electrics’ WordPress site so Melbourne customers can request a quote or follow up an installation booked through a retailer.',
     category: 'Client website · WordPress',
     categoryKey: 'web',
     image: {
       src: '/images/work/perri-electrics.webp',
-      alt: 'Perri Electrics website showing the main service introduction and navigation',
+      alt: 'Perri Electrics homepage with links on a kitchen photo for the rangehood, cooktop and oven',
       width: 1280,
       height: 800,
       caption:
-        'Perri Electrics’ homepage gives visitors a choice between browsing services and going straight to an enquiry.',
+        'The homepage separates kitchen appliance installation from general electrical work.',
     },
     challenge:
-      'Someone replacing an oven needs to know whether Perri installs that appliance, works in their suburb and can quote for the job. Those answers had to be easy to find on a phone.',
+      'A homeowner replacing an oven needs to know what to measure. Someone whose store has arranged the installation may just want to check the date. I gave each person a way to get started from the homepage.',
     approach:
-      'I grouped pages by the jobs customers ask electricians about, from appliance installations to rental safety audits. I built the site in WordPress with Elementor so Perri could edit those pages after handover.',
+      'I placed three links over a kitchen photo using Elementor. A customer can choose the oven, cooktop or rangehood. Perri can change a label or its destination without editing the image.',
     outcome:
-      'Perri can update a service description or replace a photo in Elementor. The service pages have their own addresses, so the owner can send a customer straight to the relevant installation or audit.',
-    chapterTitles: ['Replacing an oven', 'Organising the service pages', 'Handover to Perri'],
+      'The “Help with my booking” link takes customers straight to the enquiry form for existing bookings. They can include the store name and booking reference without requesting a second quote.',
+    chapterTitles: ['Two reasons to get in touch', 'An editable photo guide', 'Existing bookings'],
     inspection: {
-      heading: 'Two routes from the homepage',
+      heading: 'A closer look at the homepage',
       notes: [
         {
-          title: 'Find the right service',
+          title: 'Choose an appliance',
           detail:
-            'The Services link takes visitors to a list of jobs. Someone replacing an oven can go straight to appliance installations.',
-          focus: '86% 4%',
-          href: 'https://perrielectrics.com/services/',
-          linkLabel: 'See Perri’s service pages',
+            'Choose the oven label to see the measurements Perri needs and a link to request an oven installation quote.',
+          focus: '89% 50%',
+          href: 'https://perrielectrics.com/services/appliance-installation/#oven-installation',
+          linkLabel: 'See the oven installation section',
         },
         {
-          title: 'Go straight to an enquiry',
+          title: 'Find help with a booking',
           detail:
-            'The opening photo carries two links. Contact gives someone who already knows the job a direct route to Perri, while View All Services lets them check the scope first.',
-          focus: '50% 84%',
-          href: 'https://perrielectrics.com/contact/',
-          linkLabel: 'See Perri’s contact page',
+            'Just below the main buttons, customers and retail staff have separate links for their questions.',
+          focus: '16% 82%',
+          href: 'https://perrielectrics.com/contact/?service=existing-booking#enquiry',
+          linkLabel: 'See Perri’s booking enquiry form',
         },
       ],
     },
@@ -253,9 +258,9 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
     ],
   },
   'reaching-out-inner-west': {
-    title: 'Reaching Out In The Inner West',
+    title: 'Reaching Out in the Inner West',
     summary:
-      'A WordPress site for a Footscray food relief charity. Visitors can find meal service times, donate food or funds and volunteer.',
+      'I built a WordPress site for a Footscray food relief charity. The homepage shows when and where to collect food, with links to volunteer or donate.',
     links: [
       {
         external: true,
@@ -267,9 +272,9 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
     categoryKey: 'web',
   },
   'glazey-jewellery': {
-    title: 'GlazeyJewellery.com',
+    title: 'Glazey Jewellery',
     summary:
-      'A Shopify store for a jewellery brand, with product browsing and checkout designed for mobile and desktop.',
+      'I built a Shopify store for a Melbourne jeweller selling handmade beaded and pearl jewellery.',
     links: [{ external: true, label: 'Visit Site', href: 'https://glazeyjewellery.com' }],
     technology: ['Shopify'],
     categoryKey: 'web',
@@ -291,31 +296,62 @@ const catalogue: Record<string, CaseStudy | ProjectDetails> = {
     categoryKey: 'web',
   },
   'max-trans-portable-homes': {
-    title: 'Max Trans Portable Homes',
+    title: 'MaxTrans Granny Flats',
     summary:
-      'A WordPress website for MaxTrans. Visitors can compare granny flat kits, view their specifications and enquire about a build.',
+      'I built a WordPress site where customers can compare DIY granny flat kits, check the specifications and enquire about a kit.',
     links: [
       { external: true, label: 'Visit Site', href: 'https://maxtrans.com.au', nofollow: true },
     ],
     technology: ['WordPress', 'Elementor'],
     categoryKey: 'web',
   },
+  oclocky: {
+    title: 'Oclocky',
+    summary:
+      'A desk clock that runs in your browser, even offline. Set it to dim at night and it remembers your settings on that device.',
+    links: [{ external: true, label: 'Open Oclocky', href: 'https://www.oclocky.xyz/' }],
+    technology: ['Next.js', 'TypeScript', 'PWA'],
+    categoryKey: 'software',
+  },
+  tricorder: {
+    title: 'Raspberry Pi Tricorder',
+    summary:
+      'I connected a Sense HAT to a Raspberry Pi and built a display for temperature, humidity and air pressure. Three buttons let you switch between graphs.',
+    links: [
+      {
+        external: true,
+        label: 'View the Tricorder code',
+        href: 'https://github.com/Sleuth420/tricorder',
+      },
+    ],
+    technology: ['Raspberry Pi', 'Sense HAT', 'Python', 'Pygame'],
+    categoryKey: 'iot',
+  },
   'perfect-circle': {
     title: 'Perfect Circle',
     summary:
-      'A browser game that scores how closely a hand-drawn shape matches a circle, with feedback as you play.',
+      'Draw a circle with your finger or mouse and see how close you get. The game saves your best score on your device.',
     links: [
-      { external: true, label: 'Visit Site', href: 'https://sleuth420.github.io/perfect-circle/' },
+      {
+        external: true,
+        label: 'Play Perfect Circle',
+        href: 'https://sleuth420.github.io/perfect-circle/',
+      },
+      {
+        external: true,
+        label: 'View the source code',
+        href: 'https://github.com/Sleuth420/perfect-circle',
+      },
     ],
-    technology: ['JavaScript', 'Canvas', 'HTML/CSS'],
+    technology: ['Next.js', 'TypeScript', 'Canvas'],
     categoryKey: 'software',
   },
   'grow-y': {
     title: 'Grow-y',
     summary:
-      'A browser game where a garden grows in real time. Choose a seed, water and feed the plant, then harvest it when it’s ready.',
+      'Plant a seed, water it and come back for the harvest. This 3D garden keeps growing while you’re away.',
     links: [{ external: true, label: 'Play Grow-y', href: 'https://www.growy.xyz/' }],
-    technology: ['Next.js', 'React'],
+    technology: ['Next.js', 'React Three Fiber', 'Convex'],
     categoryKey: 'software',
   },
 };

@@ -20,14 +20,15 @@ export const portfolioStops = [
   {
     id: 'electrician-management-app',
     location: 'Dining table',
-    title: 'See software for the trade',
-    description: 'Read about my original job-management app and try the electrical calculators on Smythy.',
+    title: 'Explore Smythy',
+    description:
+      'Follow an EV charger job through Smythy’s calculators, worksheet and site report.',
   },
   {
     id: 'zegamame-pokedex',
     location: 'Coffee table',
     title: 'Discover a hardware build',
-    description: 'See a Pokédex interface built in Python for custom embedded Linux hardware.',
+    description: 'See how the buttons on my Raspberry Pi control a Pokédex I built in Python.',
   },
   {
     id: 'publications',

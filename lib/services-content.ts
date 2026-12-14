@@ -78,7 +78,7 @@ export const servicePagesContent = {
   'electrician-melbourne-cbd': {
     slug: 'electrician-melbourne-cbd',
     exampleProject: homeWiringDemo,
-    title: 'Electrician Melbourne CBD | A-Grade Apartments & Offices',
+    title: 'A-Grade Electrician Melbourne CBD | Apartments & Offices',
     description:
       'Electrical repairs, switchboard upgrades, lighting and power for Melbourne CBD apartments, offices and shops, with building access planned before the visit.',
     keywords: [
@@ -162,7 +162,7 @@ export const servicePagesContent = {
         'I build WordPress sites and WooCommerce shops for Melbourne businesses that want to edit their own pages, publish news or manage products.',
       overviewHeading: 'Editing your site after handover',
       paragraphs: [
-        'At Perri Electrics, the owner can change service descriptions and replace photos in Elementor. For Reaching Out in the Inner West, the priority was keeping meal times and donation information easy to find.',
+        'I built the Perri Electrics appliance guide with editable labels on a kitchen photo. If the team changes a service, they can update the link in Elementor and keep the photo.',
         'We agree on which pages you’ll update yourself. At handover I show you how to edit their content, manage account access and check your backups. Ongoing maintenance can be arranged separately.',
       ],
       commonJobs: [
@@ -196,14 +196,15 @@ export const servicePagesContent = {
         {
           title: 'Perri Electrics',
           detail:
-            'A Melbourne electrician’s website with service information and content the owner can update through Elementor.',
+            'Choose an appliance for a new quote or follow up an installation booked through a store.',
           href: '/projects/perri-electrics',
         },
         {
-          title: 'Building the Perri Electrics website',
+          title: 'Reaching Out in the Inner West',
           detail:
-            'A closer look at the content, layout and editing choices behind a trade business website.',
-          href: '/blog/perri-electrics-website-tradie-developer',
+            'I put the Footscray meal times and locations on the homepage, with separate links for people who want to volunteer or donate.',
+          href: 'https://reachingoutintheinnerwestofmelbourne.com.au/',
+          external: true,
         },
       ],
       cta: 'Share your website address if you have one. Tell me which pages or products you want to manage and whether customers need to pay online.',
@@ -224,11 +225,11 @@ export const servicePagesContent = {
     content: {
       heading: 'Custom Web Development in Melbourne',
       intro:
-        'I build custom websites in React and Next.js. That can be a service website with a tailored quote form or an interactive product demo like the 3D house on this site.',
-      overviewHeading: 'A website for a local business',
+        'I build websites for Melbourne businesses. If your customers need to compare options, calculate a cost or explore a product in 3D, I can build that into the site.',
+      overviewHeading: 'What should your customers be able to do?',
       paragraphs: [
-        'Say you run a trade business. A customer finds your lighting page on their phone, checks that you work in their suburb and taps “Request a quote”. Lighting is already selected on the form.',
-        'For a site like that, we’d plan a homepage, service pages, examples of your work and an enquiry form. You can review the working site on your phone and computer before launch.',
+        'On Carry On Check, a traveller enters their bag measurements once and compares the limits for two flights. On this site, you can open the switchboard and follow a cable through a house.',
+        'I built the house in React and Next.js. For Carry On Check I used Node.js to generate the pages, with the bag checker running in the browser. The right setup depends on what visitors need to do and who will update the site.',
       ],
       commonJobs: [
         'Business and marketing websites',
@@ -263,9 +264,16 @@ export const servicePagesContent = {
       proofHeading: 'Explore my web work',
       proofItems: [
         {
+          title: 'Carry On Check',
+          detail:
+            'Compare one bag against the cabin baggage rules for two flights, including the travel date, size and weight.',
+          href: 'https://carryoncheck.com.au/',
+          external: true,
+        },
+        {
           title: 'Perri Electrics · WordPress',
           detail:
-            'See how a Melbourne electrician’s customers can check installation services on a phone and ask for a quote.',
+            'See how a kitchen photo helps a customer find the right installation service and request a quote.',
           href: '/projects/perri-electrics',
         },
         {
@@ -296,11 +304,11 @@ export const servicePagesContent = {
     content: {
       heading: 'Web App Development in Melbourne',
       intro:
-        'I build quoting tools, job trackers, customer portals and dashboards. The electrician management app in my portfolio grew out of preparing quotes and keeping site calculations with the job.',
-      overviewHeading: 'From a daily task to a first release',
+        'I build web apps for tasks your team does every day, from preparing quotes to writing site reports. You can try my electrical calculators and reporting tools on Smythy.',
+      overviewHeading: 'From a site visit to a report',
       paragraphs: [
-        'Show me one job as it works today. Who opens the record? What does the person on site add? Who needs the finished copy? Following one example helps us decide which screens, permissions and integrations belong in the first release.',
-        'I build the interface, server and database. You try the working app with your own example before release. We agree in writing which integrations, deployment checks and ongoing support the first release needs.',
+        'On Smythy, you can walk through an EV charger enquiry. Change the cable run, compare the options and open the site report. The report keeps the figures and notes from the visit together.',
+        'For your app, we’ll start with a real example from your business. Show me what you record, where you enter the same details twice and what you need to send to the customer. I’ll use that to scope the first version.',
       ],
       commonJobs: [
         'Job tracking and quoting tools',
@@ -324,7 +332,7 @@ export const servicePagesContent = {
         {
           question: 'Do you build software for electricians?',
           answer:
-            'Yes. I built an electrician management app for tracking jobs, preparing quotes and keeping site calculations. Today its public web address opens Smythy’s electrical calculators.',
+            'Yes. I built Smythy’s free calculators, circuit worksheets and inspection reports. I’m also testing a separate app for contractors to manage customers, quotes, schedules, jobs and invoices.',
         },
         {
           question: 'Can you work on an existing app?',
@@ -335,10 +343,17 @@ export const servicePagesContent = {
       proofHeading: 'App projects',
       proofItems: [
         {
-          title: 'Electrician Management App',
+          title: 'Smythy for electricians',
           detail:
-            'See how I built the original job record in Vue and Django, then follow a worked example in the electrical calculators now hosted at the same address.',
+            'Follow a garage charger enquiry from the first measurement to a printable report.',
           href: '/projects/electrician-management-app',
+        },
+        {
+          title: 'Oclocky',
+          detail:
+            'Turn a spare phone or tablet into a desk clock. Install it once and it keeps working offline.',
+          href: 'https://www.oclocky.xyz/',
+          external: true,
         },
         {
           title: 'Play Grow-y',
@@ -367,7 +382,7 @@ export const servicePagesContent = {
     content: {
       heading: 'Connected Hardware & IoT in Melbourne',
       intro:
-        'I build connected devices that measure, monitor or control something in the physical world. That can mean a temperature sensor, an equipment monitor or a Raspberry Pi display with a custom interface.',
+        'I build prototypes that connect sensors, buttons and displays. My Raspberry Pi projects include a handheld Pokédex and a dashboard for temperature, humidity and air pressure.',
       overviewHeading: 'Choosing a sensor and controller',
       paragraphs: [
         'I start with what you need to measure, where the device will sit and how it will get power. That determines the sensor, enclosure and controller. The build might use an Arduino, a Raspberry Pi or another embedded Linux device.',
@@ -412,10 +427,11 @@ export const servicePagesContent = {
           href: '/projects/zegamame-pokedex',
         },
         {
-          title: 'Electrical installation',
+          title: 'Raspberry Pi sensor dashboard',
           detail:
-            'For projects that also need electrical work, the installation can be discussed alongside the device and software requirements.',
-          href: '/services/electrician-melbourne',
+            'Three physical buttons let you browse graphs of temperature, humidity and air pressure. See the Python source on GitHub.',
+          href: 'https://github.com/Sleuth420/tricorder',
+          external: true,
         },
       ],
       cta: 'Tell me what you want to measure or control, where the device will operate and what power or internet connection is available.',
@@ -435,7 +451,7 @@ export const servicePagesContent = {
       overviewHeading: 'Planning pages around customer enquiries',
       paragraphs: [
         'I start with the questions people ask before they enquire. We check which pages already answer them, choose what to update or publish first, and track the visits and enquiries those pages receive.',
-        'I also build and maintain directories and guides, including Op Shops Hub and The Granny Flat Guide. That work informs how I organise information, plan location pages and track search performance.',
+        'On Op Shops Hub, someone planning a shopping trip can look up stores by suburb. Someone clearing out a wardrobe needs donation information. I organise the site around both questions.',
       ],
       commonJobs: [
         'Content plans for small business websites',

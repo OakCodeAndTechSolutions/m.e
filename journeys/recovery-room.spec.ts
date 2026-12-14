@@ -53,7 +53,7 @@ test('touching wiring actions during the tour does not advance the stop or chang
   hasTouch,
 }) => {
   test.skip(!hasTouch, 'Touch compatibility click regression');
-  test.setTimeout(180_000);
+  test.setTimeout(process.env.CI ? 360_000 : 180_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#explore');
   const room = page.getByRole('dialog', { name: 'Explore the wired home' });
@@ -81,7 +81,9 @@ test('touching wiring actions during the tour does not advance the stop or chang
   await button('Trace wiring').tap();
   await room.getByLabel('Circuit to trace').selectOption('power-1');
   await button('View appliance').tap();
-  await expect(button('Back to board')).toBeVisible({ timeout: 60_000 });
+  await expect(room.locator('#room-circuit-trace')).toBeHidden();
+  // The first kitchen visit also loads the models and compiles their shaders.
+  await expect(button('Back to board')).toBeVisible({ timeout: process.env.CI ? 120_000 : 60_000 });
   await button('Back to board').tap();
   await button('Open switchboard').tap();
   await expect(button('Remove inner cover')).toBeVisible();

@@ -149,11 +149,45 @@ test('software leads to the Smythy case study and its public calculator', async 
   const filters = page.getByRole('navigation', { name: 'Filter projects' });
   await filters.getByRole('link', { name: 'Software', exact: true }).click();
   await expect(page).toHaveURL('/projects/filter/software');
-  await page.getByRole('link', { name: /Read the build for Electrician Management App/ }).click();
+  await page.getByRole('link', { name: /View project – Smythy for electricians/ }).click();
   await expect(page).toHaveURL('/projects/electrician-management-app');
-  await expect(page.getByRole('heading', { name: 'Electrician Management App' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Smythy for electricians' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Try the electrical calculators/ })).toHaveAttribute(
     'href',
+    'https://smythy.app/electrical-calculators'
+  );
+  await expect(page.getByRole('link', { name: /Walk through the EV charger job/ })).toHaveAttribute(
+    'href',
     'https://smythy.app/'
+  );
+  await expect(page.getByRole('link', { name: /Reports and worksheets/ })).toHaveAttribute(
+    'href',
+    'https://smythy.app/electrical-reports'
+  );
+});
+
+test('the portfolio links to live publications, apps and hardware source code', async ({
+  page,
+}) => {
+  await page.goto('/projects/filter/web');
+  await page.getByRole('link', { name: 'View the collection' }).click();
+  await expect(page).toHaveURL('/publications');
+  await expect(page.getByRole('link', { name: 'Carry On Check' })).toHaveAttribute(
+    'href',
+    'https://carryoncheck.com.au'
+  );
+  await expect(page.getByRole('link', { name: 'Aussie Coin Guide' })).toHaveAttribute(
+    'href',
+    'https://aussiecoinguide.com.au'
+  );
+  await page.goto('/projects/filter/software');
+  await expect(page.getByRole('link', { name: /Open Oclocky/ })).toHaveAttribute(
+    'href',
+    'https://www.oclocky.xyz/'
+  );
+  await page.goto('/projects/filter/iot');
+  await expect(page.getByRole('link', { name: /View the Tricorder code/ })).toHaveAttribute(
+    'href',
+    'https://github.com/Sleuth420/tricorder'
   );
 });

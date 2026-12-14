@@ -47,8 +47,8 @@ test('faded project stages ignore clicks and reveal links on keyboard focus', as
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
-  const chapter = page.getByRole('article', { name: 'Electrician Management App', exact: true });
-  const link = chapter.getByRole('link', { name: 'Electrician Management App', exact: true });
+  const chapter = page.getByRole('article', { name: 'Smythy for electricians', exact: true });
+  const link = chapter.getByRole('link', { name: 'Smythy for electricians', exact: true });
   await expect(chapter).toHaveAttribute('data-pin', 'true');
   await chapter.evaluate((node) => {
     const rect = node.getBoundingClientRect();

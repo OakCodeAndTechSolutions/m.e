@@ -11,7 +11,7 @@ import { BASE_URL } from '@/lib/site';
 export const metadata: Metadata = generateSeoMetadata({
   title: 'Australian Directories and Guides | Ricky Oakley',
   description:
-    'Australian directories and guides built by Ricky Oakley, covering op shops, local services, EV charging and granny flats.',
+    'Explore Ricky Oakley’s Australian directories and guides, from Op Shops Hub and EV Charger Near Me to Carry On Check and Aussie Coin Guide.',
   type: 'website',
   canonical: `${BASE_URL}/publications`,
 });
@@ -46,8 +46,9 @@ export default function PublicationsPage() {
             Publications
           </h1>
           <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            I build directories for finding local services, from op shops to public EV chargers. I
-            also publish The Granny Flat Guide for people comparing costs and suppliers.
+            I build and run these Australian directories and guides. Use the maps to find local
+            services, compare baggage allowances for a trip or look up a coin you found in your
+            change.
           </p>
         </header>
         <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">

@@ -1,11 +1,4 @@
-export interface OperatedSite {
-  name: string;
-  url: string;
-  stack: string;
-  publicationDescription: string;
-}
-
-export interface Publication {
+interface Publication {
   name: string;
   url: string;
   description: string;
@@ -13,54 +6,59 @@ export interface Publication {
 }
 
 /** Directories and guides operated by OakCodeAndTechSolutions. */
-export const operatedSites: OperatedSite[] = [
+export const operatedPublications: Publication[] = [
   {
     name: 'Op Shops Hub',
     url: 'https://opshopshub.com',
     stack: 'WordPress, PHP, ACF',
-    publicationDescription:
-      'Australian directory of op shops, thrift stores, and charity retailers. Find stores by suburb and read donation guidance.',
+    description: 'Find op shops by suburb, plan a trip on the map and check what you can donate.',
   },
   {
     name: 'Dog Grooming Australia',
     url: 'https://dog-grooming.online',
     stack: 'WordPress, PHP, ACF',
-    publicationDescription:
-      'Directory of mobile and salon dog groomers across Australia with price guides and location search.',
+    description:
+      'Use the map to find mobile dog groomers and salons near you, then save a shortlist.',
   },
   {
     name: 'Computer Repairs Near Me',
     url: 'https://computerrepairsnear.me',
     stack: 'WordPress, PHP, ACF',
-    publicationDescription:
-      'Find local computer repair businesses and read guides to common repair questions.',
+    description: 'Compare local repair shops with technicians who can visit you or help remotely.',
   },
   {
     name: 'Laundry Services Near Me',
     url: 'https://laundryservicesnear.me',
     stack: 'WordPress, PHP, ACF',
-    publicationDescription:
-      'Find Australian laundromats and dry cleaners, with guides to the services they offer.',
+    description:
+      'Check opening hours, payment options and services at nearby laundromats and dry cleaners.',
   },
   {
     name: 'EV Charger Near Me',
     url: 'https://evchargernear.me',
     stack: 'WordPress, PHP, ACF',
-    publicationDescription:
-      'Australian EV charger finder with suburb and station pages covering networks across the country.',
+    description:
+      'Plan charging stops along your route. Compare plug types, charging speeds and networks.',
   },
   {
     name: 'The Granny Flat Guide',
     url: 'https://thegrannyflatguide.com',
     stack: 'WordPress, PHP',
-    publicationDescription:
-      'An Australian guide to granny flat costs, planning considerations and builder listings.',
+    description:
+      'Estimate a budget for a granny flat and prepare a project brief to share with builders.',
+  },
+  {
+    name: 'Carry On Check',
+    url: 'https://carryoncheck.com.au',
+    stack: 'Node.js, JavaScript',
+    description:
+      'Enter the size and weight of your packed bag to compare cabin baggage limits across two flights.',
+  },
+  {
+    name: 'Aussie Coin Guide',
+    url: 'https://aussiecoinguide.com.au',
+    stack: 'Node.js, JavaScript',
+    description:
+      'Identify Australian coins by year and design, compare auction results and save your collection on your device.',
   },
 ];
-
-export const operatedPublications: Publication[] = operatedSites.map((site) => ({
-  name: site.name,
-  url: site.url,
-  description: site.publicationDescription,
-  stack: site.stack,
-}));

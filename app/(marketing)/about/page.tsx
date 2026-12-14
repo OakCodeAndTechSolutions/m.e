@@ -26,9 +26,9 @@ const timeline = [
   {
     title: 'Software for electricians',
     description:
-      'Preparing quotes, scheduling work and keeping job notes gave me the idea for my electrician management app. I built it with Vue, Nuxt and Django.',
+      'You can use Smythy’s calculators and print a site report without an account. I’m also testing a separate contractor app for quotes, schedules and invoices.',
     href: '/projects/electrician-management-app',
-    label: 'The management app',
+    label: 'Explore Smythy',
   },
   {
     title: 'Websites and hardware',
@@ -58,9 +58,9 @@ const cards: {
     icon: Building,
     title: 'Planning a website',
     description:
-      'I start with what your customers come to do. For Perri Electrics, that meant finding an installation service and contacting the electrician about it.',
+      'On Perri Electrics’ website, a new customer can choose an appliance and request a quote. Customers who booked through a store can send a question with their booking reference.',
     href: '/projects/perri-electrics',
-    label: 'See the Perri website build',
+    label: 'See how Perri handles bookings',
   },
   {
     icon: Heart,
@@ -95,9 +95,9 @@ export default function AboutPage() {
             I’m Ricky Oakley
           </h1>
           <p className="mt-3 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-            I’m a Melbourne sparky who also writes software. Quoting electrical jobs led me to build
-            a job-management app. These days my work ranges from electrical installations to
-            websites, web apps and connected hardware.
+            I’m a Melbourne sparky and software developer. I built Smythy to help electricians keep
+            their calculations and site notes together. I also build websites for local businesses
+            and community groups.
           </p>
           <p className="mt-3 text-sm font-medium">{ELECTRICAL_CREDENTIALS}</p>
           <div className="mt-4 flex flex-wrap gap-2 sm:mt-6">
