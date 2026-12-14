@@ -30,6 +30,7 @@ export function LearningHud() {
     traceDetail,
     setTraceDetail,
     circuitVisit,
+    preparingKitchen,
     visitCircuit,
     play,
     dispatchRoom,
@@ -43,7 +44,8 @@ export function LearningHud() {
   const trace = CIRCUIT_TRACES.find((c) => c.id === traceCircuit);
   const current = nearBoard || coverOpen ? 'submain' : circuitVisit?.id;
   const { appliance, next } = traceNavigation(traceCircuit, current);
-  const atLights = traceCircuit === ROOM_LOADS.lighting && current === traceCircuit;
+  const atLights =
+    !preparingKitchen && traceCircuit === ROOM_LOADS.lighting && current === traceCircuit;
   const lightsSupplied = liveById[ROOM_LOADS.lighting];
   const closePanel = () => {
     setPanelOpen(false);
@@ -105,7 +107,12 @@ export function LearningHud() {
           <Cable size={16} className={trace ? 'text-amber-300' : undefined} aria-hidden />
           {trace && !panelOpen ? trace.name : 'Trace wiring'}
         </TouchButton>
-        {next && !panelOpen && !traceDetail && (
+        {preparingKitchen && !panelOpen && (
+          <span role="status" className={BUTTON}>
+            Preparing kitchen…
+          </span>
+        )}
+        {next && !preparingKitchen && !panelOpen && !traceDetail && (
           <TouchButton type="button" className={BUTTON} onClick={() => visit(next.id)}>
             {next.id === 'submain' && <ArrowLeft aria-hidden size={14} />}
             {next.label}

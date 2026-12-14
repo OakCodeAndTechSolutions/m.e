@@ -18,8 +18,24 @@ test('follow the kitchen lights, inspect the next breaker and step back by keybo
   await entrance.click();
   await expect(button('Open switchboard')).toBeVisible({ timeout: 100_000 });
   await button('Trace wiring').click();
-  await button('Follow kitchen lights').click();
-  await button('View kitchen lights').click();
+
+  // Hold one essential model so a fast connection cannot hide a premature light control.
+  const island = Promise.withResolvers<void>();
+  let islandRequested = false;
+  await page.route('**/house/kitchen-island.glb*', async (route) => {
+    islandRequested = true;
+    await island.promise;
+    await route.continue();
+  });
+  try {
+    await button('Follow kitchen lights').click();
+    await button('View kitchen lights').click();
+    await expect.poll(() => islandRequested, { timeout: 20_000 }).toBe(true);
+    await expect(room.getByRole('status').filter({ hasText: 'Preparing kitchen…' })).toBeVisible();
+    await expect(button('Turn lights off')).toHaveCount(0);
+  } finally {
+    island.resolve();
+  }
   await button('Turn lights off').click({ timeout: 60_000 });
   await button('Turn lights on').click();
   await button('Back to board').click();

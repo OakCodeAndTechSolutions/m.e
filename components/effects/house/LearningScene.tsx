@@ -44,6 +44,16 @@ function FurnishingArea({ progressive, children }: { progressive: boolean; child
   return progressive ? <Suspense fallback={null}>{children}</Suspense> : children;
 }
 
+/** Commits only once the island, cabinets and appliances share a complete frame. */
+function KitchenReady() {
+  const { setKitchenReady } = useGameInput();
+  useEffect(() => {
+    setKitchenReady(true);
+    return () => setKitchenReady(false);
+  }, [setKitchenReady]);
+  return null;
+}
+
 export function LearningScene({
   controlsEnabled,
   children,
@@ -134,6 +144,9 @@ export function LearningScene({
           onToggleSink={() => onInteract('sink')}
           onToggleBoil={() => onInteract('cooktop')}
         />
+        <KitchenReady />
+        {/* The tableware includes a bowl and chopping board on the kitchen benches. */}
+        {children}
       </FurnishingArea>
       <FurnishingArea progressive={progressive}>
         <LoungeRun
@@ -144,7 +157,6 @@ export function LearningScene({
           onToggleTv={() => onInteract('tv')}
           onToggleDrawer={onInteract}
         />
-        {children}
       </FurnishingArea>
       <Suspense fallback={null}>
         <AboutPortraits />

@@ -1,5 +1,16 @@
 import { ROOM_LOADS, CIRCUITS, ROOM_CIRCUIT_IDS, circuitNumber } from '../switchboard/circuit-data';
 
+// The lounge can be visited while the separate kitchen model group is still streaming.
+export const kitchenDestinations = new Set<string>([
+  ROOM_LOADS.lighting,
+  ROOM_LOADS.induction,
+  ROOM_LOADS.oven,
+  ROOM_LOADS.fridge,
+  ROOM_LOADS.power,
+  'fridge-plug',
+  'dishwasher-plug',
+]);
+
 const destinations: Record<string, string> = {
   [ROOM_LOADS.induction]: 'Up into the ceiling, then to the kitchen isolator and cooktop.',
   [ROOM_LOADS.oven]: 'Up into the ceiling, then down behind the built-in oven.',

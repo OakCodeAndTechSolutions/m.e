@@ -115,6 +115,9 @@ Existing CC-BY product models and CC0 textures retain their credits under
 
 ## Rendering and assets
 
+A guided jump to a kitchen fitting waits for the kitchen models to mount. The board and
+lounge remain usable while they load. Hiding the trace cancels a pending jump.
+
 The preview renders on demand; walking renders continuously, and hidden pages pause.
 Entering fullscreen moves a persistent portal host rather than recreating WebGL.
 HUD hints have a separate context so they do not reconcile the house while walking.

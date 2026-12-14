@@ -16,6 +16,7 @@ import {
   type RoomPlayState,
   type RoomPlayAction,
 } from './room-play';
+import { kitchenDestinations } from './circuit-trace';
 
 export type MobileKeys = {
   forward: boolean;
@@ -40,6 +41,8 @@ export type GameInputApi = {
   traceDetail: boolean;
   setTraceDetail: (value: boolean) => void;
   circuitVisit: { id: string } | null;
+  preparingKitchen: boolean;
+  setKitchenReady: (ready: boolean) => void;
   visitCircuit: (id: string | null) => void;
   pointerHint: string | null;
   setPointerHint: (value: string | null) => void;
@@ -78,6 +81,9 @@ export function GameInputProvider({ children }: { children: ReactNode }) {
   const [traceCircuit, setCircuit] = useState('');
   const [traceDetail, setTraceDetail] = useState(false);
   const [circuitVisit, setCircuitVisit] = useState<GameInputApi['circuitVisit']>(null);
+  const [kitchenReady, setKitchenReady] = useState(false);
+  const preparingKitchen =
+    !kitchenReady && !!circuitVisit && kitchenDestinations.has(circuitVisit.id);
   const setTraceCircuit = useCallback((id: string) => {
     setCircuit(id);
     setCircuitVisit(null);
@@ -127,6 +133,8 @@ export function GameInputProvider({ children }: { children: ReactNode }) {
       traceDetail,
       setTraceDetail,
       circuitVisit,
+      preparingKitchen,
+      setKitchenReady,
       visitCircuit,
       setPointerHint,
       setPointerHintsEnabled,
@@ -145,6 +153,7 @@ export function GameInputProvider({ children }: { children: ReactNode }) {
       setTraceCircuit,
       traceDetail,
       circuitVisit,
+      preparingKitchen,
       visitCircuit,
       play,
       takeStep,

@@ -85,6 +85,7 @@ export function Player({
     setTraceCircuit,
     traceDetail,
     circuitVisit,
+    preparingKitchen,
     visitCircuit,
     setTraceDetail,
     mobileKeys,
@@ -328,8 +329,11 @@ export function Player({
     // A tab resume or shader compilation must not fling the camera across the room.
     delta = Math.min(delta, 0.1);
     cameraTransition.current = Math.max(0, cameraTransition.current - delta);
+    if (enabled && preparingKitchen) onNeedFurnishings?.();
     const circuitJump =
-      enabled && circuitVisit && circuitVisit !== visitedCircuit.current ? circuitVisit : null;
+      enabled && !preparingKitchen && circuitVisit && circuitVisit !== visitedCircuit.current
+        ? circuitVisit
+        : null;
     const tourJump =
       enabled && portfolioStop && portfolioStop.sequence !== visitedStop.current
         ? portfolioStop
