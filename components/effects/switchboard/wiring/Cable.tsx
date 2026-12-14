@@ -10,9 +10,9 @@ import {
   SRGBColorSpace,
 } from 'three';
 import { useSwitchboard } from '../SwitchboardContext';
-import { CIRCUIT_TRACES } from '../learning-room/circuit-trace';
-import { useGameInput } from '../learning-room/GameInputContext';
-import { useRoomTarget } from '../learning-room/use-room-target';
+import { CIRCUIT_TRACES } from '../../scene/circuit-trace';
+import { useGameInput } from '../../scene/GameInputContext';
+import { useRoomTarget } from '../../scene/use-room-target';
 import { cableGeometry } from './cable-geometry';
 import { CABLE_COLOR } from './board-cables';
 import type { CableSamples } from './cable-route';

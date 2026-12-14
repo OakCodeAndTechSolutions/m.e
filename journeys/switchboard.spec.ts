@@ -1,3 +1,4 @@
+import { sceneFrame } from './scene-frame';
 import { expect, test } from '@playwright/test';
 import { PerspectiveCamera, Vector3 } from 'three';
 import {
@@ -7,11 +8,8 @@ import {
   type Vec3,
 } from '../components/effects/switchboard/circuit-data';
 import { DIN_Z, MM, NOSE_LAYOUT } from '../components/effects/switchboard/din';
-import {
-  BOARD_INSPECT,
-  boardLocalToWorld,
-} from '../components/effects/switchboard/learning-room/room-layout';
-import { boardInspectCameraAnchor } from '../components/effects/switchboard/learning-room/player-motion';
+import { BOARD_INSPECT, boardLocalToWorld } from '../components/effects/house/room-layout';
+import { boardInspectCameraAnchor } from '../components/effects/house/player/player-motion';
 import { boardCableEntry } from '../components/effects/switchboard/wiring/board-cables';
 
 test('a phone visitor can trace a cable, trip its breaker and refit the cover', async ({
@@ -41,15 +39,7 @@ test('a phone visitor can trace a cable, trip its breaker and refit the cover', 
   const canvas = room.locator('canvas');
   const cable = 'light-1';
   const tapPart = async (point: Vec3, detail = false) => {
-    // HUD changes commit before the next 3D frame. Give the renderer a frame
-    // to position the camera and expose the hit targets, including on software GPUs.
-    const bounds = await canvas.evaluate(async (node) => {
-      await new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-      );
-      const { x, y, width, height } = node.getBoundingClientRect();
-      return { x, y, width, height };
-    });
+    const bounds = await sceneFrame(canvas);
     const aspect = bounds.width / bounds.height;
     const anchor = boardInspectCameraAnchor(aspect, true, detail ? cable : '');
     const camera = new PerspectiveCamera(BOARD_INSPECT.fov, aspect, 0.04, 60);

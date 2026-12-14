@@ -9,7 +9,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from layout import CATALOGUE, CIRCUITS, ENTRIES, PRINTS, ROOT, SHEET, uv_rect  # noqa: E402
+from layout import CABLES, CATALOGUE, CIRCUITS, ENTRIES, PRINTS, ROOT, SHEET, uv_rect  # noqa: E402
 
 S = 4  # supersampled, then reduced for both sheets
 FONTS = Path('C:/Windows/Fonts')
@@ -159,7 +159,7 @@ def caution():
 def legend():
     """A printed card behind a clear carrier. The main switch is picked out in red."""
     a = Area('strip', '#f3f2ee')
-    cell = a.w / 13
+    cell = a.w / (len(CIRCUITS) + 1)
     for i, label in enumerate([('MAIN', ('SWITCH',))] + [(str(n + 1), c[2]) for n, c in enumerate(CIRCUITS)]):
         x = i * cell
         head, lines = label
@@ -195,7 +195,7 @@ def schedule():
             a.text(650, y, f'{size} mm²', 20, INK, weight='Regular')
             a.text(800 + (n % 3) * 4, y - 1, '✓', 25, pen, family='seguisym.ttf')
     a.text(36, 536, 'Main switch 63 A', 21, INK, weight='Regular')
-    a.text(36, 568, 'Sub-main 16 mm²', 21, INK, weight='Regular')
+    a.text(36, 568, f"Sub-main {CABLES['submain']['area']} mm²", 21, INK, weight='Regular')
     a.text(452, 536, 'Installed by', 21, INK, weight='Regular')
     a.text(582, 534, 'R. Oakley', 34, pen, family='segoepr.ttf')
     a.text(452, 574, 'Licence A61270   REC 29212', 21, INK, weight='Regular')
@@ -246,7 +246,7 @@ def sheet():
     for i, ident in enumerate(ENTRIES):
         index = next((n for n, c in enumerate(CIRCUITS) if c[0] == ident), None)
         value = 'SUB' if index is None else str(index + 1)
-        tags.text((i + .5) * tags.w / 8, 34, value, 46, INK, 'mm', weight='Bold', fit=74)
+        tags.text((i + .5) * tags.w / len(ENTRIES), 34, value, 46, INK, 'mm', weight='Bold', fit=74)
     areas.append(tags)
     for a in areas:
         a.place(out)

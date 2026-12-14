@@ -515,7 +515,7 @@ def cover(fin):
     """White front plate with one 45 mm opening, quarter-turn fasteners and the circuit strip."""
     w, h = BOX['apertureWidth'] - 4, BOX['apertureHeight'] - 4
     z0, z1 = COVER_BACK, COVER_BACK + 2
-    half, nose_half = 13 * PITCH / 2 + .8, DIN['noseHeight'] / 2 + .8
+    half, nose_half = (len(CIRCUITS) + 1) * PITCH / 2 + .8, DIN['noseHeight'] / 2 + .8
     outer = box('Front plate', (0, 0, (z0 + z1) / 2), (w, h, z1 - z0), fin.white)
     cut(outer, box('Opening', (0, 0, z0), (half * 2, nose_half * 2, 12)))
     bevel(outer, .6, 3)
@@ -613,7 +613,7 @@ def comb(fin):
     """MAXBAR: white insulated 1P+N comb with its green strip and yellow end covers."""
     parts = []
     y, z = HALF + 7.6, CLAMP
-    x0, x1 = MAIN_X - 8.2, pole_x(11) + 8.8
+    x0, x1 = MAIN_X - 8.2, pole_x(len(CIRCUITS) - 1) + 8.8
     mid, length = (x0 + x1) / 2, x1 - x0
     parts += [box('Comb body', (mid, y, z + 2.8), (length, 9.8, 4.8), fin.case, .5, 3),
               box('Comb back', (mid, y + 1, z - 3.4), (length, 11.4, 3.6), fin.case, .5, 3),
@@ -622,7 +622,7 @@ def comb(fin):
     for x in (x0 - 1, x1 + 1):
         parts += [box('Comb end cover', (x, y + .8, z - .2), (3.4, 14, 13.4), fin.yellow, .8, 3),
                   box('End cover tab', (x, y + 9, z - 1), (3, 4, 6), fin.yellow, .5)]
-    for x in [MAIN_X] + [pole_x(i) + side * TERMINAL for i in range(12) for side in (-1, 1)]:
+    for x in [MAIN_X] + [pole_x(i) + side * TERMINAL for i in range(len(CIRCUITS)) for side in (-1, 1)]:
         parts.append(box('Comb pin', (x, HALF + .6, z), (3.4, 10, 1.5), fin.copper, .2))
         parts.append(box('Comb pin shroud', (x, HALF + 2, z + .2), (5, 2.6, 4.6), fin.case, .4, 1))
     parts += [box('Neutral infeed', (pole_x(0) - TERMINAL, y + 11.4, z), (10.4, 12, 12), fin.case, 1, 3),
@@ -957,7 +957,7 @@ def conductors(fin):
         obj = sweep(f'wire:{circuit}:sheath', path, rounded_rectangle(w, t, t / 2 - .01, 7), fin.sheath)
         u0, v0, u1, v1 = uv_rect('tags')
         tag = print_plane(f'tag:{circuit}', 'tags', (x, top - 12, ENTRY_Z + t / 2 + .5), fin, size=(min(w + 1.5, 15), 7))
-        step = (u1 - u0) / 8
+        step = (u1 - u0) / len(ENTRIES)
         layer = tag.data.uv_layers[0]
         edge = .04 if circuit == 'submain' else .14
         for item in layer.data:
@@ -965,10 +965,9 @@ def conductors(fin):
         parts[circuit] = [obj, tag]
 
     # Load looms: two layers deep, with the first pole to leave on the inside of the bend.
-    looms = {-1: ['hot-plates', 'wall-oven', 'power-1'], 1: ['fridge', 'light-2', 'light-1', 'power-2']}
     ties = []
     bends = random.Random(51)
-    for side, order in looms.items():
+    for side, order in LOOMS.items():
         lane = 0.0
         rows = []
         for circuit in order:

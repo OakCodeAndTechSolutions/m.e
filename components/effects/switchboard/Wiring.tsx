@@ -3,10 +3,10 @@
 import { useEffect, useLayoutEffect, useMemo } from 'react';
 import { Mesh, MeshStandardMaterial, type Material } from 'three';
 import { partName, useBoardModel } from './BoardModel';
-import { CIRCUITS, circuitDisplayName, type Vec3 } from './circuit-data';
+import { CIRCUITS, type Vec3 } from './circuit-data';
 import { BOARD_METRES_PER_UNIT, MM } from './din';
-import { useGameInput } from './learning-room/GameInputContext';
-import { useRoomTarget } from './learning-room/use-room-target';
+import { useGameInput } from '../scene/GameInputContext';
+import { useRoomTarget } from '../scene/use-room-target';
 import { BOARD_CABLE_ENTRIES, CABLE_SIZE } from './wiring/board-cables';
 
 /** The numbered tag on each sheath selects its circuit to trace. */
@@ -14,8 +14,7 @@ function CableTag({ circuitId, at, width }: { circuitId: string; at: Vec3; width
   const { setTraceCircuit, setTraceDetail } = useGameInput();
   const circuit = CIRCUITS.find((c) => c.id === circuitId);
   const target = useRoomTarget({
-    prompt:
-      'Trace ' + (circuit ? circuitDisplayName(circuit.label).toLowerCase() : 'incoming supply'),
+    prompt: 'Trace ' + (circuit?.label ?? 'incoming supply'),
     activate: () => {
       setTraceDetail(false);
       setTraceCircuit(circuitId);

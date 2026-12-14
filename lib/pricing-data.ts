@@ -16,7 +16,6 @@ export interface PricingTier extends PricingOffer {
 export interface PricingPackageSection {
   id: string;
   services: ProjectType[];
-  badge: string;
   title: string;
   description: string;
   tiers: PricingTier[];
@@ -48,7 +47,6 @@ export const packageSections: PricingPackageSection[] = [
   {
     id: 'wordpress',
     services: ['website'],
-    badge: 'WordPress Development',
     title: 'WordPress Packages',
     description:
       'Packages for a single-page website, a growing business or a larger site with more features.',
@@ -107,7 +105,6 @@ export const packageSections: PricingPackageSection[] = [
   {
     id: 'custom-development',
     services: ['custom_app', 'website'],
-    badge: 'Custom Development',
     title: 'Custom Development Rates',
     description:
       'Hourly rates for fixes, new features and application development. The rate depends on the complexity and responsibilities of the project.',
@@ -175,10 +172,10 @@ export const packageSections: PricingPackageSection[] = [
 ];
 
 export const electricalRates: ElectricalRate[] = [
-  { label: 'Residential', rate: 'From $85/hour*' },
-  { label: 'Commercial', rate: 'From $95/hour*' },
-  { label: 'Industrial', rate: 'From $110/hour*' },
-  { label: 'Urgent callouts (by appointment)', rate: 'From $120/hour*' },
+  { label: 'Residential', rate: 'From $85/hour' },
+  { label: 'Commercial', rate: 'From $95/hour' },
+  { label: 'Industrial', rate: 'From $110/hour' },
+  { label: 'Urgent callouts (by appointment)', rate: 'From $120/hour' },
 ];
 
 export const electricalServicesList = [

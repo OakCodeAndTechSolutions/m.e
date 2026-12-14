@@ -3,6 +3,7 @@ import {
   HOUSE_FRAME_COUNT,
   HOUSE_ROUTE_FPS,
   atClosedBoardPose,
+  filmProjects,
   houseFilmPosition,
   houseFilmSource,
   houseFrameAt,
@@ -14,11 +15,28 @@ import {
   sampleHouseFrame,
   type HouseFraming,
 } from './house-scroll-route';
+import { featuredProjects } from './portfolio-projects';
 
 const framings: HouseFraming[] = ['portrait', 'square', 'landscape'];
 const segments = houseScrollStops.length - 1;
 
 describe('the house film route', () => {
+  it('matches each scene to its project even if the catalogue changes order or grows', () => {
+    const added = { ...featuredProjects[0], slug: 'another-case-study' };
+    const scenes = filmProjects([added, ...featuredProjects].reverse());
+    expect(scenes.map(({ project, stop }) => [stop.id, project.slug, stop.exhibit])).toEqual([
+      ['dining', 'electrician-management-app', 'electrician-management-app'],
+      ['lounge-tv', 'perri-electrics', 'gallery'],
+      ['coffee-table', 'zegamame-pokedex', 'zegamame-pokedex'],
+    ]);
+    for (const { project, stop } of scenes) {
+      expect(stop.selector).toBe(`[aria-labelledby="home-${project.slug}"]`);
+    }
+    expect(() =>
+      filmProjects(featuredProjects.filter((p) => p.slug !== 'perri-electrics'))
+    ).toThrow(/lounge-tv.*perri-electrics/);
+  });
+
   it('shows each chapter’s rendered stop exactly when the page reaches it', () => {
     houseScrollStops.forEach((_, index) => {
       expect(houseFrameAt(index / segments)).toBe(houseStopFrames[index]);

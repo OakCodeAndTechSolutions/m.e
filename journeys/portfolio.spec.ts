@@ -1,5 +1,63 @@
 import { expect, test } from '@playwright/test';
 
+for (const [service, slug, type, label, proof] of [
+  [
+    'Electrical services',
+    'electrician-melbourne',
+    'electrical',
+    'Electrical work',
+    'interactive-house',
+  ],
+  ['Web development', 'web-developer-melbourne', 'website', 'Website', 'perri-electrics'],
+]) {
+  test(`${service} leads to relevant work and a preselected quote in two clicks`, async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.locator('#immersive-hero').getByRole('link', { name: service, exact: true }).click();
+    await expect(page).toHaveURL(`/services/${slug}`);
+    const hero = page
+      .locator('main section')
+      .filter({ has: page.locator('h1') })
+      .first();
+    await expect(hero.locator(`a[href="/projects/${proof}"]`)).toBeVisible();
+    await expect(hero.getByRole('link', { name: 'View pricing' })).toHaveAttribute(
+      'href',
+      /^\/pricing/
+    );
+    await hero.getByRole('link', { name: 'Request a quote', exact: true }).click();
+    await expect(page).toHaveURL(`/contact?service=${type}`);
+    await expect(page.locator('form').getByText(label, { exact: true })).toBeVisible();
+  });
+}
+
+test('the switchboard case study compares matched renders without loading the room', async ({
+  page,
+}) => {
+  const models: string[] = [];
+  page.on('request', (req) => {
+    if (new URL(req.url()).pathname.startsWith('/models/')) models.push(req.url());
+  });
+  await page.goto('/projects/interactive-house');
+  const figure = page.locator('main figure');
+  for (const [name, asset] of [
+    ['Clay', 'house-clay'],
+    ['Wireframe', 'house-mesh'],
+    ['Finished', 'landscape-open-board'],
+  ]) {
+    const button = page.getByRole('button', { name, exact: true });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(figure.locator('img')).toHaveAttribute('src', new RegExp(asset));
+    await figure.locator('img').evaluate((image: HTMLImageElement) => image.decode());
+  }
+  await expect(page.getByRole('link', { name: 'Inspect the switchboard in 3D' })).toHaveAttribute(
+    'href',
+    '/#explore'
+  );
+  expect(models).toEqual([]);
+});
+
 test('electrical work leads to an electrical enquiry', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'View selected work' }).click();

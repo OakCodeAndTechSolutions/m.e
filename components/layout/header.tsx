@@ -13,6 +13,9 @@ import { cn } from '@/lib/utils';
 
 const linkClass =
   'inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const topServices = companyLinks.filter(({ href }) => href === '/services' || href === '/pricing');
+const desktopLinks = [...topServices, ...mainNav];
+const moreLinks = companyLinks.filter((item) => !topServices.includes(item));
 const mobileLinks = mainNav.filter(({ href }) => href !== '/about');
 const mobileMoreLinks = [...companyLinks, { href: '/about', label: 'About' }];
 
@@ -140,8 +143,15 @@ export default function Header() {
         linkAppearance(href)
       ),
     };
+    if (home && href === '/projects') {
+      return (
+        <a key={href} href="#selected-work" aria-label="View selected work" {...props}>
+          {label}
+        </a>
+      );
+    }
     return href === '/#explore' ? (
-      <RoomLaunchLink key={href} {...props}>
+      <RoomLaunchLink key={href} aria-label="Explore the house" {...props}>
         {label}
       </RoomLaunchLink>
     ) : (
@@ -186,7 +196,7 @@ export default function Header() {
           className="hidden items-center gap-1 [@container(min-width:64rem)]:flex group-data-[wide=true]/header:!flex group-data-[wide=false]/header:!hidden"
           aria-label="Main navigation"
         >
-          {mainNav.map((item) => primaryLink(item))}
+          {desktopLinks.map((item) => primaryLink(item))}
           <div
             className="relative"
             onBlur={(event) => {
@@ -200,7 +210,7 @@ export default function Header() {
               className={cn(
                 linkClass,
                 'gap-1.5 text-muted-foreground hover:bg-muted hover:text-foreground',
-                (moreOpen || companyLinks.some((link) => isActive(link.href))) && 'text-primary'
+                (moreOpen || moreLinks.some((link) => isActive(link.href))) && 'text-primary'
               )}
               aria-label="More pages"
               aria-expanded={moreOpen}
@@ -213,7 +223,7 @@ export default function Header() {
               hidden={!moreOpen}
               className="absolute right-0 top-[calc(100%+0.5rem)] min-w-44 rounded-lg border border-border bg-popover p-1.5 shadow-xl"
             >
-              {companyLinks.map((item) => (
+              {moreLinks.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}

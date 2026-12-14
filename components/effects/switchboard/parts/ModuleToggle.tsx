@@ -5,7 +5,7 @@ import type { Group } from 'three';
 import { BOARD } from '../circuit-data';
 import { DevicePart } from '../devices/DeviceRow';
 import { MM, NOSE_LAYOUT } from '../din';
-import { useRoomTarget } from '../learning-room/use-room-target';
+import { useRoomTarget } from '../../scene/use-room-target';
 
 type Props = {
   handleRef: RefObject<Group | null>;

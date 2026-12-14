@@ -5,8 +5,17 @@ import { blogPosts, type BlogPost } from './posts';
 
 export type { BlogPost };
 
+export function formatPostDate(date: string, month: 'short' | 'long') {
+  return new Date(date).toLocaleDateString('en-AU', {
+    year: 'numeric',
+    month,
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 export function getAllPosts(): BlogPost[] {
-  return [...blogPosts]
+  return blogPosts
     .filter((post) => post.published)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }

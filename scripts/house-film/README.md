@@ -10,6 +10,10 @@ opens and the inner cover comes away, the close-ups are in blue dusk, and the ma
 brings up the house. `EVENING` in `film.py` sets the sun, sky, lamps, exposure and white
 balance along the route.
 
+To rebuild the portfolio’s matching clay and wireframe views, run
+`blender -b .cache/house-film/window-light.blend --python-exit-code 1 --python scripts/house-film/structure.py`
+after building the set and exporting the route. Both use the landscape camera at the open-board stop.
+
 ## Photographic references
 
 - [AJD Electrical Solutions, Melbourne installations](https://ajdelectricalsolutions.com.au/switchboard-upgrades-melbourne) informed the neutral white cover, the darker screw wells and the variation in metal reflections.
@@ -27,7 +31,7 @@ the canopy or sun direction to update the projected light in the live room.
 ## Rebuild
 
 Run `node scripts/bake-framing-pine.mjs` after changing the pine texture source. Rebuild
-the [interactive board](../../components/effects/switchboard/learning-room/README.md)
+the [interactive board](../../components/effects/house/README.md)
 before exporting the room whenever the board model or printing changes.
 
 Blender 5.2 and a GPU are assumed. Everything intermediate is kept in `.cache/house-film`.

@@ -3,16 +3,18 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Menu, Moon, Sun, X } from 'lucide-react';
+import { isRoomShortcut } from '@/components/effects/scene/interaction';
 import { HeroScene } from '@/components/effects/hero-scene';
-import {
-  HUD_BOTTOM,
-  HUD_PILL,
-  HUD_TOP,
-} from '@/components/effects/switchboard/learning-room/hud-style';
-import type { RoomTimeOfDay } from '@/components/effects/switchboard/learning-room/room-lighting';
+import { HUD_BOTTOM, HUD_PILL, HUD_TOP } from '@/components/effects/house/player/hud-style';
+import type { RoomTimeOfDay } from '@/components/effects/house/lighting/room-lighting';
 import { portfolioStops, type PortfolioStopId } from '@/lib/portfolio-tour';
 import { cn } from '@/lib/utils';
-import { RoomPortfolioPanel, type RoomPanel } from './room-portfolio-panel';
+import dynamic from 'next/dynamic';
+import type { RoomPanel } from './room-portfolio-panel';
+
+const RoomPortfolioPanel = dynamic(() =>
+  import('./room-portfolio-panel').then((m) => m.RoomPortfolioPanel)
+);
 
 function panelForStop(id: PortfolioStopId): RoomPanel | null {
   if (id === 'wired-home') return null;
@@ -101,6 +103,7 @@ export default function SwitchboardShowcase() {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || roomRef.current?.querySelector('[aria-modal="true"]')) return;
       if (event.key === 'Escape') {
+        if (!isRoomShortcut(event) || event.repeat) return;
         event.preventDefault();
         exit();
       }

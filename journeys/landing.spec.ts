@@ -39,7 +39,10 @@ test('the opening picture leads to selected work before loading the 3D room', as
       opening: picture.currentSrc,
       priority: picture.fetchPriority,
       heading: box('#home-heading'),
-      actions: ['#immersive-hero a[href="#selected-work"]', '#explore'].map(box),
+      actions: [
+        '#immersive-hero a[href="/services/electrician-melbourne"]',
+        '#immersive-hero a[href="/services/web-developer-melbourne"]',
+      ].map(box),
       boardTop: box('#switchboard-view').top,
       height: innerHeight,
     };

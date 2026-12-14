@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Coffee, Github } from 'lucide-react';
 import { BrandMark } from '@/components/layout/brand-mark';
+import { ELECTRICAL_REGISTRATION } from '@/lib/site';
 import { RoomLaunchLink } from '@/components/ui/room-launch-link';
 import {
   companyLinks,
@@ -12,7 +13,13 @@ import {
 const groups = [
   { heading: 'Explore', links: [...mainNav, ...companyLinks] },
   { heading: 'Electrical', links: featuredElectricalLinks },
-  { heading: 'Digital', links: featuredWebDevLinks },
+  {
+    heading: 'Digital',
+    links: [
+      ...featuredWebDevLinks,
+      { href: '/projects/interactive-house', label: 'How I built the house' },
+    ],
+  },
 ];
 
 const footerLink =
@@ -26,7 +33,12 @@ export default function Footer() {
           <div>
             <BrandMark />
             <p className="mt-2 max-w-[32ch] text-sm text-muted-foreground">
-              Electrical work, websites, apps and connected hardware in Melbourne.
+              Ricky Oakley · Melbourne
+              <br />
+              A-Grade electrician and developer
+              <br />
+              REC {ELECTRICAL_REGISTRATION.contractor} · Licence{' '}
+              {ELECTRICAL_REGISTRATION.electrician}
             </p>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-0.5">
               <a href="https://github.com/Sleuth420" className={footerLink}>

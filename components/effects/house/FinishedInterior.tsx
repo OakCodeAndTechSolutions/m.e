@@ -1,0 +1,243 @@
+'use client';
+
+import { useTexture } from '@react-three/drei';
+import { Suspense, useLayoutEffect, useMemo } from 'react';
+import {
+  BackSide,
+  LinearSRGBColorSpace,
+  Mesh,
+  MeshBasicMaterial,
+  SphereGeometry,
+  SRGBColorSpace,
+  Vector3,
+  type Texture,
+} from 'three';
+import { reflectGlass } from '../scene/room-reflections';
+import type { RoomSurface } from './lighting/room-gi';
+import { DiningSet } from './DiningSet';
+import { FRAME } from './wall/exposed-wall';
+import { HouseModel } from './HouseModel';
+import { DAYLIGHT_LEVEL, gardenLight, type Switched } from './lighting/room-lighting';
+import { POLYHAVEN } from '../scene/room-assets';
+import { GUM, PENDANTS, ROOM } from './room-layout';
+import { useRepeatingPbr } from './room-textures';
+
+type V3 = [number, number, number];
+
+export function PaintedPlaster({
+  size,
+  color,
+  ceiling = false,
+  surface,
+}: {
+  size: [number, number];
+  color: string;
+  ceiling?: boolean;
+  surface?: RoomSurface;
+}) {
+  const maps = useRepeatingPbr(POLYHAVEN.whitePlaster, size);
+  return (
+    <meshStandardMaterial
+      {...maps}
+      userData={{ roomSurface: surface }}
+      color={color}
+      roughness={ceiling ? 1 : 0.92}
+      normalScale={ceiling ? [0.045, 0.045] : [0.09, 0.09]}
+    />
+  );
+}
+
+/** The three lined walls share the warm white of the Dulux Natural White interior photographs. */
+function Plaster({ at, size }: { at: V3; size: V3 }) {
+  return (
+    <mesh position={at} castShadow receiveShadow>
+      <boxGeometry args={size} />
+      <PaintedPlaster
+        size={[Math.max(size[0], size[2]), size[1]]}
+        color="#f4f2ed"
+        surface={size[0] < size[2] ? 'window' : at[2] < 0 ? 'kitchen' : 'gallery'}
+      />
+    </mesh>
+  );
+}
+
+/**
+ * Lined walls. The kitchen and lounge linings run on into the corners behind the open
+ * board wall's end studs, as they would on site.
+ */
+export function FinishedInterior({ light, furnish }: { light: Switched; furnish: boolean }) {
+  const { width: w, depth: d, height: h } = ROOM;
+  const lined = w - FRAME.back;
+  return (
+    <group>
+      <Plaster at={[(w + FRAME.back) / 2, h / 2, -0.008]} size={[lined, h, 0.012]} />
+      <Plaster at={[(w + FRAME.back) / 2, h / 2, d + 0.008]} size={[lined, h, 0.012]} />
+
+      {/* A real opening: the right wall is built around the glazing. */}
+      <Plaster at={[w + 0.025, h / 2, 0.66]} size={[0.08, h, 1.32]} />
+      <Plaster at={[w + 0.025, h / 2, 6.24]} size={[0.08, h, 1.52]} />
+      <Plaster at={[w + 0.025, 0.36, 3.4]} size={[0.08, 0.72, 4.16]} />
+      <Plaster at={[w + 0.025, 2.52, 3.4]} size={[0.08, 0.36, 4.16]} />
+      <group position={[w - 0.015, 1.53, 3.4]} rotation={[0, -Math.PI / 2, 0]}>
+        {furnish && (
+          <Suspense fallback={null}>
+            <HouseModel asset="window-joinery" at={[0, 0, 0]} />
+            <HouseModel asset="window-curtain" at={[-1.82, 1.132, 0.158]} scale={[1.2, 1, 0.87]} />
+            <HouseModel
+              asset="window-curtain"
+              at={[2.025, 1.132, 0.158]}
+              scale={[-0.85, 1, 1.08]}
+            />
+          </Suspense>
+        )}
+        {[-1.533, -0.522, 0.522, 1.533].map((centre) => (
+          <mesh
+            key={centre}
+            position={[centre, 0, Math.abs(centre) > 1 ? -0.084 : -0.056]}
+            raycast={() => null}
+          >
+            <planeGeometry args={[0.964, 1.45]} />
+            <meshPhysicalMaterial
+              color="#ffffff"
+              roughness={0.025}
+              metalness={1}
+              ior={1.52}
+              transparent
+              onBeforeCompile={reflectGlass}
+              depthWrite={false}
+              envMapIntensity={1}
+            />
+          </mesh>
+        ))}
+      </group>
+      {furnish && (
+        <Suspense fallback={null}>
+          <GardenBackdrop light={light} />
+          <HouseModel asset="room-mouldings" at={[0, 0, 0]} />
+        </Suspense>
+      )}
+    </group>
+  );
+}
+
+export function DiningFurnishings() {
+  return (
+    <>
+      <DiningSet />
+      <HouseModel asset="tableware" at={[0, 0, 0]} />
+      <HouseModel asset="potted-plant" at={[GUM.x, 0, GUM.z]} scale={1.6} />
+    </>
+  );
+}
+
+/** Project the garden photograph onto a ground plane at its original camera height. */
+function configureGardenMap(texture: Texture) {
+  texture.colorSpace = SRGBColorSpace;
+}
+
+function GardenBackdrop({ light }: { light: Switched }) {
+  const map = useTexture(
+    '/models/learning-room/optimized/house/garden-sphere.webp',
+    configureGardenMap
+  );
+  const garden = useMemo(() => {
+    // The lawn lies below the source camera; the photographed border and fence
+    // stand upright. A single ground projection stretches their foliage onto the grass.
+    const geometry = new SphereGeometry(1, 144, 96);
+    geometry.scale(1, 1, -1);
+    const vertices = geometry.getAttribute('position');
+    const ray = new Vector3();
+    for (let i = 0; i < vertices.count; i++) {
+      ray.fromBufferAttribute(vertices, i);
+      const ground = ray.y < 0 ? -1.58 / ray.y : Infinity;
+      const horizon = Math.hypot(ray.x, ray.z);
+      const border = horizon > 0.001 ? 7.6 / horizon : Infinity;
+      // Keep treetops and the sky beyond the foreground fence.
+      const sky = Math.min(1, Math.max(0, (ray.y - 0.22) / 0.38));
+      const distance = Math.min(ground, Math.min(26, border) * (1 - sky) + 26 * sky);
+      ray.multiplyScalar(distance);
+      vertices.setXYZ(i, ray.x, ray.y, ray.z);
+    }
+    geometry.computeBoundingSphere();
+    const dome = new Mesh(geometry, new MeshBasicMaterial({ map, depthWrite: false, fog: false }));
+    // The near side of the projected lawn and fence can enter the room behind
+    // the panorama camera. Only the scenery outside the glazing belongs in view.
+    dome.material.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying float gardenX;')
+        .replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\ngardenX = (modelMatrix * vec4(transformed, 1.0)).x;'
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float gardenX;')
+        .replace(
+          '#include <clipping_planes_fragment>',
+          '#include <clipping_planes_fragment>\nif (gardenX < 8.5) discard;'
+        );
+    };
+    dome.raycast = () => {};
+    return dome;
+  }, [map]);
+  const [r, g, b] = gardenLight(light);
+  useLayoutEffect(() => {
+    garden.material.color.setRGB(r, g, b, LinearSRGBColorSpace);
+  }, [r, g, b, garden]);
+  useLayoutEffect(
+    () => () => {
+      garden.geometry.dispose();
+      garden.material.dispose();
+    },
+    [garden]
+  );
+  return <primitive object={garden} position={[ROOM.width + 1.4, 1.39, 3.4]} rotation-y={-0.25} />;
+}
+
+// Linear radiance of the film's opal shade (house_scene.grade) after each camera's
+// white balance and the daylight exposure adjustment.
+const OPAL_DAY = [1.26, 0.71, 0.26] as const;
+const OPAL_EVENING = [2.93, 2.73, 2.32] as const;
+
+/** The visible fittings. Their light in the room is baked per circuit (see room-gi.ts). */
+export function CeilingLights({ daylight, kitchenOn, loungeLevel }: Switched) {
+  return (
+    <group>
+      <Suspense fallback={null}>
+        {PENDANTS.map(({ x, z, scale }) => (
+          <HouseModel
+            key={x}
+            asset="pendant"
+            at={[x, ROOM.height, z]}
+            scale={scale}
+            emissive={kitchenOn ? (daylight ? OPAL_DAY : OPAL_EVENING) : undefined}
+          />
+        ))}
+      </Suspense>
+      {[
+        { x: 2, z: 1.5, level: kitchenOn ? 1 : 0 },
+        { x: 4.4, z: 1.5, level: kitchenOn ? 1 : 0 },
+        { x: 2, z: 5.5, level: loungeLevel },
+        { x: 4.4, z: 5.5, level: loungeLevel },
+      ].map(({ x, z, level }) => (
+        <group key={`${x}-${z}`} position={[x, ROOM.height - 0.007, z]}>
+          <mesh rotation-x={Math.PI / 2}>
+            <ringGeometry args={[0.044, 0.055, 48]} />
+            <meshStandardMaterial color="#f2f1eb" roughness={0.35} />
+          </mesh>
+          <mesh position-y={0.0024}>
+            <cylinderGeometry args={[0.0405, 0.044, 0.0048, 48, 1, true]} />
+            <meshStandardMaterial color="#d5d5cd" roughness={0.42} side={BackSide} />
+          </mesh>
+          <mesh position-y={0.0046} rotation-x={Math.PI / 2}>
+            <circleGeometry args={[0.0406, 48]} />
+            <meshStandardMaterial
+              color="#ebeae4"
+              emissive={daylight ? '#ffd29b' : '#fff2df'}
+              emissiveIntensity={level * 9 * (daylight ? DAYLIGHT_LEVEL : 1)}
+            />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}

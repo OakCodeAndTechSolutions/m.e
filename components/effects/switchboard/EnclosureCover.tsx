@@ -8,8 +8,8 @@ import { BOARD } from './circuit-data';
 import { BoardModel } from './BoardModel';
 import { MM } from './din';
 import profile from './enclosure-profile.json';
-import { OPEN_SWITCHBOARD_PROMPT } from './interaction';
-import { useRoomTarget } from './learning-room/use-room-target';
+import { OPEN_SWITCHBOARD_PROMPT } from '../scene/interaction';
+import { useRoomTarget } from '../scene/use-room-target';
 
 type Props = {
   open: boolean;

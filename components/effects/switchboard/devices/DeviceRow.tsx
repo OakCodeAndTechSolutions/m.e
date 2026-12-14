@@ -4,6 +4,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Color, Matrix4, Mesh, type InstancedMesh, type Object3D } from 'three';
 import { partName, useBoardModel } from '../BoardModel';
 import { BOARD, CIRCUITS, mainSwitchX, rcboX } from '../circuit-data';
+import { useHoveredDevice } from '../SwitchboardContext';
 import { BOARD_METRES_PER_UNIT } from '../din';
 
 const MODULE_SCALE = 1 / BOARD_METRES_PER_UNIT;
@@ -93,7 +94,8 @@ function Moulds({
   ));
 }
 
-export function DeviceRow({ hovered }: { hovered: string | null }) {
+export function DeviceRow() {
+  const hovered = useHoveredDevice();
   return (
     <group>
       <Moulds

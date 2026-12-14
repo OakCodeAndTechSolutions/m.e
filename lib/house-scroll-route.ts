@@ -1,3 +1,4 @@
+import type { FeaturedProject } from './portfolio-projects';
 import type { PortfolioStopId } from './portfolio-tour';
 
 type Point = readonly [number, number, number];
@@ -17,7 +18,7 @@ export type HouseStop = {
   sectionProgress?: number;
   location: string;
   exhibit?: PortfolioStopId;
-  project?: boolean;
+  projectSlug?: FeaturedProject['slug'];
   /** Pass through this view at speed instead of settling on it. */
   flow?: boolean;
   /** Radians the camera raises its gaze mid-move, so it crosses the room and not the floor. */
@@ -33,6 +34,11 @@ export const HOUSE_ROUTE_FPS = 24;
 
 const CLOSED: BoardPose = { door: 0, cover: 0 };
 const OPEN: BoardPose = { door: 1, cover: 1 };
+
+/** The project on the page and the destination inside the house can differ. */
+function projectChapter(projectSlug: FeaturedProject['slug'], exhibit: PortfolioStopId) {
+  return { projectSlug, exhibit, selector: `[aria-labelledby="home-${projectSlug}"]` };
+}
 
 /**
  * One continuous camera move through the house, in the room's metres. The Cycles film,
@@ -121,10 +127,8 @@ export const houseScrollStops: readonly HouseStop[] = [
   {
     id: 'dining',
     glance: { portrait: 0.3, square: 0.16, landscape: 0.1 },
-    selector: '[aria-labelledby="home-electrician-management-app"]',
+    ...projectChapter('electrician-management-app', 'electrician-management-app'),
     location: 'Dining table',
-    exhibit: 'electrician-management-app',
-    project: true,
     frames: 46,
     board: OPEN,
     view: {
@@ -136,10 +140,8 @@ export const houseScrollStops: readonly HouseStop[] = [
   {
     id: 'lounge-tv',
     glance: { portrait: 0.3, square: 0.26, landscape: 0.26 },
-    selector: '[aria-labelledby="home-perri-electrics"]',
+    ...projectChapter('perri-electrics', 'gallery'),
     location: 'Lounge TV',
-    exhibit: 'gallery',
-    project: true,
     frames: 48,
     board: OPEN,
     view: {
@@ -150,10 +152,8 @@ export const houseScrollStops: readonly HouseStop[] = [
   },
   {
     id: 'coffee-table',
-    selector: '[aria-labelledby="home-zegamame-pokedex"]',
+    ...projectChapter('zegamame-pokedex', 'zegamame-pokedex'),
     location: 'Coffee table',
-    exhibit: 'zegamame-pokedex',
-    project: true,
     frames: 34,
     board: OPEN,
     view: {
@@ -177,6 +177,17 @@ export const houseScrollStops: readonly HouseStop[] = [
     },
   },
 ];
+
+/** Only stories with a filmed stop appear in the scroll sequence, in camera order. */
+export function filmProjects(projects: readonly FeaturedProject[]) {
+  return houseScrollStops.flatMap((stop) => {
+    if (!stop.projectSlug) return [];
+    const project = projects.find(({ slug }) => slug === stop.projectSlug);
+    if (!project)
+      throw new Error(`Missing project for the ${stop.id} film stop: ${stop.projectSlug}`);
+    return [{ stop, project }];
+  });
+}
 
 const segments = houseScrollStops.length - 1;
 /** First frame belonging to each stop. */

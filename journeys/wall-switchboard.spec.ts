@@ -1,3 +1,4 @@
+import { sceneFrame } from './scene-frame';
 import { expect, test } from '@playwright/test';
 import { PerspectiveCamera, Vector3 } from 'three';
 import {
@@ -8,21 +9,17 @@ import {
   type Vec3,
 } from '../components/effects/switchboard/circuit-data';
 import { DIN_Z, MM } from '../components/effects/switchboard/din';
-import {
-  BOARD_TUB,
-  FRAME,
-  loomLanes,
-} from '../components/effects/switchboard/learning-room/exposed-wall';
+import { BOARD_TUB, FRAME, loomLanes } from '../components/effects/house/wall/exposed-wall';
 import {
   boardInspectCameraAnchor,
   playingCameraAnchor,
-} from '../components/effects/switchboard/learning-room/player-motion';
+} from '../components/effects/house/player/player-motion';
 import {
   BOARD_INSPECT,
   IDLE_CAMERA,
   boardLocalToWorld,
-} from '../components/effects/switchboard/learning-room/room-layout';
-import { roomPortfolioPose } from '../components/effects/switchboard/learning-room/room-portfolio';
+} from '../components/effects/house/room-layout';
+import { roomPortfolioPose } from '../components/effects/house/portfolio/room-portfolio';
 
 test('the opening picture leads to a working wall, loom and fitted breaker row', async ({
   page,
@@ -40,15 +37,10 @@ test('the opening picture leads to a working wall, loom and fitted breaker row',
   const bounds = (await canvas.boundingBox())!;
   const aspect = bounds.width / bounds.height;
   const pick = async (point: Vec3, open = false) => {
-    await canvas.evaluate(
-      () =>
-        new Promise<void>((done) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => done()))
-        )
-    );
+    await sceneFrame(canvas);
     const view = open
       ? boardInspectCameraAnchor(aspect)
-      : playingCameraAnchor(roomPortfolioPose('wired-home'), 0);
+      : playingCameraAnchor(roomPortfolioPose('wired-home'));
     const lens = open ? BOARD_INSPECT.fov : aspect < 0.72 ? IDLE_CAMERA.portraitFov : 64;
     const camera = new PerspectiveCamera(lens, aspect, 0.04, 60);
     camera.position.set(view.posX, view.posY, view.posZ);

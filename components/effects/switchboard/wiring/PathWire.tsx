@@ -10,7 +10,6 @@ import {
   Vector3,
 } from 'three';
 import type { Vec3 } from '../circuit-data';
-import { onInteractiveClick, onInteractiveEnter, onInteractiveLeave } from '../interaction';
 import { sanitize, withSag, withSoftMids } from './path-utils';
 
 type Props = {
@@ -25,10 +24,6 @@ type Props = {
   sag?: boolean;
   /** 1 = round tube. ~0.55 = flattened TPS oval. */
   oval?: number;
-  /** When set and live, clicking the conductor triggers shock */
-  circuitId?: string;
-  shockable?: boolean;
-  onShock?: (circuitId: string) => void;
 };
 
 function makeGeometry(
@@ -73,9 +68,6 @@ export function PathWire({
   soft = true,
   sag = false,
   oval = 1,
-  circuitId,
-  shockable = false,
-  onShock,
 }: Props) {
   // Paths are often inline arrays; toggling a circuit must not rebuild its tubes.
   const pathKey = JSON.stringify(points);
@@ -93,40 +85,9 @@ export function PathWire({
     m.emissiveIntensity = 0;
     m.opacity = live ? 1 : 0.42;
     m.transparent = !live;
-    if (live && shockable) {
-      m.emissive.set('#ef4444');
-      m.emissiveIntensity = 0.08;
-    }
-    m.needsUpdate = true;
     return m;
-  }, [material, live, shockable]);
+  }, [material, live]);
   useEffect(() => () => mat.dispose(), [mat]);
 
-  const canShock = shockable && live && circuitId && onShock;
-
-  if (!geometry) return null;
-
-  return (
-    <mesh
-      geometry={geometry}
-      castShadow
-      material={mat}
-      onPointerUp={
-        canShock
-          ? (e) =>
-              onInteractiveClick(e, () => {
-                onShock!(circuitId);
-              })
-          : undefined
-      }
-      onPointerOver={
-        canShock
-          ? (e) => {
-              onInteractiveEnter(e);
-            }
-          : undefined
-      }
-      onPointerOut={canShock ? () => onInteractiveLeave() : undefined}
-    />
-  );
+  return geometry ? <mesh geometry={geometry} castShadow material={mat} /> : null;
 }

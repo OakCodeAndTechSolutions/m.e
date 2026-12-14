@@ -2,14 +2,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { RoomLaunchLink } from '@/components/ui/room-launch-link';
-import { houseScrollStops } from '@/lib/house-scroll-route';
+import { filmProjects } from '@/lib/house-scroll-route';
 import { featuredProjects } from '@/lib/portfolio-projects';
 import { FilmStill } from './film-still';
 import { ProjectStage } from './project-stage';
 import styles from './film.module.css';
 
-/** The camera stops where the featured projects are on display, in page order. */
-const stops = houseScrollStops.filter((stop) => stop.project);
+const scenes = filmProjects(featuredProjects);
 
 export default function SelectedWork() {
   return (
@@ -49,9 +48,8 @@ export default function SelectedWork() {
         </div>
       </div>
 
-      {featuredProjects.map((project, index) => {
+      {scenes.map(({ project, stop }) => {
         const titleId = 'home-' + project.slug;
-        const stop = stops[index];
         return (
           <ProjectStage key={project.slug} labelledBy={titleId}>
             <Link

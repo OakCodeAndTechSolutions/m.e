@@ -1,3 +1,5 @@
+import { contactHref } from '../contact-form';
+
 export type BlogPost = {
   slug: string;
   title: string;
@@ -20,7 +22,6 @@ export const blogPosts: BlogPost[] = [
     tags: ['wordpress developer melbourne', 'electrician website', 'trade websites'],
     published: true,
     content: `
-<div class="blog-content">
   <p class="lead">
     Someone replacing an oven and someone arranging a rental safety audit need different
     information from the same electrician. When I built the
@@ -51,10 +52,9 @@ export const blogPosts: BlogPost[] = [
   <p>
     Start with your services, the areas you cover and the questions customers regularly ask.
     See my <a href="/services/wordpress-developer-melbourne">WordPress services</a> and
-    <a href="/pricing">website packages</a>, or <a href="/contact">send an enquiry</a>
+    <a href="/pricing#wordpress">website packages</a>, or <a href="${contactHref('website')}">send an enquiry</a>
     with your current website and what you want to improve.
   </p>
-</div>
 `.trim(),
   },
   {
@@ -67,7 +67,6 @@ export const blogPosts: BlogPost[] = [
     tags: ['electrician melbourne', 'a-grade electrician', 'electrical licence victoria'],
     published: true,
     content: `
-<div class="blog-content">
   <p class="lead">
     Before booking electrical work, it helps to understand the credentials involved and
     the information your contractor needs. Here is a starting point for Melbourne homeowners
@@ -109,11 +108,10 @@ export const blogPosts: BlogPost[] = [
   <p>
     Read about my <a href="/services/electrician-melbourne">Melbourne electrical services</a>
     or <a href="/services/electrician-melbourne-cbd">CBD apartment and office work</a>, then
-    use the <a href="/contact">contact form</a> to describe the job. If photos or documents
+    use the <a href="${contactHref('electrical')}">contact form</a> to describe the job. If photos or documents
     would help, I’ll arrange how to share them after your enquiry. The form is not monitored
     continuously and is not an emergency service.
   </p>
-</div>
 `.trim(),
   },
   {
@@ -126,7 +124,6 @@ export const blogPosts: BlogPost[] = [
     tags: ['electrician melbourne', 'web developer melbourne', 'dual trade', 'career'],
     published: true,
     content: `
-<div class="blog-content">
   <p class="lead">
     I’m an A-Grade electrician and a web developer in Melbourne. Preparing a quote or
     writing up a job gave me plenty of ideas about what software could do for someone on site.
@@ -170,7 +167,6 @@ export const blogPosts: BlogPost[] = [
     <a href="/projects">project portfolio</a> or <a href="/contact">send an enquiry</a>
     describing what you need help with.
   </p>
-</div>
 `.trim(),
   },
 ];

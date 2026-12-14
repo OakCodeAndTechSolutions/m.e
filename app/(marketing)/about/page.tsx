@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { ArrowRight, Building, Heart, Zap } from 'lucide-react';
+import { ProjectPreview } from '@/components/sections/project-preview';
 import { Button } from '@/components/ui/button';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { BASE_URL, ELECTRICAL_CREDENTIALS } from '@/lib/site';
@@ -86,7 +87,10 @@ export default function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
       />
-      <section aria-labelledby="about-heading" className="container py-8 sm:py-16">
+      <section
+        aria-labelledby="about-heading"
+        className="container grid items-center gap-8 py-8 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-12"
+      >
         <header className="min-w-0">
           <p className="mb-2 text-sm font-semibold text-primary">Melbourne, Victoria</p>
           <h1 id="about-heading" className="display-xl font-display font-bold">
@@ -109,6 +113,7 @@ export default function AboutPage() {
             </Button>
           </div>
         </header>
+        <ProjectPreview slug="interactive-house" />
       </section>
 
       <section className="border-y bg-surface-1 py-9 sm:py-14" aria-labelledby="about-background">

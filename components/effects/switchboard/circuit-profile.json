@@ -1,0 +1,73 @@
+{
+  "entryPitch": 32,
+  "entryDepth": 45,
+  "cables": {
+    "submain": { "width": 20.5, "thickness": 9.8, "area": "16" },
+    "cooking": { "width": 13.8, "thickness": 6.8, "area": "6.0" },
+    "power": { "width": 10.5, "thickness": 5.8, "area": "2.5" },
+    "light": { "width": 9, "thickness": 5.2, "area": "1.5" }
+  },
+  "poles": [
+    {
+      "id": "hot-plates",
+      "rating": "C32",
+      "name": "Induction cooktop",
+      "lane": "induction",
+      "kind": "cooking",
+      "side": "left"
+    },
+    {
+      "id": "wall-oven",
+      "rating": "C16",
+      "name": "Oven",
+      "lane": "oven",
+      "kind": "power",
+      "side": "left"
+    },
+    { "id": "heat-bank", "rating": "C20" },
+    {
+      "id": "power-1",
+      "rating": "C20",
+      "name": "Kitchen power",
+      "lane": "kitchen-power",
+      "kind": "power",
+      "side": "left"
+    },
+    {
+      "id": "power-2",
+      "rating": "C20",
+      "name": "Lounge power",
+      "lane": "lounge-power",
+      "kind": "power",
+      "side": "right"
+    },
+    { "id": "power-3", "rating": "C16" },
+    { "id": "power-4", "rating": "C16" },
+    {
+      "id": "light-1",
+      "rating": "C10",
+      "name": "Kitchen lighting",
+      "lane": "kitchen-light",
+      "kind": "light",
+      "side": "right"
+    },
+    {
+      "id": "light-2",
+      "rating": "C10",
+      "name": "Lounge lighting",
+      "lane": "lounge-light",
+      "kind": "light",
+      "side": "right"
+    },
+    { "id": "light-3", "rating": "C10" },
+    {
+      "id": "fridge",
+      "rating": "C16",
+      "name": "Refrigerator",
+      "lane": "fridge",
+      "kind": "power",
+      "side": "right"
+    },
+    { "id": "ac", "rating": "C20" }
+  ]
+}

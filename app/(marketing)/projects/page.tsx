@@ -69,8 +69,12 @@ export default function ProjectsPage() {
         <ProjectFilters />
         <div className="mt-6 grid gap-4 md:grid-cols-2 lg:gap-6">
           <ElectricalExperienceCard heading="h2" />
-          {featuredProjects.map((project) => (
-            <FeaturedProjectCard key={project.slug} project={project} />
+          {featuredProjects.map((project, index) => (
+            <FeaturedProjectCard
+              key={project.slug}
+              project={project}
+              wide={index === featuredProjects.length - 1 && index % 2 === 1}
+            />
           ))}
         </div>
       </section>

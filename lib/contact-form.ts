@@ -10,6 +10,7 @@ export interface ContactFormData {
 }
 
 export const CONTACT_FORM_STEPS = ['Service', 'Your details', 'The job'] as const;
+export const MIN_MESSAGE_LENGTH = 10;
 
 export const PROJECT_TYPES = [
   { value: 'electrical', label: 'Electrical work' },
@@ -46,7 +47,9 @@ export function validateContactStep(data: ContactFormData, stepIndex: number): s
   }
   if (stepIndex === 2) {
     if (!data.message.trim()) return 'Message is required';
-    if (data.message.trim().length < 10) return 'Message must be at least 10 characters';
+    if (data.message.trim().length < MIN_MESSAGE_LENGTH) {
+      return `Message must be at least ${MIN_MESSAGE_LENGTH} characters`;
+    }
   }
   return null;
 }

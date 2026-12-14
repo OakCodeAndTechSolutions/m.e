@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 BOARD_DIR = ROOT / 'components/effects/switchboard'
 DIN = json.loads((BOARD_DIR / 'din-profile.json').read_text())
 BOX = json.loads((BOARD_DIR / 'enclosure-profile.json').read_text())
+PROFILE = json.loads((BOARD_DIR / 'circuit-profile.json').read_text())
 
 UNIT = 18 / .17  # one browser board unit
 PITCH = 18.0
@@ -24,23 +25,27 @@ COVER_BACK = SHOULDER + .3
 HALF = DIN['height'] / 2
 TERMINAL = DIN['terminalOffset']
 
-MAIN_X = -108.0
-# id, schedule description, short label lines, rating, conductor size, in service
-CIRCUITS = [
-    ('hot-plates', 'Induction cooktop', ('INDUCTION',), 'C32', '6.0', True),
-    ('wall-oven', 'Oven', ('OVEN',), 'C16', '2.5', True),
-    ('heat-bank', 'Spare', ('SPARE',), 'C20', '', False),
-    ('power-1', 'Kitchen power', ('KITCHEN', 'POWER'), 'C20', '2.5', True),
-    ('power-2', 'Lounge power', ('LOUNGE', 'POWER'), 'C20', '2.5', True),
-    ('power-3', 'Spare', ('SPARE',), 'C16', '', False),
-    ('power-4', 'Spare', ('SPARE',), 'C16', '', False),
-    ('light-1', 'Kitchen lighting', ('KITCHEN', 'LIGHTS'), 'C10', '1.5', True),
-    ('light-2', 'Lounge lighting', ('LOUNGE', 'LIGHTS'), 'C10', '1.5', True),
-    ('light-3', 'Spare', ('SPARE',), 'C10', '', False),
-    ('fridge', 'Refrigerator', ('FRIDGE',), 'C16', '2.5', True),
-    ('ac', 'Spare', ('SPARE',), 'C20', '', False),
-]
+MAIN_X = -len(PROFILE['poles']) * PITCH / 2
+CABLES = PROFILE['cables']
+SHEATH = {key: (c['width'], c['thickness']) for key, c in CABLES.items()}
+KIND = {'submain': 'submain'}
+SIDE = {'left': -1, 'right': 1}
+LOOMS = {-1: [], 1: []}
 
+# Keep the schedule, printed strip and cable tags in the same order as the web controls.
+CIRCUITS = []
+for pole in PROFILE['poles']:
+    ident, rating = pole['id'], pole['rating']
+    if 'lane' not in pole:
+        CIRCUITS.append((ident, 'Spare', ('SPARE',), rating, '', False))
+        continue
+    kind = KIND[ident] = pole['kind']
+    label = pole['lane'].upper().split('-')
+    if kind == 'light':
+        label[-1] = 'LIGHTS'
+    CIRCUITS.append((ident, pole['name'], tuple(label), rating, CABLES[kind]['area'], True))
+    LOOMS[SIDE[pole['side']]].append(ident)
+LOOMS[1].reverse()
 
 CATALOGUE = {'main': 'MX9MS163', 'C10': 'MX9R3110', 'C16': 'MX9R3116', 'C20': 'MX9R3120', 'C32': 'MX9R3132'}
 
@@ -50,16 +55,13 @@ def pole_x(index):
 
 
 # Entries across the top, left to right, opposite the drilled holes in the wall frame.
-ENTRIES = ['submain', 'hot-plates', 'wall-oven', 'power-1', 'power-2', 'light-1', 'light-2', 'fridge']
-ENTRY_Z = 45 + BACK
-SHEATH = {'submain': (20.5, 9.8), 'cooking': (13.8, 6.8), 'power': (10.5, 5.8), 'light': (9, 5.2)}
-KIND = {'submain': 'submain', 'hot-plates': 'cooking', 'wall-oven': 'power', 'power-1': 'power',
-        'power-2': 'power', 'light-1': 'light', 'light-2': 'light', 'fridge': 'power'}
+ENTRIES = list(KIND)
+ENTRY_Z = PROFILE['entryDepth'] + BACK
 CORE = {'submain': (6.6, 4.9), 'cooking': (4.5, 3.3), 'power': (3.4, 2.8), 'light': (2.8, 2.3)}
 
 
 def entry_x(circuit):
-    return -112 + 32 * ENTRIES.index(circuit)
+    return (ENTRIES.index(circuit) - (len(ENTRIES) - 1) / 2) * PROFILE['entryPitch']
 
 
 # Links: y and z of the bar centre, then the first port and pitch along x.

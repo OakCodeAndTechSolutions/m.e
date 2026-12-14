@@ -36,6 +36,9 @@ export default function DualTradeTeaser() {
           </li>
         ))}
       </ul>
+      <Link href="/projects/interactive-house" className={`${styles.allServices} mt-3 gap-2`}>
+        How I built this 3D house <ArrowRight size={16} aria-hidden />
+      </Link>
     </section>
   );
 }

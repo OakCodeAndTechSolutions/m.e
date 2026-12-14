@@ -5,16 +5,15 @@ import { useFrame } from '@react-three/fiber';
 import { Group, MathUtils, Mesh, type Material } from 'three';
 import { useMediaQuery } from '@/lib/hooks';
 import { BoardModel, useBoardModel } from './BoardModel';
-import { CIRCUITS, ROOM_CIRCUIT_IDS, circuitStripPosition, rcboX } from './circuit-data';
+import { CIRCUITS, ROOM_CIRCUIT_IDS, circuitStripPosition } from './circuit-data';
 import { DeviceRow } from './devices/DeviceRow';
 import { BOARD_METRES_PER_UNIT, MM } from './din';
 import { EnclosureCover } from './EnclosureCover';
-import { useGameInput } from './learning-room/GameInputContext';
-import { useRoomTarget } from './learning-room/use-room-target';
+import { useGameInput } from '../scene/GameInputContext';
+import { useRoomTarget } from '../scene/use-room-target';
 import { MainSwitch } from './MainSwitch';
 import { CircuitLabel } from './parts/CircuitLabel';
 import { positionInnerCover } from './parts/cover-motion';
-import { TripFlash } from './parts/TripFlash';
 import { Rcbo } from './Rcbo';
 import { useSwitchboard } from './SwitchboardContext';
 import { Wiring } from './Wiring';
@@ -81,12 +80,9 @@ export function Switchboard() {
     mainOn,
     rcboOn,
     setHovered,
-    tripFlashId,
     toggleMain,
     toggleRcbo,
     tripRcbo,
-    flashCircuit,
-    hovered,
     coverOpen,
     escutcheonRemoved,
     toggleEscutcheon,
@@ -94,7 +90,6 @@ export function Switchboard() {
     closeCover,
   } = useSwitchboard();
 
-  const boardUnlocked = coverOpen;
   const interior = useRef<Group>(null);
   const panel = useRef<Group>(null);
   const removal = useRef(0);
@@ -110,9 +105,9 @@ export function Switchboard() {
   return (
     <group>
       <BoardModel asset="board-shell" />
-      <group visible={boardUnlocked}>
+      <group visible={coverOpen}>
         <group name="switchboard-connections" ref={interior}>
-          {boardUnlocked && (
+          {coverOpen && (
             <Suspense fallback={null}>
               <Wiring traceCircuit={traceCircuit} />
             </Suspense>
@@ -120,17 +115,8 @@ export function Switchboard() {
         </group>
         <Escutcheon removed={escutcheonRemoved} onToggle={toggleEscutcheon} panel={panel} />
 
-        {flashCircuit && (
-          <TripFlash x={rcboX(flashCircuit.index)} active={tripFlashId === flashCircuit.id} />
-        )}
-
-        <DeviceRow hovered={hovered} />
-        <MainSwitch
-          on={mainOn}
-          onToggle={toggleMain}
-          onHover={setHovered}
-          disabled={!boardUnlocked}
-        />
+        <DeviceRow />
+        <MainSwitch on={mainOn} onToggle={toggleMain} onHover={setHovered} disabled={!coverOpen} />
 
         {CIRCUITS.map((circuit) => (
           <Rcbo
@@ -140,7 +126,7 @@ export function Switchboard() {
             onToggle={() => toggleRcbo(circuit.id)}
             onTest={() => tripRcbo(circuit.id)}
             onHover={setHovered}
-            disabled={!boardUnlocked}
+            disabled={!coverOpen}
           />
         ))}
       </group>

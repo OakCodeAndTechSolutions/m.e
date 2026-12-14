@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { BASE_URL, ELECTRICAL_CREDENTIALS } from '@/lib/site';
 import { contactHref } from '@/lib/contact-form';
+import { ProjectPreview } from '@/components/sections/project-preview';
 import { Button } from '@/components/ui/button';
 import { categories, ProjectArchive, ProjectFilters } from '../../ProjectsGrid';
 
@@ -70,13 +71,25 @@ export default async function WorkCategoryPage({ params }: PageProps) {
       <h1 className="display-xl mb-6 mt-3 font-display font-bold">{label}</h1>
       <ProjectFilters category={key} />
       {key === 'electrical' && (
-        <div className="mt-8 max-w-4xl sm:mt-12">
-          <h2 className="font-display text-2xl font-semibold sm:text-3xl">My trade experience</h2>
-          <p className="mt-3 text-muted-foreground">
-            I’m Ricky Oakley, an A-Grade electrician and registered electrical contractor. I’ve
-            worked in Melbourne homes, on commercial fit-outs and on industrial sites.
-          </p>
-          <p className="mt-2 text-sm font-medium">{ELECTRICAL_CREDENTIALS}</p>
+        <div className="mt-8 sm:mt-12">
+          <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
+            <div>
+              <h2 className="font-display text-2xl font-semibold sm:text-3xl">
+                My trade experience
+              </h2>
+              <p className="mt-3 text-muted-foreground">
+                I’m Ricky Oakley, an A-Grade electrician and registered electrical contractor. I’ve
+                worked in Melbourne homes, on commercial fit-outs and on industrial sites.
+              </p>
+              <p className="mt-2 text-sm font-medium">{ELECTRICAL_CREDENTIALS}</p>
+              <Button asChild className="mt-5">
+                <Link href={contactHref('electrical')}>
+                  Request an electrical quote <ArrowRight aria-hidden size={16} />
+                </Link>
+              </Button>
+            </div>
+            <ProjectPreview slug="interactive-house" />
+          </div>
           <div className="my-6 divide-y border-y">
             {tradeExperience.map(({ area, title, detail }) => (
               <section
@@ -94,11 +107,6 @@ export default async function WorkCategoryPage({ params }: PageProps) {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Button asChild className="min-h-11">
-              <Link href={contactHref('electrical')}>
-                Request an electrical quote <ArrowRight aria-hidden size={16} />
-              </Link>
-            </Button>
             <Link
               href="/services/electrician-melbourne"
               className="inline-flex min-h-11 items-center gap-2 font-medium text-primary hover:underline"

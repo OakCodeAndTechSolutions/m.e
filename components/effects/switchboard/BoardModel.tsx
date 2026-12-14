@@ -12,9 +12,8 @@ import {
 } from 'three';
 import prints from './board-prints.json';
 import { BOARD_METRES_PER_UNIT, MM } from './din';
-import type { HOUSE_GLB } from './learning-room/room-assets';
-import { HOUSE_GLB as GLB } from './learning-room/room-assets';
-import { useKeptGltf } from './learning-room/useKeptGltf';
+import { HOUSE_GLB } from '../scene/room-assets';
+import { useKeptGltf } from '../scene/useKeptGltf';
 
 const PRINT_SHEET = '/models/learning-room/optimized/house/board-prints.webp?v=3';
 
@@ -61,7 +60,7 @@ function prepare(scene: Object3D, sheet: Texture) {
 
 /** A named assembly of the Blender board, in metres about the centre of the tub. */
 export function useBoardModel(asset: BoardAsset) {
-  const { scene } = useKeptGltf(GLB[asset]);
+  const { scene } = useKeptGltf(HOUSE_GLB[asset]);
   const sheet = usePrintSheet();
   return useMemo(() => {
     prepare(scene, sheet);

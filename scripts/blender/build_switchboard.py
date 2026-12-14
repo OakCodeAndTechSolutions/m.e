@@ -78,7 +78,7 @@ def stand_in(source, x, y=0, z=0):
     return obj
 
 
-for i in range(-1, 12):
+for i in range(-1, len(CIRCUITS)):
     if i != 5:
         stand_in(parts['main'] if i < 0 else parts['rcbo'], MAIN_X if i < 0 else pole_x(i))
 device, lever = parts['rcbo'], parts['lever']

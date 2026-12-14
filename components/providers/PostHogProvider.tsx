@@ -16,7 +16,8 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
         client = new PostHog();
         client.init(key, {
           api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com',
-          capture_pageview: true,
+          // Include client-side service visits and preselected /contact?service=… journeys.
+          capture_pageview: 'history_change',
         });
       })
       .catch(() => {

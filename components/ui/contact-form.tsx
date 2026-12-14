@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   CONTACT_FORM_STEPS,
+  MIN_MESSAGE_LENGTH,
   PROJECT_TYPES,
   canDeliverEnquiries,
   checkSubmissionRateLimit,
@@ -23,8 +24,6 @@ import { cn } from '@/lib/utils';
 interface ContactFormProps {
   initialService?: ProjectType;
   initialOfferId?: string;
-  onSuccess?: () => void;
-  onError?: (error: string) => void;
 }
 
 type Field = keyof ContactFormData;
@@ -47,12 +46,7 @@ export function ContactEnquiryForm() {
   );
 }
 
-export function ContactForm({
-  initialService,
-  initialOfferId,
-  onSuccess,
-  onError,
-}: ContactFormProps) {
+function ContactForm({ initialService, initialOfferId }: ContactFormProps) {
   const [step, setStep] = useState(initialService ? 1 : 0);
   const [formData, setFormData] = useState<ContactFormData>(() => ({
     ...emptyContactFormData,
@@ -120,7 +114,6 @@ export function ContactForm({
       if (step === 0) field = 'project_type';
       if (step === 1) field = formData.name.trim() ? 'email' : 'name';
       setIssue({ field, message: validationError });
-      if (step === lastStep) onError?.(validationError);
       return;
     }
 
@@ -132,7 +125,6 @@ export function ContactForm({
     const rateLimitError = checkSubmissionRateLimit(lastSubmissionRef.current);
     if (rateLimitError) {
       setIssue({ message: rateLimitError });
-      onError?.(rateLimitError);
       return;
     }
 
@@ -144,11 +136,8 @@ export function ContactForm({
       lastSubmissionRef.current = Date.now();
       shouldFocusHeading.current = true;
       setSent(true);
-      onSuccess?.();
     } catch (error) {
-      const message = mapSubmissionError(error);
-      setIssue({ message });
-      onError?.(message);
+      setIssue({ message: mapSubmissionError(error) });
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
@@ -201,7 +190,13 @@ export function ContactForm({
       : 'Describe what you need and include a website link if you have one.';
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      noValidate
+      aria-label="Project enquiry"
+      aria-busy={isSubmitting}
+    >
       {!deliveryAvailable && (
         <p
           id={`${id}-delivery`}
@@ -242,7 +237,11 @@ export function ContactForm({
         {title}
       </h2>
 
-      <fieldset disabled={isSubmitting} className="min-w-0" aria-labelledby={id}>
+      <fieldset
+        disabled={isSubmitting}
+        className="min-w-0"
+        aria-labelledby={step > 0 ? id : undefined}
+      >
         {step > 0 && selectedService && (
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 border-b pb-1">
             <p className="text-sm font-semibold">{selectedService.label}</p>
@@ -279,7 +278,14 @@ export function ContactForm({
         )}
         {step === 0 && (
           <>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2">
+            <div
+              role="radiogroup"
+              aria-labelledby={id}
+              aria-required="true"
+              aria-invalid={issue?.field === 'project_type'}
+              aria-describedby={describedBy('project_type')}
+              className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2"
+            >
               {PROJECT_TYPES.map((type) => (
                 <label
                   key={type.value}
@@ -294,7 +300,6 @@ export function ContactForm({
                     type="radio"
                     name="project_type"
                     required
-                    aria-describedby={describedBy('project_type')}
                     value={type.value}
                     checked={formData.project_type === type.value}
                     onChange={updateField}
@@ -357,13 +362,13 @@ export function ContactForm({
                 What do you need done?
               </label>
               <p id={`${id}-hint`} className="mb-2 text-sm leading-relaxed text-muted-foreground">
-                {messageHint}
+                {messageHint} Use at least {MIN_MESSAGE_LENGTH} characters.
               </p>
               <textarea
                 id={`${id}-message`}
                 name="message"
                 required
-                minLength={10}
+                minLength={MIN_MESSAGE_LENGTH}
                 aria-invalid={issue?.field === 'message'}
                 aria-describedby={describedBy('message', `${id}-hint`)}
                 value={formData.message}

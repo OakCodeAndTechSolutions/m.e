@@ -1,9 +1,9 @@
 'use client';
 
-import { BOARD, circuitDisplayName, type CircuitPole, type Vec3 } from '../circuit-data';
+import { BOARD, type CircuitPole, type Vec3 } from '../circuit-data';
 import { MM } from '../din';
-import { useGameInput } from '../learning-room/GameInputContext';
-import { useRoomTarget } from '../learning-room/use-room-target';
+import { useGameInput } from '../../scene/GameInputContext';
+import { useRoomTarget } from '../../scene/use-room-target';
 import { useSwitchboard } from '../SwitchboardContext';
 
 /** The printed device face and its name on the removable cover select the same circuit. */
@@ -19,7 +19,7 @@ export function CircuitLabel({
   const { setTraceCircuit, setTraceDetail } = useGameInput();
   const { setHovered } = useSwitchboard();
   const target = useRoomTarget({
-    prompt: 'Inspect ' + circuitDisplayName(circuit.label).toLowerCase(),
+    prompt: 'Inspect ' + circuit.label,
     onHover: () => setHovered(circuit.id),
     onLeave: () => setHovered(null),
     activate: () => {

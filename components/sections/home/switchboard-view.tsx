@@ -13,7 +13,7 @@ const captions = [
   {
     beat: '2.74 3.6',
     title: 'A 30 mA RCBO on every circuit',
-    detail: 'A fault on one circuit turns off that circuit. The rest of the house stays on.',
+    detail: 'In the 3D demo, test the kitchen lighting circuit and watch the lounge stay lit.',
   },
   {
     beat: '3.74 4.5',

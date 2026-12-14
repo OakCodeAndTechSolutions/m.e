@@ -5,29 +5,20 @@ import { useProgress } from '@react-three/drei';
 import { Canvas, useFrame, type RootState } from '@react-three/fiber';
 import { CustomToneMapping, PCFShadowMap } from 'three';
 import { SwitchboardProvider } from './switchboard/SwitchboardContext';
-import { CanvasPointerGate } from './switchboard/scene/CanvasPointerGate';
-import { CoverLicensePrompt } from './switchboard/learning-room/CoverLicensePrompt';
-import { GameInputProvider } from './switchboard/learning-room/GameInputContext';
-import { LearningHud } from './switchboard/learning-room/LearningHud';
-import { LearningScene } from './switchboard/learning-room/LearningScene';
-import { MobileControls } from './switchboard/learning-room/MobileControls';
-import { ShockOverlay } from './switchboard/learning-room/ShockOverlay';
-import {
-  boardEntryModelPaths,
-  diningModelPaths,
-  preloadRoomModelPaths,
-} from './switchboard/learning-room/room-assets';
-import { DiningFurnishings } from './switchboard/learning-room/FinishedInterior';
-import { preloadKeptGltf } from './switchboard/learning-room/useKeptGltf';
-import { IDLE_CAMERA } from './switchboard/learning-room/room-layout';
-import { applyRoomGi } from './switchboard/learning-room/room-gi';
-import './switchboard/learning-room/room-tone-mapping';
-import { RoomPostFx } from './switchboard/learning-room/RoomPostFx';
-import {
-  RoomPortfolioMarkers,
-  type PortfolioMarkerRefs,
-} from './switchboard/learning-room/RoomPortfolio';
-import type { RoomPortfolioControls } from './switchboard/learning-room/room-portfolio';
+import { CanvasPointerGate } from './scene/CanvasPointerGate';
+import { GameInputProvider } from './scene/GameInputContext';
+import { LearningHud } from './house/player/LearningHud';
+import { LearningScene } from './house/LearningScene';
+import { MobileControls } from './house/player/MobileControls';
+import { boardEntryModelPaths, diningModelPaths, preloadRoomModelPaths } from './scene/room-assets';
+import { DiningFurnishings } from './house/FinishedInterior';
+import { preloadKeptGltf } from './scene/useKeptGltf';
+import { IDLE_CAMERA } from './house/room-layout';
+import { applyRoomGi } from './house/lighting/room-gi';
+import './house/lighting/room-tone-mapping';
+import { RoomPostFx } from './house/lighting/RoomPostFx';
+import { RoomPortfolioMarkers, type PortfolioMarkerRefs } from './house/portfolio/RoomPortfolio';
+import type { RoomPortfolioControls } from './house/portfolio/room-portfolio';
 import { RoomPoster } from './room-poster';
 import type { PortfolioStopId } from '@/lib/portfolio-tour';
 import { COARSE_POINTER_QUERY } from '@/lib/hooks';
@@ -132,7 +123,7 @@ function LearningCanvasScene({
   markerElements?: PortfolioMarkerRefs;
 } & Pick<RoomPortfolioControls, 'portfolioStop' | 'portfolioPaused' | 'timeOfDay'>) {
   const [furnish, setFurnish] = useState(!boardEntry);
-  const onDepart = useCallback(() => {
+  const prepareFurnishings = useCallback(() => {
     preloadRoomModelPaths().forEach(preloadKeptGltf);
     setFurnish(true);
   }, []);
@@ -145,7 +136,7 @@ function LearningCanvasScene({
       <LearningScene
         furnish={furnish}
         progressive={boardEntry}
-        onLeaveBoard={revealed && !furnish ? onDepart : undefined}
+        onNeedFurnishings={revealed && !furnish ? prepareFurnishings : undefined}
         controlsEnabled={controlsEnabled}
         onExit={onExit}
         onDprChange={onDprChange}
@@ -294,10 +285,8 @@ export default function HeroSceneCanvas({
             onSelect={onPortfolioStop}
           />
         )}
-        <LearningHud visible={inputEnabled && revealed} />
+        {inputEnabled && revealed && <LearningHud />}
         <MobileControls visible={inputEnabled && revealed} movementButtons={movementButtons} />
-        <CoverLicensePrompt />
-        <ShockOverlay />
       </GameInputProvider>
     </SwitchboardProvider>
   );

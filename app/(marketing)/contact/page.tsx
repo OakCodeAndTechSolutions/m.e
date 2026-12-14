@@ -4,7 +4,8 @@ import { ArrowUpRight, Github, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import Script from 'next/script';
 import { PageHero } from '@/components/ui/page-hero';
-import { ContactEnquiryForm, ContactForm } from '@/components/ui/contact-form';
+import { ContactEnquiryForm } from '@/components/ui/contact-form';
+import { canDeliverEnquiries } from '@/lib/contact-form';
 import { contactInfo } from '@/lib/data';
 import { generateSeoMetadata } from '@/components/seo/Seo';
 import { BASE_URL } from '@/lib/site';
@@ -30,7 +31,9 @@ export default function ContactPage() {
 
   return (
     <>
-      {siteKey && <Script src={`https://www.google.com/recaptcha/api.js?render=${siteKey}`} />}
+      {siteKey && canDeliverEnquiries() && (
+        <Script src={`https://www.google.com/recaptcha/api.js?render=${siteKey}`} />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }}
@@ -45,7 +48,19 @@ export default function ContactPage() {
             id="enquiry"
             className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-7 lg:p-8"
           >
-            <Suspense fallback={<ContactForm />}>
+            <Suspense
+              fallback={
+                <>
+                  <p
+                    role="status"
+                    className="min-h-80 text-muted-foreground [@media(scripting:none)]:hidden"
+                  >
+                    Loading enquiry form…
+                  </p>
+                  <noscript>Enable JavaScript to use the enquiry form.</noscript>
+                </>
+              }
+            >
               <ContactEnquiryForm />
             </Suspense>
           </div>

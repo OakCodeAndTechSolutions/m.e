@@ -42,6 +42,38 @@ export type FeaturedProject = CaseStudy & { slug: string };
 export type ArchiveProject = ProjectDetails & { slug: string };
 
 const catalogue: Record<string, CaseStudy | ProjectDetails> = {
+  'interactive-house': {
+    title: 'How I built the interactive house',
+    summary:
+      'I modelled a Melbourne home in Blender and turned it into a working 3D demo. Open the switchboard, follow a circuit and see which lights change.',
+    category: 'Interactive website · 3D demonstration',
+    categoryKey: 'web',
+    image: {
+      src: '/images/house-film/landscape-open-board.webp',
+      alt: 'A 3D render of an open switchboard between timber studs, with the schedule on the door and the cover beside it',
+      width: 2400,
+      height: 1350,
+      caption:
+        'The finished Blender render with printed labels, metal connections and the last light of the day.',
+    },
+    challenge:
+      'A wall hides most of an electrician’s work. I wanted you to be able to start at a light in the kitchen, see its cable behind the plaster and find the matching switch at the board. I built this house as a simulation so you can explore every layer.',
+    approach:
+      'I used millimetre dimensions for the enclosure, rail and devices. Each circuit has one entry that both Blender and the website read. That keeps the printed schedule, the switch you select and the room it controls in step.',
+    outcome:
+      'Blender renders the moving light and reflections in advance for the scroll sequence. The site loads the real-time scene when you choose to explore. You can use a keyboard or touch controls, or turn on reduced motion and browse the project stills at your own pace.',
+    chapterTitles: [
+      'What’s behind the wall?',
+      'One model, two views',
+      'A choice of how to explore',
+    ],
+    technology: ['Blender', 'Three.js', 'React Three Fiber', 'TypeScript', 'Next.js'],
+    links: [
+      { label: 'Inspect the switchboard in 3D', href: '/#explore' },
+      { label: 'Website development', href: '/services/web-developer-melbourne' },
+      { label: 'Electrical experience', href: '/projects/filter/electrical' },
+    ],
+  },
   'electrician-management-app': {
     title: 'Electrician Management App',
     summary:

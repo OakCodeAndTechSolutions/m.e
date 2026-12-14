@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { featuredProjects, type FeaturedProject } from '@/lib/portfolio-projects';
 import { BASE_URL } from '@/lib/site';
 import { contactHref } from '@/lib/contact-form';
+import { HouseComparison } from './HouseComparison';
 import styles from './calculator-walkthrough.module.css';
 
 type ProjectPageProps = { params: Promise<{ slug: string }> };
@@ -254,7 +255,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </div>
         )}
       </header>
-      {project.steps && project.walkthroughImage ? (
+      {project.slug === 'interactive-house' ? (
+        <HouseComparison finished={project.image} />
+      ) : project.steps && project.walkthroughImage ? (
         <CalculatorWalkthrough
           example={project.image}
           result={project.walkthroughImage}

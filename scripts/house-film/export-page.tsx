@@ -9,10 +9,10 @@ import {
   SwitchboardProvider,
   useSwitchboard,
 } from '@/components/effects/switchboard/SwitchboardContext';
-import { GameInputProvider } from '@/components/effects/switchboard/learning-room/GameInputContext';
-import { LearningScene } from '@/components/effects/switchboard/learning-room/LearningScene';
-import { DiningFurnishings } from '@/components/effects/switchboard/learning-room/FinishedInterior';
-import { RoomPortfolioObjects } from '@/components/effects/switchboard/learning-room/RoomPortfolio';
+import { GameInputProvider } from '@/components/effects/scene/GameInputContext';
+import { LearningScene } from '@/components/effects/house/LearningScene';
+import { DiningFurnishings } from '@/components/effects/house/FinishedInterior';
+import { RoomPortfolioObjects } from '@/components/effects/house/portfolio/RoomPortfolio';
 
 const noop = () => {};
 

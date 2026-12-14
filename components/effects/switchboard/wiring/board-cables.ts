@@ -1,15 +1,16 @@
 import { BOARD, type Vec3 } from '../circuit-data';
-import { BOARD_METRES_PER_UNIT } from '../din';
+import profile from '../circuit-profile.json';
+import { MM } from '../din';
 
-/** Flat TPS outline in metres: across the flat × thickness. */
-export const CABLE_SIZE = {
-  light: { w: 0.009, t: 0.0052 },
-  power: { w: 0.0105, t: 0.0058 },
-  cooking: { w: 0.0138, t: 0.0068 },
-  submain: { w: 0.0205, t: 0.0098 },
-} as const;
+export type CableKind = keyof typeof profile.cables;
 
-export type CableKind = keyof typeof CABLE_SIZE;
+/** The shared board profile is in millimetres. The house uses metres. */
+export const CABLE_SIZE = Object.fromEntries(
+  Object.entries(profile.cables).map(([kind, { width, thickness }]) => [
+    kind,
+    { w: width / 1000, t: thickness / 1000 },
+  ])
+) as Record<CableKind, { w: number; t: number }>;
 
 export const CABLE_COLOR: Record<CableKind, string> = {
   light: '#f1f0eb',
@@ -18,26 +19,31 @@ export const CABLE_COLOR: Record<CableKind, string> = {
   submain: '#c4c5c1',
 };
 
-/** Entries in wall order, opposite the board face. The tails follow pole order inside. */
-const LOOM: { id: string; circuitId: string; kind: CableKind }[] = [
-  { id: 'fridge', circuitId: 'fridge', kind: 'power' },
-  { id: 'lounge-light', circuitId: 'light-2', kind: 'light' },
-  { id: 'kitchen-light', circuitId: 'light-1', kind: 'light' },
-  { id: 'lounge-power', circuitId: 'power-2', kind: 'power' },
-  { id: 'kitchen-power', circuitId: 'power-1', kind: 'power' },
-  { id: 'oven', circuitId: 'wall-oven', kind: 'power' },
-  { id: 'induction', circuitId: 'hot-plates', kind: 'cooking' },
-  { id: 'submain', circuitId: 'submain', kind: 'submain' },
+function isCableKind(kind: string | undefined): kind is CableKind {
+  return !!kind && Object.hasOwn(profile.cables, kind);
+}
+
+// Read the poles from the face of the board. The wall looks back at them.
+const entries = [
+  { id: 'submain', circuitId: 'submain', kind: 'submain' as const },
+  ...profile.poles.flatMap(({ id, lane, kind }) => {
+    if (!lane) return [];
+    if (!isCableKind(kind)) throw new Error('Missing cable type for ' + id);
+    return [{ id: lane, circuitId: id, kind }];
+  }),
 ];
 
-// The drilled cable-entry group spans the carrier above the poles.
-const span = 0.224 / BOARD_METRES_PER_UNIT;
-const z = 0.045 / BOARD_METRES_PER_UNIT - BOARD.depth / 2;
-
-export const BOARD_CABLE_ENTRIES = LOOM.map((c, i) => ({
-  ...c,
-  point: [span / 2 - (span * i) / (LOOM.length - 1), BOARD.height / 2, z] as Vec3,
-}));
+const centre = (entries.length - 1) / 2;
+export const BOARD_CABLE_ENTRIES = entries
+  .map((entry, index) => ({
+    ...entry,
+    point: [
+      (index - centre) * profile.entryPitch * MM,
+      BOARD.height / 2,
+      profile.entryDepth * MM - BOARD.depth / 2,
+    ] as Vec3,
+  }))
+  .reverse();
 
 export function boardCableEntry(circuitId: string): Vec3 {
   const entry = BOARD_CABLE_ENTRIES.find((c) => c.circuitId === circuitId);

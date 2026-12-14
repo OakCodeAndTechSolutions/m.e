@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, MapPin, Moon, Sun, X } from 'lucide-react';
-import type { RoomTimeOfDay } from '@/components/effects/switchboard/learning-room/room-lighting';
+import type { RoomTimeOfDay } from '@/components/effects/house/lighting/room-lighting';
 import { featuredProjects } from '@/lib/portfolio-projects';
 import { portfolioStops, type PortfolioStopId } from '@/lib/portfolio-tour';
 import { operatedPublications } from '@/lib/operated-sites';
@@ -162,6 +162,9 @@ export function RoomPortfolioPanel({
                 ))}
               </div>
             </fieldset>
+            <Link href="/projects/interactive-house" className={action}>
+              How I built the house <ArrowRight size={16} aria-hidden />
+            </Link>
           </>
         )}
         {panel.view === 'tour' && (

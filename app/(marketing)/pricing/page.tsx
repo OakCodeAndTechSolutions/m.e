@@ -52,10 +52,10 @@ export default function PricingPage() {
                 className="flex min-h-12 min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-2 text-sm font-medium leading-snug hover:border-primary/60 sm:px-3"
               >
                 <Icon size={16} className="shrink-0 text-primary" aria-hidden />
-                <span className="flex-1">{label}</span>
+                <span className="min-w-0 flex-1 break-words">{label}</span>
                 <ArrowDown
                   size={14}
-                  className="hidden shrink-0 text-muted-foreground sm:block"
+                  className="hidden shrink-0 text-muted-foreground md:block"
                   aria-hidden
                 />
               </a>
@@ -145,9 +145,7 @@ export default function PricingPage() {
                     className="grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2 text-sm"
                   >
                     <dt>{label}</dt>
-                    <dd className="text-right font-semibold text-primary">
-                      {rate.replace('*', '')}
-                    </dd>
+                    <dd className="text-right font-semibold text-primary">{rate}</dd>
                   </div>
                 ))}
               </dl>

@@ -1,22 +1,40 @@
+import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { FeaturedProject } from '@/lib/portfolio-projects';
 
-export function FeaturedProjectCard({ project }: { project: FeaturedProject }) {
+export function FeaturedProjectCard({
+  project,
+  wide = false,
+}: {
+  project: FeaturedProject;
+  wide?: boolean;
+}) {
   return (
-    <article className="group h-full min-w-0">
+    <article className={cn('group h-full min-w-0', wide && 'md:col-span-2')}>
       <Link
         href={`/projects/${project.slug}`}
-        className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-primary/55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className={cn(
+          'flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-primary/55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          wide && 'md:grid md:grid-cols-2 md:items-center'
+        )}
       >
-        <div className="relative aspect-[16/10] overflow-hidden bg-surface-2">
+        <div
+          className={cn(
+            'relative aspect-[16/10] overflow-hidden bg-surface-2',
+            wide && 'md:aspect-auto md:h-full md:min-h-64'
+          )}
+        >
           <Image
             src={project.image.src}
             alt=""
             fill
             sizes="(min-width: 1280px) 610px, (min-width: 768px) 48vw, 90vw"
-            className="object-cover object-top transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
+            className={cn(
+              'object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]',
+              !wide && 'object-top'
+            )}
           />
         </div>
         <div className="flex min-w-0 flex-1 flex-col items-start p-4 sm:p-5">

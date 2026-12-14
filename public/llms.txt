@@ -22,6 +22,7 @@ Services:
 Contact form: https://www.oakcodeandtechsolutions.com/contact
 About: https://www.oakcodeandtechsolutions.com/about
 Projects: https://www.oakcodeandtechsolutions.com/projects
+Interactive house and switchboard simulation: https://www.oakcodeandtechsolutions.com/projects/interactive-house
 GitHub: https://github.com/Sleuth420
 
 # Current publications

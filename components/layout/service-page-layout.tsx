@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Check, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageHero } from '@/components/ui/page-hero';
+import { ProjectPreview } from '@/components/sections/project-preview';
 import { ServiceLinkCard } from '@/components/services/service-link-card';
 import { contactHref, type ProjectType } from '@/lib/contact-form';
 import { servicePricingHref } from '@/lib/pricing-data';
@@ -27,6 +28,13 @@ const includedTypes = {
   'app-dev': 'custom_app',
   other: 'other',
 } as const satisfies Record<ServicePageData['category'], ProjectType>;
+
+const serviceExamples: Partial<Record<ProjectType, string>> = {
+  electrical: 'interactive-house',
+  website: 'perri-electrics',
+  custom_app: 'electrician-management-app',
+  embedded: 'zegamame-pokedex',
+};
 
 const sectionTitle = 'mb-3 font-display text-2xl font-semibold tracking-tight sm:mb-4 sm:text-3xl';
 
@@ -55,6 +63,7 @@ export function ServicePageLayout({ serviceData, relatedServices }: ServicePageL
   const proofHeading = content.proofHeading ?? 'Related work';
   const jobsHeading = category === 'electrical' ? 'Common electrical jobs' : 'Project scope';
   const service = additionalTypes[slug] ?? includedTypes[category];
+  const example = serviceExamples[service];
   const quoteHref = contactHref(service);
   const pricingHref = servicePricingHref(service, slug);
 
@@ -63,6 +72,7 @@ export function ServicePageLayout({ serviceData, relatedServices }: ServicePageL
       <PageHero
         title={location ? `${content.heading} in ${location}` : content.heading}
         description={content.intro}
+        aside={example && <ProjectPreview slug={example} />}
       >
         {category === 'electrical' && (
           <p className="mt-3 text-sm font-medium">{ELECTRICAL_CREDENTIALS}</p>

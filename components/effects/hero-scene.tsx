@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
 import { RoomPoster } from './room-poster';
 import type { PortfolioStopId } from '@/lib/portfolio-tour';
-import type { RoomPortfolioControls } from './switchboard/learning-room/room-portfolio';
+import type { RoomPortfolioControls } from './house/portfolio/room-portfolio';
 
 function LoadingRoom() {
   return (

@@ -1,7 +1,7 @@
 /*
  * The base rules are the complete page without the film: each chapter carries its own
  * still and reads in normal flow. The film layout further down only applies when motion,
- * scripting and the visitor's colours allow it (FILM_QUERY in house-scroll-backdrop.tsx).
+ * scripting and the visitor's colours allow it (see house-scroll-backdrop.tsx).
  */
 .journey {
   --gutter: max(1.125rem, env(safe-area-inset-left), env(safe-area-inset-right));
@@ -104,7 +104,6 @@ html:has(.journey) {
 
 /* Type on the picture */
 .identity,
-.qualification,
 .category,
 .technology {
   font-size: 0.875rem;
@@ -112,7 +111,9 @@ html:has(.journey) {
   font-weight: 500;
 }
 .identity {
-  color: hsl(var(--on-film) / 0.86);
+  font-size: clamp(0.75rem, 3.5vw, 0.9375rem);
+  color: hsl(var(--on-film) / 0.94);
+  text-wrap: balance;
 }
 .headline {
   margin-top: 0.625rem;
@@ -122,12 +123,6 @@ html:has(.journey) {
   line-height: 0.98;
   letter-spacing: -0.055em;
   color: hsl(var(--on-film));
-}
-.qualification {
-  display: block;
-  margin-bottom: 0.3rem;
-  font-size: 1rem;
-  letter-spacing: -0.005em;
 }
 .headlineLine {
   display: block;
@@ -152,16 +147,6 @@ html:has(.journey) {
 }
 .lead {
   margin-top: 1rem;
-}
-.lead a {
-  color: hsl(var(--on-film));
-  text-decoration: underline;
-  text-decoration-color: hsl(var(--primary));
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
-}
-.lead a:hover {
-  color: hsl(var(--primary));
 }
 .chapterTitle {
   font-size: clamp(2.25rem, 10.5vw, 5.25rem);
@@ -206,6 +191,21 @@ html:has(.journey) {
   border: 1px solid hsl(var(--on-film) / 0.42);
   background: hsl(var(--ink) / 0.62);
   color: hsl(var(--on-film));
+}
+.opening .actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 25rem;
+  text-align: center;
+}
+.opening .actions a {
+  padding-inline: clamp(0.45rem, 3vw, 1.125rem);
+  font-size: clamp(0.78rem, 3.7vw, 1rem);
+}
+@media (max-width: 18rem) {
+  .opening .actions {
+    grid-template-columns: 1fr;
+  }
 }
 .primaryAction svg,
 .secondaryAction svg,
@@ -560,8 +560,11 @@ html:has(.journey) {
       overflow: clip;
       pointer-events: none;
     }
-    .stage a {
+    .stage:not([data-film-faded]) a {
       pointer-events: auto;
+    }
+    .stage[data-film-faded] a {
+      pointer-events: none;
     }
     /* The clickable area follows the enclosure in each opening camera. */
     .boardLaunch {
@@ -874,10 +877,6 @@ html:has(.journey) {
       .headline {
         margin-top: 0.25rem;
         font-size: clamp(2.1rem, 13svh, 3rem);
-      }
-      .qualification {
-        margin-bottom: 0.1rem;
-        font-size: 0.875rem;
       }
       .actions {
         margin-top: 0.875rem;

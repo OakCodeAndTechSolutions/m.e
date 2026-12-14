@@ -95,9 +95,7 @@ for (const [index, layout] of layouts.entries()) {
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(baseURL!);
       await page.evaluate(() => document.fonts.ready);
-      for (const action of await page
-        .locator('#immersive-hero a[href="#selected-work"], #explore')
-        .all()) {
+      for (const action of await page.locator('#immersive-hero a[href^="/services/"]').all()) {
         await expect(action).toBeInViewport({ ratio: 1 });
       }
       await expect(page.locator('[data-house-journey]')).toHaveAttribute(
@@ -440,6 +438,7 @@ test('enlarged text keeps navigation, project copy and enquiry controls within r
   );
   expect(outside).toEqual([]);
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('link', { name: 'View selected work', exact: true }).click();
   await checkLayout(page);
   await checkAccessibility(page);

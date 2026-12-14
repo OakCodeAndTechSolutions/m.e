@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:journeys": "playwright test",
     "test:watch": "vitest",
+    "check:room-assets": "node scripts/optimize-room-assets.mjs --check",
     "generate:learning-room-models": "node scripts/generate-learning-room-models.mjs"
   },
   "dependencies": {
@@ -56,6 +57,7 @@
     "eslint-config-next": "^16.4.5",
     "postcss": "^8.5.31",
     "prettier": "^3.9.10",
+    "sharp": "0.35.5",
     "tailwindcss": "^3.4.19",
     "typescript": "^5",
     "vitest": "^4.1.12"

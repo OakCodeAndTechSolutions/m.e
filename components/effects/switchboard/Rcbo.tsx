@@ -3,19 +3,12 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, type Group } from 'three';
-import {
-  BOARD,
-  ROOM_CIRCUIT_IDS,
-  circuitDisplayName,
-  moduleBodyZ,
-  rcboX,
-  type CircuitPole,
-} from './circuit-data';
+import { BOARD, ROOM_CIRCUIT_IDS, moduleBodyZ, rcboX, type CircuitPole } from './circuit-data';
 import { Print, type PrintName } from './BoardModel';
 import { DIN_Z, MM, NOSE_LAYOUT } from './din';
 import { DevicePart } from './devices/DeviceRow';
 import { TOGGLE_OFF, TOGGLE_ON, useDampRotation } from './hooks/useDampRotation';
-import { useRoomTarget } from './learning-room/use-room-target';
+import { useRoomTarget } from '../scene/use-room-target';
 import { CircuitLabel } from './parts/CircuitLabel';
 import { ModuleToggle } from './parts/ModuleToggle';
 
@@ -49,7 +42,7 @@ export function Rcbo({ circuit, on, onToggle, onTest, onHover, disabled = false 
     testPress.current = 1;
     onTest();
   };
-  const circuitLabel = circuitDisplayName(circuit.label).toLowerCase();
+  const circuitLabel = circuit.label;
   const testTarget = useRoomTarget({
     activate: pressTest,
     prompt: 'Test ' + circuitLabel,

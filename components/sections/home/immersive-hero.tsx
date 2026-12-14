@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowDown, Scan } from 'lucide-react';
+import { Scan } from 'lucide-react';
+import { ELECTRICAL_REGISTRATION } from '@/lib/site';
 import { RoomLaunchLink } from '@/components/ui/room-launch-link';
 import { FilmStill } from './film-still';
 import styles from './film.module.css';
@@ -14,6 +15,7 @@ export default function ImmersiveHero() {
     >
       <div className={styles.stage} data-film-stage>
         <RoomLaunchLink
+          id="explore"
           stop="wired-home"
           className={styles.boardLaunch}
           aria-label="Inspect in 3D — switchboard and timber wall"
@@ -32,9 +34,11 @@ export default function ImmersiveHero() {
           </span>
         </RoomLaunchLink>
         <div className={styles.copy} data-film-copy>
-          <p className={styles.identity}>Ricky Oakley, Melbourne</p>
+          <p className={styles.identity}>
+            Ricky Oakley &nbsp;·&nbsp; A-Grade electrician &nbsp;·&nbsp; REC{' '}
+            {ELECTRICAL_REGISTRATION.contractor}
+          </p>
           <h1 id="home-heading" className={styles.headline}>
-            <span className={styles.qualification}>A-Grade</span>{' '}
             <span className={styles.headlineLine}>
               <span>Electrician.</span>
             </span>{' '}
@@ -43,18 +47,16 @@ export default function ImmersiveHero() {
             </span>
           </h1>
           <p className={styles.lead}>
-            My <Link href="/projects/filter/electrical">electrical work</Link> spans homes,
-            commercial fit-outs and industrial sites. I also build{' '}
-            <Link href="/services/web-developer-melbourne">websites</Link>,{' '}
-            <Link href="/services/app-development-melbourne">software</Link> and connected hardware.
+            I wire homes and businesses across Melbourne. I also build websites and apps, including
+            this interactive 3D house.
           </p>
           <div className={styles.actions}>
-            <Link href="#selected-work" className={styles.primaryAction}>
-              View selected work <ArrowDown size={16} aria-hidden />
+            <Link href="/services/electrician-melbourne" className={styles.primaryAction}>
+              Electrical services
             </Link>
-            <RoomLaunchLink id="explore" data-room-enter className={styles.secondaryAction}>
-              Explore the house
-            </RoomLaunchLink>
+            <Link href="/services/web-developer-melbourne" className={styles.secondaryAction}>
+              Web development
+            </Link>
           </div>
         </div>
       </div>
